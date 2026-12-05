@@ -2173,3 +2173,85 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
     .collection-grid .card:hover, .progress-node:hover, #card-choice-slots .cc-card:hover { transform: none; }
     #hand-cards .card-detail-open { display: inline-block; }
 }
+
+/* =========================================================
+美术重构 · 第一批（灯下剪纸）
+① 卡面画心：js/sprites/cardart.js 的 SVG（流派 × 稀有度），emoji 仍是默认兜底
+② 流派脊：卡左侧一道流派色，稀有度边框与底色一律不动
+③ 战斗舞台：远山 / 地台 / 阵营色三层，仍是纯 CSS，零素材
+④ 地图↔战斗：进场一次性淡入，时长走现有刻度；减动效下整条静止
+========================================================= */
+
+/* --- ① 卡面画心 --- */
+.card-emoji .card-art {
+    display: inline-block;
+    width: 34px;
+    height: 34px;
+    vertical-align: middle;
+}
+
+/* --- 生肖印章：章节目录里顶替 emoji 的小圆章（与卡面/立绘同一套笔法） --- */
+.zodiac-seal {
+    display: inline-block;
+    vertical-align: -0.22em;
+    margin-right: 3px;
+}
+
+/* --- 界兽图鉴：物种脸走统一的纸盘墨线剪影（mapmarks.js），emoji 退成名字旁的一枚小标签 --- */
+.beast-face {
+    flex: 0 0 auto;
+    line-height: 0;
+}
+.beast-face svg {
+    display: block;
+}
+.beast-tag {
+    font-size: 14px;
+    opacity: 0.7;
+    margin-left: 4px;
+    vertical-align: 0.06em;
+}
+
+/* --- ② 流派脊：只加一条内描边，不占布局、不改稀有度边框与底色 --- */.card[class*="school-"] { box-shadow: inset 3px 0 0 var(--school-color, transparent); }
+.card.school-atk     { --school-color: rgba(193, 39, 45, 0.62); }
+.card.school-arts    { --school-color: rgba(46, 107, 138, 0.62); }
+.card.school-pierce  { --school-color: rgba(181, 101, 29, 0.62); }
+.card.school-truex   { --school-color: rgba(153, 29, 34, 0.66); }
+.card.school-payoff  { --school-color: rgba(194, 85, 122, 0.62); }
+.card.school-debuff  { --school-color: rgba(74, 124, 89, 0.66); }
+.card.school-guard   { --school-color: rgba(127, 169, 155, 0.78); }
+.card.school-sustain { --school-color: rgba(217, 160, 43, 0.62); }
+.card.school-hand    { --school-color: rgba(91, 75, 138, 0.62); }
+.card.school-seal    { --school-color: rgba(27, 24, 21, 0.52); }
+.card.school-perm    { --school-color: rgba(176, 138, 62, 0.8); }
+/* 橙档原本自带一圈光晕：流派脊与它并存，不互相顶掉 */
+.card.rarity-orange[class*="school-"] {
+    box-shadow: inset 3px 0 0 var(--school-color, transparent), 0 0 10px rgba(181, 101, 29, 0.12);
+}
+
+/* --- ③ 战斗舞台：远山剪影 + 地台受光 + 阵营色 --- */
+.battle-view {
+    background:
+        radial-gradient(ellipse 34% 26% at 18% 72%, rgba(46, 107, 138, 0.10), transparent 70%),
+        radial-gradient(ellipse 38% 30% at 82% 70%, rgba(27, 24, 21, 0.09), transparent 72%),
+        radial-gradient(ellipse 60% 34% at 50% 104%, rgba(217, 160, 43, 0.10), transparent 68%),
+        linear-gradient(180deg, transparent 0 66%, rgba(27, 24, 21, 0.05) 66%, rgba(27, 24, 21, 0.11) 100%),
+        linear-gradient(180deg, rgba(251, 247, 238, 0.96), rgba(238, 231, 215, 0.98));
+}
+/* 地台线：一条墨线把「站人的地面」画出来，敌我各站一侧 */
+.battle-view::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 34%;
+    pointer-events: none;
+    border-top: 1px solid rgba(27, 24, 21, 0.16);
+    background: linear-gradient(180deg, rgba(27, 24, 21, 0.04), rgba(27, 24, 21, 0.09));
+}
+
+/* --- ④ 地图↔战斗：进场一次性淡入（d-none 摘掉时重播一次，不加常驻动画） --- */
+@keyframes stage-enter { from { opacity: 0; } to { opacity: 1; } }
+#battle-view:not(.d-none) { animation: stage-enter var(--dur-enter, 300ms) var(--ease-out, ease-out) 1; }
+.map-view:not(.d-none)     { animation: stage-enter var(--dur-enter, 300ms) var(--ease-out, ease-out) 1; }
+:is(html.reduce-motion, html.reduce-motion-os) #battle-view:not(.d-none),
+:is(html.reduce-motion, html.reduce-motion-os) .map-view:not(.d-none) { animation: none; }

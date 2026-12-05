@@ -890,9 +890,9 @@
                悬停要念的是全文，不是又一份截断——一枚 title 挂整张卡，名字和描述一起给（图鉴 1349 / 奖励三选一 3227 早就这么写的） */
             const fullText = c.desc ? c.name + " · " + c.desc : String(c.name || "");
             const $card = $(`
-                <div class="card rarity-${c.rarity} p-2 ${selected ? "selected" : ""}${liftCls}${dropCls} ${disabled ? "disabled opacity-50" : ""}${focusLocked ? " focus-locked" : ""}" data-idx="${idx}" title="${U.escapeHtml(fullText)}">
+                <div class="card rarity-${c.rarity} ${schoolCls(c)} p-2 ${selected ? "selected" : ""}${liftCls}${dropCls} ${disabled ? "disabled opacity-50" : ""}${focusLocked ? " focus-locked" : ""}" data-idx="${idx}" title="${U.escapeHtml(fullText)}">
                     <div class="d-flex justify-content-between align-items-center">
-                        <div class="card-emoji">${c.emoji}${keyHint}</div>
+                        <div class="card-emoji">${cardFace(c)}${keyHint}</div>
                         <div class="small badge bg-secondary">${targetTypeName(c.targetType)}</div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center gap-1">
@@ -1422,6 +1422,12 @@
     function schoolChip(key, extraCls) {
         return `<span class="school-chip school-${key} ${extraCls || ""}">${SCHOOL_LABEL[key] || SCHOOL_LABEL.atk}</span>`;
     }
+    /* 卡面画心：CardArt 缺席或被关掉时原样回 emoji（emoji 仍是默认兜底，不动数据） */
+    function cardFace(c) {
+        const art = root.CardArt && root.CardArt.face ? root.CardArt.face(c) : "";
+        return art || (c && c.emoji) || "🃏";
+    }
+    function schoolCls(c) { return "school-" + cardSchool(c); }
     /* 费用只在这一处格式化（与流派 chip 同一规矩）：0 费必须印成一枚「免费」，
        既不许留空白（读起来像「没标价／不是打出来的牌」），也不许只印一个 0🔵。
        手牌、卡池、AI 导入报告、战后三选一四个卡面共用它。 */
@@ -1694,8 +1700,8 @@
             /* 永久卡要看得见「整局还剩多少」，否则封顶之后就是一连串「点了没反应」 */
             const perm = (c.applyPermanent || (c.permanent && c.effects)) && root.permBudget ? root.permBudget(c) : null;
             const $card = $(`
-                <div class="card rarity-${c.rarity} p-2 mb-2" data-id="${U.escapeHtml(c.id)}" title="${U.escapeHtml(c.desc)}">
-                    <div class="card-emoji">${c.emoji}</div>
+                <div class="card rarity-${c.rarity} ${schoolCls(c)} p-2 mb-2" data-id="${U.escapeHtml(c.id)}" title="${U.escapeHtml(c.desc)}">
+                    <div class="card-emoji">${cardFace(c)}</div>
                     <div class="card-name small">${U.escapeHtml(c.name)}</div>
                     <div class="card-desc">${U.escapeHtml(c.desc)}</div>
                     <div class="d-flex justify-content-between align-items-center mt-1">
@@ -1912,8 +1918,8 @@
         GAME.deployedCards.forEach((c, idx) => {
             const perm = (c.applyPermanent || (c.permanent && c.effects)) && root.permBudget ? root.permBudget(c) : null;
             const $card = $(`
-                <div class="card rarity-${c.rarity} p-2 mb-2${c === onlyOne ? " row-in" : ""}">
-                    <div class="card-emoji">${c.emoji}</div>
+                <div class="card rarity-${c.rarity} ${schoolCls(c)} p-2 mb-2${c === onlyOne ? " row-in" : ""}">
+                    <div class="card-emoji">${cardFace(c)}</div>
                     <div class="card-name small fw-bold">${U.escapeHtml(c.name)}</div>
                     <div class="card-desc">${U.escapeHtml(c.desc || "")}</div>
                     ${perm ? `<div class="small ${perm.left ? "" : "text-warning"}">🌟 永久 ${U.escapeHtml(root.permMeterText(perm))}</div>` : ""}
@@ -2326,9 +2332,10 @@
         const gap = b.guide && M && M.BARRIER_PROSE && M.BARRIER_PROSE[b.band] ? M.BARRIER_PROSE[b.band].gap : "";
         return `
             <div class="border rounded p-2 mb-2 d-flex gap-3 align-items-start" data-beast="${U.escapeHtml(key)}">
-                <span style="font-size:24px">${b.emoji || "🐾"}</span>
+                <span class="beast-face">${(root.MapMarks && root.MapMarks.speciesSvg && root.MapMarks.speciesSvg(key, 46)) || `<span style="font-size:24px">${b.emoji || "🐾"}</span>`}</span>
                 <div style="flex:1;min-width:0;">
                     <div><strong>${U.escapeHtml(b.label || key)}</strong>
+                        <span class="beast-tag" title="物种">${b.emoji || "🐾"}</span>
                         ${b.aquatic ? '<span class="badge bg-info">在水里游</span>' : b.flee ? '<span class="badge bg-info">会让开</span>' : '<span class="badge bg-secondary">蹲着不动</span>'}
                         ${b.shore ? `<span class="badge ${b.flee ? "bg-info" : "bg-secondary"}">站在水边 · ${b.flee ? "让开也只在这一圈" : "人来也不躲"}</span>` : ""}
                         ${b.guide ? `<span class="badge bg-primary">🧭 引路 · ${U.escapeHtml(BAND_LABEL[b.band] || b.band)}带（认得${U.escapeHtml(gap)}）</span>` : ""}
@@ -2705,7 +2712,7 @@
             const cls = kingDead ? "text-muted" : (num === current ? "fw-bold" : "text-muted");
             html += `<div class="ch-row border-bottom py-1 ${cls}">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="ch-title">${m.emoji} 第${m.num}章 · ${m.name}<span class="ch-bosses">${bosses}</span></span>
+                    <span class="ch-title">${(root.MapMarks && root.MapMarks.seal && root.MapMarks.seal(zid, 20)) || m.emoji} 第${m.num}章 · ${m.name}<span class="ch-bosses">${bosses}</span></span>
                     <span class="small text-nowrap">${status}</span>
                 </div>
                 ${meta}
@@ -3811,8 +3818,8 @@
                     ? `<span class="badge bg-secondary" title="已有 ${owned} 张，部署区已放满 3 张，再拿只会重复">已有 ${owned} · 已满</span>`
                     : `<span class="badge bg-warning text-dark">已有 ${owned}/3</span>`);
             $slots.append(`
-                <div class="col-4"><div class="cc-card card rarity-${c.rarity} p-2 mb-2" data-idx="${i}" style="--i:${i}" title="${U.escapeHtml(c.desc)}">
-                    <div class="card-emoji">${c.emoji}</div>
+                <div class="col-4"><div class="cc-card card rarity-${c.rarity} school-${cardSchool(c)} p-2 mb-2" data-idx="${i}" style="--i:${i}" title="${U.escapeHtml(c.desc)}">
+                    <div class="card-emoji">${(root.CardArt && root.CardArt.face && root.CardArt.face(c)) || c.emoji}</div>
                     <div class="card-name small fw-bold">${U.escapeHtml(c.name)}</div>
                     <div class="mb-1">${schoolChip(cardSchool(c))} ${ownBadge}</div>
                     <div class="card-desc">${U.escapeHtml(c.desc)}</div>

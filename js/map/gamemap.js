@@ -5366,6 +5366,45 @@
             ctx.globalAlpha = 1;
         }
 
+        /* 🏮 提亮：玩家脚下那盏灯的暖光 + 一层极淡的底光。
+           只做加法、不动地貌色板——洞穴章的墙本来就是黑的，提亮靠光不靠改色，
+           所以地貌/纹理/配色一行未改。减动效开关下呼吸幅度归零，光本身还在。
+           ⚠️ 整块包在能力探测里：测试里的假 ctx 没有 createRadialGradient，
+           缺件时静默跳过，绝不让提亮把渲染主链带崩。 */
+        try {
+            if (typeof ctx.createRadialGradient === "function" && typeof ctx.save === "function") {
+                const px = S.player.x + ox, py = S.player.y + oy;
+                const calm = !!(root.uiOpts && root.uiOpts.reduceMotion);
+                const breathe = calm ? 0 : Math.sin(ts / 900) * 0.012;
+                const R = M.TILE * 5.4;
+                const glow = ctx.createRadialGradient(px, py, 0, px, py, R);
+                if (glow && typeof glow.addColorStop === "function") {
+                    glow.addColorStop(0, "rgba(255,214,140," + (0.26 + breathe).toFixed(3) + ")");
+                    glow.addColorStop(0.45, "rgba(255,196,110," + (0.12 + breathe).toFixed(3) + ")");
+                    glow.addColorStop(1, "rgba(255,190,100,0)");
+                    ctx.save();
+                    ctx.globalCompositeOperation = "lighter";
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(px - R, py - R, R * 2, R * 2);
+                    /* 第二层：更大半径的淡光，把灯圈外那一圈也抬起来一点（只到 11 格，再远就交给夜色） */
+                    const R2 = M.TILE * 11;
+                    const wide = ctx.createRadialGradient(px, py, R * 0.6, px, py, R2);
+                    if (wide && typeof wide.addColorStop === "function") {
+                        wide.addColorStop(0, "rgba(255,224,170,0.07)");
+                        wide.addColorStop(1, "rgba(255,224,170,0)");
+                        ctx.fillStyle = wide;
+                        ctx.fillRect(px - R2, py - R2, R2 * 2, R2 * 2);
+                    }
+                    /* 底光：把纯黑的墙抬到"看得见轮廓"，幅度极小，不洗掉夜色 */
+                    ctx.fillStyle = "rgba(255,236,200,0.055)";
+                    ctx.fillRect(0, 0, vw, vh);
+                    ctx.restore();
+                }
+            }
+        } catch (err) {
+            try { if (typeof ctx.restore === "function") ctx.restore(); } catch (e2) { /* 画布已不可用 */ }
+        }
+
         /* 余烬层是一块 position:fixed 的全屏覆盖 canvas，吃的是**视口坐标**；
            而这里的 sx/sy 是主图画布本地、且还套着 render 自己那道以 (G.cx,G.cy) 为原点的缩放。
            每帧量一次画布在视口里的位置，换算一次交给它——不换算，窗口态下整批火星会甩到左列 HUD 上
@@ -5470,8 +5509,13 @@
                 ctx.fill();
             }
             ctx.globalAlpha = e.locked ? 0.45 : 1;
-            /* Boss 矢量立绘（开关控）：生肖王子/公主/王换成手绘脸，未就绪/未开启回 emoji 链 */
-            if (!(root.BossArt && root.BossArt.drawEntity(ctx, e, sx, sy + bob, st.size * 1.25))) {
+            /* 敌人形象：全六档走同一套剪纸造型（drawToken），与战斗/图鉴同源；
+               认不出生肖或烤图未就绪时退到手绘三档（drawEntity），再退到 emoji 原链 */
+            if (!(root.BossArt && root.BossArt.drawToken && root.BossArt.drawToken(ctx, e, sx, sy + bob, st.size * 1.25))
+                && !(root.BossArt && root.BossArt.drawEntity(ctx, e, sx, sy + bob, st.size * 1.25))
+                /* 村民/宝箱/道具/机关/界兽：同一套笔法的剪纸符号（mapmarks.js）；
+                   开关关掉或认不出 kind 时它返回 false，照旧落到下面那枚 emoji */
+                && !(root.MapMarks && root.MapMarks.draw && root.MapMarks.draw(ctx, e, sx, sy + bob, st.size, S.zid))) {
                 ctx.font = st.size + "px serif";
                 ctx.fillText(e.emoji, sx, sy + bob);
             }

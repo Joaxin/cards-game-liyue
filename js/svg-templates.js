@@ -81,46 +81,31 @@ const SvgTemplates = (function () {
     }
 
     /* =========================================================
-     粒子生成 (为王/公主/王子)
-     ========================================================= */
-    /* ⚠️ 这里是 SMIL（<animate>），不吃 prefers-reduced-motion，也不吃 CSS 的 animation:none（P006 已裁定不处理）。
-       dur/begin 走 Math.random → 每次重建重掷。若将来要停，只有 pauseAnimations() 一条路，
-       且必须挂在 flush 之后（重建会丢暂停态）——成本与 P002 的性能账一起算，别单独立项。 */
-    function makeParticles(count, color, id) {
-        if (count <= 0) return "";
-        let s = "";
-        for (let i = 0; i < count; i++) {
-            const cx = 15 + Math.random() * 70;
-            const cy = 10 + Math.random() * 80;
-            const r = 1 + Math.random() * 2;
-            const dur = (1.5 + Math.random() * 2).toFixed(1);
-            const delay = (Math.random() * 2).toFixed(1);
-            s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="0">
-                <animate attributeName="opacity" values="0;0.8;0" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
-                <animate attributeName="cy" values="${cy};${cy - 15};${cy}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
-            </circle>`;
-        }
-        return s;
-    }
-
-    /* =========================================================
-     光环环 (aura rings)
+     档位纹章 (aura marks) —— 全部静态
+     旧版这里是 SMIL（<animate> 旋转光环 + 随机粒子）：不吃 prefers-reduced-motion，也不吃 CSS 的
+     animation:none，减动效开关对它无效。新版改成静态刻度环：档位靠「环数 + 刻度密度」读，
+     不靠动；需要减动效时它本来就该是静止的。
      ========================================================= */
     function makeAuraRings(level, color) {
         let s = "";
         for (let i = 0; i < level; i++) {
-            const r = 42 + i * 4;
-            const opacity = (0.25 - i * 0.06).toFixed(2);
-            const dur = (3 + i * 0.8).toFixed(1);
-            s += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="1.2" opacity="${opacity}" stroke-dasharray="4 6">
-                <animateTransform attributeName="transform" type="rotate" values="0 50 50;${i % 2 === 0 ? 360 : -360} 50 50" dur="${dur}s" repeatCount="indefinite"/>
-            </circle>`;
+            const r = 42 + i * 3.2;
+            const dash = i === 0 ? "2 5" : i === 1 ? "6 3" : "1 3";
+            s += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="1.2" opacity="${(0.55 - i * 0.12).toFixed(2)}" stroke-dasharray="${dash}"/>`;
         }
         return s;
     }
 
+    /* 档位星芒：只在王族与王档出现的四角芒，压在底板外圈，把「这一档不寻常」画成形状而不是光 */
+    function makeSparks(level, color) {
+        if (level < 2) return "";
+        const pts = level >= 3 ? [[50, 3], [97, 50], [50, 97], [3, 50]] : [[50, 3], [97, 50]];
+        return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="${color}" stroke="#1b1815" stroke-width="0.7"/>`).join("");
+    }
+
     /* =========================================================
-     主函数：生成 SVG 字符串
+     主函数：生成 SVG 字符串（底板：宣纸盘 + 阶位环 + 生肖剪影水印）
+     画法与 bossart.js 同一套：墨线 #1b1815、纸色 #f5efe1、阶位色只出现在环与水印上。
      ========================================================= */
     function buildSvg(enemy) {
         const zodiac = enemy.zodiac || "鼠";
@@ -129,49 +114,42 @@ const SvgTemplates = (function () {
         const rs = getRankStyle(rank);
         const id = uid();
 
-        // 背景渐变色：妖档整框换成恶魔红（与队长蓝、王子紫、公主粉、王金分开），其余走生肖派生色
+        // 妖档整盘换成恶魔红（与队长蓝、王子紫、公主粉、王金分开），其余走生肖派生色
         let bgStart = zd.primary;
         let bgEnd = zd.secondary;
         if (rank === "妖") { bgStart = "#5b0f0f"; bgEnd = "#b91c1c"; }
 
-        // 粒子颜色
-        const particleColor = rank === "王" ? "#FDE047"
-            : rank === "公主" ? "#F9A8D4"
-            : rank === "王子" ? "#C4B5FD"
-            : rank === "队长" ? "#93C5FD"
-            : rank === "妖" ? "#FCA5A5"
-            : "#D1D5DB";
+        const ringColor = rs.border;
+        const sparkColor = rank === "王" ? "#facc15"
+            : rank === "公主" ? "#f9a8d4"
+            : rank === "王子" ? "#c4b5fd"
+            : rank === "队长" ? "#93c5fd"
+            : rank === "妖" ? "#fca5a5"
+            : "#d1d5db";
 
-        // 构建 SVG
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="enemy-svg" data-zodiac="${zodiac}" data-rank="${rank}">`;
 
-        // <defs> 渐变 & 滤镜
         svg += `<defs>
-            <radialGradient id="${id}_bg" cx="50%" cy="45%" r="50%">
-                <stop offset="0%" stop-color="${bgEnd}" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="${bgStart}" stop-opacity="0.08"/>
+            <radialGradient id="${id}_bg" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#fdfbf4"/>
+                <stop offset="100%" stop-color="${rank === "妖" ? "#f7d9d9" : "#f1e9d8"}"/>
             </radialGradient>
-            <filter id="${id}_glow">
-                <feGaussianBlur stdDeviation="3" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
             <linearGradient id="${id}_sil" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="${bgEnd}" stop-opacity="0.6"/>
-                <stop offset="100%" stop-color="${bgStart}" stop-opacity="0.3"/>
+                <stop offset="0%" stop-color="${bgEnd}" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="${bgStart}" stop-opacity="0.35"/>
             </linearGradient>
         </defs>`;
 
-        // 底圆背景
-        svg += `<circle cx="50" cy="50" r="46" fill="url(#${id}_bg)" stroke="${rs.border}" stroke-width="1.5" opacity="0.9"/>`;
+        // 宣纸底盘 + 墨线 + 阶位色外环
+        svg += `<circle cx="50" cy="50" r="46" fill="url(#${id}_bg)" stroke="#1b1815" stroke-width="1.6"/>`;
+        svg += `<circle cx="50" cy="50" r="46" fill="none" stroke="${ringColor}" stroke-width="2.4" opacity="0.85"/>`;
 
-        // 光环
-        svg += makeAuraRings(rs.aura, particleColor);
+        // 生肖剪影水印：告诉你「这是哪一界」，不抢立绘的戏
+        svg += `<path d="${zd.silhouette}" fill="url(#${id}_sil)" opacity="0.5"/>`;
 
-        // 生肖剪影
-        svg += `<path d="${zd.silhouette}" fill="url(#${id}_sil)" filter="url(#${id}_glow)" opacity="0.5"/>`;
-
-        // 粒子
-        svg += makeParticles(rs.particle, particleColor, id);
+        // 档位刻度环与星芒
+        svg += makeAuraRings(rs.aura, ringColor);
+        svg += makeSparks(rs.aura, sparkColor);
 
         svg += `</svg>`;
         return svg;
