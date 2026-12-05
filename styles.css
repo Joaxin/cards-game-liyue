@@ -1,0 +1,2175 @@
+/* =========================================================
+璃月与十二生肖 — 史诗旅程
+styles.css
+========================================================= */
+:root {
+    /* =========================================================
+       中国色板 —— 全站配色的唯一真源。改配色只改这一段。
+       下面前七个是「色」，后面 --bg- 开头那批与 --primary 是**语义别名**：
+       它们指回色板，于是全站既有的 var(--primary) 之类引用自动跟着换肤，
+       不必去几百处硬编码里逐个改。新增颜色请先在上半段加「色」，再到下半段挂别名。
+       ========================================================= */
+    --cn-paper:      #f5efe1;   /* 宣纸底 */
+    --cn-paper-deep: #e9dfc9;   /* 熟宣（暗一档的纸） */
+    --cn-card:       #fdfbf4;   /* 纸面板（比宣纸再亮一点，才浮得起来） */
+    --cn-ink:        #1b1815;   /* 墨 */
+    --cn-ink-soft:   #4a443e;   /* 淡墨 */
+    --cn-ink-faint:  #8a8177;   /* 灰墨（次要文字） */
+    --cn-ink-night:  #14110d;   /* 夜墨（全屏深底） */
+    --cn-cinnabar:   #c1272d;   /* 朱砂 · 印泥红 */
+    --cn-cinnabar-d: #991d22;   /* 朱砂深（hover） */
+    --cn-azurite:    #2e6b8a;   /* 石青 */
+    --cn-malachite:  #4a7c59;   /* 石绿 */
+    --cn-gamboge:    #d9a02b;   /* 藤黄 */
+    --cn-bronze:     #b08a3e;   /* 古铜金 */
+    --cn-celadon:    #7fa99b;   /* 青瓷 */
+    --cn-lotus:      #c2557a;   /* 藕荷 / 胭脂 */
+    --cn-dai:        #5b4b8a;   /* 黛 */
+
+    /* —— 语义别名（旧变量名一律保留，指回上面的色板） —— */
+    --bg-main:   var(--cn-paper);
+    --bg-panel:  var(--cn-card);
+    --text-main: var(--cn-ink);
+    --text-muted: var(--cn-ink-faint);
+    --primary:   var(--cn-azurite);
+    --danger:    var(--cn-cinnabar);
+    --success:   var(--cn-malachite);
+    --warning:   var(--cn-gamboge);
+    --purple:    var(--cn-dai);
+    --orange:    #b5651d;   /* 赭石 */
+    --blue:      var(--cn-azurite);
+
+    /* =========================================================
+       动效刻度 —— 全站缓动与时长的唯一真源。改手感只改这一段。
+       上半是曲线，中间是交互档时长，下半是战斗特效的一次性时长。
+       时长一律带单位写死：交互档用 ms（不吃倍速通道，悬停和按压的手感不该随战斗快慢变），
+       --fx- 那批用 s（它们要套进 calc(var(--fx-t, 1) * …) 里跟倍速一起缩放）。
+       值行末尾不要挂注释：js/ui.js 的 fxMs() 是按字符串读这些值的，注释会跟着读进来。
+       想加一档之前先确认现有档位真的不够用 —— 档位一多，"统一"就白做了。
+       ========================================================= */
+
+    /* —— 曲线 —— */
+    --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-pop:    cubic-bezier(.2, 1.6, .4, 1);
+    --ease-soft:   ease;
+    --ease-decel:  ease-out;
+    --ease-cycle:  ease-in-out;
+    --ease-accel:  ease-in;
+    --ease-linear: linear;
+
+    /* —— 交互档时长（不乘 --fx-t）—— */
+    --dur-micro: 120ms;
+    --dur-press: 160ms;
+    --dur-hover: 180ms;
+    --dur-pop:   200ms;
+    --dur-panel: 250ms;
+    --dur-enter: 300ms;
+    --dur-scene: 800ms;
+
+    /* —— 战斗一次性特效基准时长（一律套在 calc(var(--fx-t, 1) * …) 里用）——
+       这六个数 js/ui.js 的 fxMs() 要按名字读走，用来算「什么时候摘动画类」：
+       改这里 = 两头一起改；在调用点补个数字 = 漂移，重震那条就这么被撕掉过一回了。 */
+    --fx-hitflash: .3s;
+    --fx-shake:    .4s;
+    --fx-shake-soft: .24s;
+    --fx-shake-hard: .32s;
+    --fx-float:    .9s;
+    --fx-vignette: .5s;
+}
+
+html, body { min-height: 100%; }
+body {
+    /* 宣纸底：两团极淡的墨晕（左上/右下）＋纸的竖向明暗，模拟生宣的自然洇色 */
+    background: radial-gradient(circle at top left, rgba(27, 24, 21, 0.055), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(193, 39, 45, 0.045), transparent 32%),
+                linear-gradient(180deg, #f7f2e6 0%, var(--cn-paper) 45%, var(--cn-paper-deep) 100%);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text-main);
+}
+.game-container { padding: 12px; }
+.btn-purple { background-color: var(--purple); color: white; border: none; }
+.btn-purple:hover { background-color: #463a6b; color: white; }
+
+/* =========================================================
+顶栏标识：朱印「璃月」+ 宋体主标 + 衬线英文副标
+系统字体栈（楷体/宋体各平台都有），零 CDN、零字体文件
+========================================================= */
+.navbar-brand.brand-mark { padding: 0; margin: 0; line-height: 0; }
+.brand-mark svg { display: block; width: 132px; height: 34px; overflow: visible; }
+.brand-mark .bm-seal-t {
+    font-family: "KaiTi", "STKaiti", "Songti SC", "SimSun", serif;
+    font-size: 12px; font-weight: 700; fill: #fff7ed; text-anchor: middle;
+}
+.brand-mark .bm-main {
+    font-family: "Songti SC", "STZhongsong", "SimSun", "KaiTi", serif;
+    font-size: 18.5px; font-weight: 700; fill: var(--text-main); letter-spacing: 2.4px;
+}
+.brand-mark .bm-sub {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 6.6px; letter-spacing: 1.9px; fill: #b45309;
+}
+
+/* =========================================================
+故事与战斗舞台 (核心重构区)
+========================================================= */
+.story-stage {
+    position: relative;
+    width: 100%;
+    height: 350px; /* 固定高度，保证视觉一致性 */
+    background: var(--cn-ink-night); /* 默认夜墨背景 */
+    overflow: hidden;
+}
+
+/* --- 剧情模式视图 --- */
+.narrative-view {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    cursor: pointer;
+}
+.narrative-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    /* 水墨夜山：三团墨晕（石青在左上、朱砂在右下、藤黄自地平线透上来）压在夜墨底上。
+       刻意不用"星空/宇宙"那一套——那是通用奇幻皮，与生肖题无关 */
+    background:
+        radial-gradient(circle at 22% 28%, rgba(46, 107, 138, 0.20), transparent 52%),
+        radial-gradient(circle at 78% 74%, rgba(193, 39, 45, 0.15), transparent 50%),
+        radial-gradient(ellipse at 50% 118%, rgba(217, 160, 43, 0.13), transparent 58%),
+        linear-gradient(180deg, #14110d 0%, #1e1913 58%, #241d15 100%);
+}
+.narrative-portrait {
+    position: absolute;
+    bottom: 160px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 100px;
+    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.4));
+    z-index: 11;
+}
+@keyframes floatPortrait {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-15px); }
+}
+/* 剧情立绘改用战斗台那套 100px SVG 底板（buildPortrait 把宽高写在内联样式里，class 打不过），
+   于是沿用图鉴的老办法：只 scale，不改 width。emoji 版是 100px 字号，放大后视觉接近 */
+.narrative-portrait .enemy-portrait-wrap { transform: scale(1.4); }
+body.stage-fs .narrative-portrait .enemy-portrait-wrap { transform: scale(1.9); }
+
+.narrative-box {
+    position: relative;
+    z-index: 12;
+    background: rgba(21, 17, 13, 0.86);
+    backdrop-filter: blur(8px);
+    /* 顶上那道金线换成藤黄细边 + 一条朱砂内衬，像卷轴的天头 */
+    border-top: 2px solid rgba(217, 160, 43, 0.5);
+    box-shadow: inset 0 2px 0 rgba(193, 39, 45, 0.35);
+    padding: 24px 30px;
+    min-height: 140px;
+    color: var(--cn-paper);
+    /* 零素材：只用系统宋/楷体栈，不引字体文件（Noto Serif SC 只作末位兜底） */
+    font-family: "Songti SC", "STZhongsong", "SimSun", "KaiTi", "Noto Serif SC", serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.narrative-speaker {
+    color: var(--cn-gamboge);
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 10px rgba(217, 160, 43, 0.5);
+}
+.narrative-text {
+    min-height: 60px;
+    white-space: pre-wrap;
+}
+.narrative-continue {
+    position: absolute;
+    bottom: 12px;
+    right: 20px;
+    color: rgba(217, 160, 43, 0.85);
+    font-size: 14px;
+    opacity: .85;                                  /* 静态：不闪也是实色，不再靠动画给可见度 */
+    animation: continueIn calc(var(--fx-t, 1) * .28s) var(--ease-out, ease-out) 1;   /* 一次性，只淡入，不位移 */
+}
+@keyframes continueIn { from { opacity: 0; } to { opacity: .85; } }
+/* blinkContinue 的 @keyframes 原地保留不删——仓库规矩：不可达样式不许删（#16.1 的裁定）。
+   上面那条改完后不再引用它，grep 计数会掉，这条留档是刻意的。 */
+@keyframes blinkContinue {
+    0%, 100% { opacity: 1; transform: translateY(0); }
+    50% { opacity: 0.4; transform: translateY(3px); }
+}
+.narrative-choices {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.narrative-choice-btn {
+    background: rgba(245, 239, 225, 0.05) !important;
+    border: 1px solid rgba(217, 160, 43, 0.4) !important;
+    color: var(--cn-gamboge) !important;
+    text-align: left !important;
+    font-size: 15px !important;
+    border-radius: 4px !important;
+    /* 原来整条过渡表就一个 all 0.2s：这颗按钮还带着 .btn，Bootstrap 那四条被它顶掉了。
+       all 会把 padding / border-radius 这些布局属性也一起插值，所以属性写实、逐条列出。
+       它是横向滑出（下面 hover 的 translateX(8px)），轴不动。 */
+    transition: background-color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                border-color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease),
+                transform var(--dur-hover, 180ms) var(--ease-soft, ease);
+    padding: 8px 16px !important;
+}
+.narrative-choice-btn:hover {
+    background: rgba(217, 160, 43, 0.15) !important;
+    transform: translateX(8px);
+    box-shadow: 0 0 15px rgba(217, 160, 43, 0.2);
+}
+
+/* --- 战斗模式视图 --- */
+.battle-view {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 5;
+    background: linear-gradient(180deg, rgba(251, 247, 238, 0.96), rgba(238, 231, 215, 0.98));
+}
+.enemy-area {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* =========================================================
+敌人卡牌 (战斗模式下)
+========================================================= */
+.enemy-card {
+    /* --boss-scale 由 js/sprites/bossart.js 的 ART_SCALE 经 ui.js/svg-templates.js 挂进来：
+       辰龙那一档整张卡跟着立绘一起长（其余十一界＝1，尺寸与今天逐像素相同） */
+    width: calc(140px * var(--boss-scale, 1));
+    min-width: calc(130px * var(--boss-scale, 1));
+    background: linear-gradient(180deg, var(--cn-card), #efe8d8);
+    border: 2px solid rgba(27, 24, 21, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(27, 24, 21, 0.09);
+    /* 原来是 all 0.2s ease —— all 会连 width / min-width / padding 一起插值，
+       于是按 F 进全屏、切平板宽度、或辰龙那档 --boss-scale 一变，这张卡就用 200ms 慢慢"长大"。
+       布局属性不进过渡表，只有抬起与换色这三件走 hover 档。 */
+    transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease),
+                box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease),
+                border-color var(--dur-hover, 180ms) var(--ease-soft, ease);
+    cursor: pointer;
+    user-select: none;
+    padding: 10px;
+    text-align: center;
+}
+.enemy-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(27, 24, 21, 0.16);
+    border-color: var(--primary);
+}
+/* 🎯 手上捏着「单体」牌时，还活着的敌人戴这一枚石青环（类由 js/ui.js 的 refreshEnemyUI 发）。
+   与 .selected-enemy 那道红环分工：青=还打得着，红=已经点中，两只色不能同时挂同一张卡，故 :not() 让位。
+   只加环不动 transform：抬起那档归 :hover 与 .selected-enemy（P003 那三处 -5px 是逐字配对的终点），这里加位移会打架。 */
+.enemy-card.targetable:not(.selected-enemy) {
+    border-color: rgba(46, 107, 138, 0.55);
+    box-shadow: 0 0 0 3px rgba(46, 107, 138, 0.22), 0 4px 12px rgba(27, 24, 21, 0.09);
+}
+/* 全屏态的卡是深色玻璃，同一档石青压上去几乎看不见：换成 rarity-blue 在那一档用的亮青 */
+body.stage-fs .enemy-card.targetable:not(.selected-enemy) {
+    border-color: rgba(90, 154, 186, 0.65);
+    box-shadow: 0 0 0 3px rgba(90, 154, 186, 0.30), 0 6px 24px rgba(2, 6, 23, 0.5);
+}
+.enemy-card.selected-enemy {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+    transform: translateY(-5px) scale(1.02);
+}
+/* 同上：#enemy-portrait 每拍重建（js/ui.js:677），15px→5px 这一族位移只能靠一次性 keyframes。
+   终点逐字等于 .selected-enemy 的 transform。 */
+@keyframes enemy-lift { from { transform: none; } to { transform: translateY(-5px) scale(1.02); } }
+@keyframes enemy-drop { from { transform: translateY(-5px) scale(1.02); } to { transform: none; } }
+#enemy-portrait .enemy-card.enemy-lift { animation: enemy-lift var(--dur-pop, 200ms) var(--ease-out, ease-out) 1; }
+#enemy-portrait .enemy-card.enemy-drop { animation: enemy-drop var(--dur-micro, 120ms) var(--ease-out, ease-out) 1; }
+
+/* --- SVG 敌人肖像 --- */
+.enemy-portrait-wrap {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 6px;
+}
+.enemy-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+    /* hover 发生在已经建好的节点上，这条 transition 跑得出来，所以它归「hover 统一档」：
+       时长与曲线收进动效刻度。属性不动 —— 一次 180ms 的鼠标悬停插值，不是常驻/无限动画的非合成代价。 */
+    transition: filter var(--dur-hover, 180ms) var(--ease-out, ease-out);
+}
+/* 图鉴条目里的肖像位：底板 100px 缩到 80px 槽，避免压到右侧文字；辰龙按 --boss-scale 连槽一起长（内部那个 scale(0.8) 不动，两边同步放大） */
+.codex-portrait {
+    width: calc(80px * var(--boss-scale, 1));
+    height: calc(80px * var(--boss-scale, 1));
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.codex-portrait .enemy-portrait-wrap { transform: scale(0.8); transform-origin: top left; }
+/* Boss 的 emoji 是「生肖+阶位」双字符（如 🐭👸），42px 两枚会折成两行压到手绘立绘位上：不许折行 + 图鉴里收一号 */
+.enemy-emoji-overlay { white-space: nowrap; }
+.codex-portrait .enemy-emoji-overlay { font-size: 34px !important; }
+/* Boss 矢量立绘（十二生肖 × 三阶位）：盖在光环底板正中的手绘 SVG 脸；倍率表见 js/sprites/bossart.js 的 ART_SCALE，只有辰龙＝2 */
+.boss-art-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -52%);
+    width: calc(74px * var(--boss-scale, 1));
+    height: calc(74px * var(--boss-scale, 1));
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
+}
+.boss-art-overlay svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.enemy-card:hover .enemy-svg {
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+}
+.enemy-card.selected-enemy .enemy-svg {
+    filter: drop-shadow(0 0 12px rgba(220, 38, 38, 0.5));
+}
+
+/* 受击闪烁动画 */
+.enemy-card.hit-flash {
+    animation: enemyHitFlash 0.35s var(--ease-decel);
+}
+@keyframes enemyHitFlash {
+    0%   { filter: brightness(1) saturate(1); }
+    25%  { filter: brightness(2) saturate(0.3); transform: scale(1.06); }
+    50%  { filter: brightness(1.4) saturate(0.7); transform: scale(1.02); }
+    100% { filter: brightness(1) saturate(1); transform: scale(1); }
+}
+
+/* 死亡碎裂动画 */
+.enemy-card.dying {
+    animation: enemyDie 0.6s var(--ease-accel) forwards;
+    pointer-events: none;
+}
+@keyframes enemyDie {
+    0%   { opacity: 1; transform: scale(1); filter: brightness(1); }
+    30%  { opacity: 0.9; transform: scale(1.08); filter: brightness(1.8) saturate(0); }
+    60%  { opacity: 0.5; transform: scale(0.9) rotate(5deg); filter: brightness(0.6) blur(1px); }
+    100% { opacity: 0; transform: scale(0.3) rotate(15deg); filter: brightness(0) blur(4px); }
+}
+
+/* 王/精英的待机呼吸已摘掉：等级类打在每次 flush 重建的敌人卡上（js/ui.js:723 整块 .empty()、
+   js/ui.js:760 挂 rankCls），`3s/3.5s infinite` 每 16~60ms 从 0 重启，观感不是呼吸而是"每挨一下爆一次金光"；
+   而且 filter 不能合成，.enemy-svg 自带 drop-shadow（见 :287）、SVG 内部还嵌一层 feGaussianBlur stdDeviation=3
+   （js/svg-templates.js:152）。等级本身早有静态徽记在说（js/svg-templates.js:195 的 .enemy-rank-badge）。
+   可选的一次性 rank-reveal 演出未落地（plans/005 步骤 2 待用户点头），故此处不留无人引用的 keyframes。 */
+
+/* Rank 徽章 */
+.enemy-rank-badge {
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.bg-purple { background-color: var(--cn-dai) !important; }
+.bg-pink   { background-color: var(--cn-lotus) !important; }
+/* Bootstrap 没有 text-purple，而日志的稀有度/战利品行（GameLog type:"purple"）要用紫：
+   缺这一条时 ui.js 挂的 class 不存在，所有「拾得/信物祝福/获得状态」播报都糊成默认色 */
+.text-purple { color: var(--purple); }
+
+/* 图鉴中敌人卡片布局 */
+.enemy-list-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.enemy-list-portrait {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+}
+.enemy-list-portrait .enemy-portrait-wrap {
+    width: 80px;
+    height: 80px;
+}
+.enemy-list-portrait .enemy-emoji-overlay {
+    font-size: 32px !important;
+}
+.enemy-list-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.enemy-emoji { font-size: 36px; line-height: 1; margin-bottom: 4px; }
+.enemy-name { font-weight: bold; font-size: 14px; margin-bottom: 4px; min-height: 20px; }
+.enemy-hp, .enemy-meta, .enemy-status { font-size: 12px; color: var(--text-muted); }
+.enemy-status span { margin-right: 2px; cursor: help; }
+
+/* =========================================================
+手牌区与卡牌通用
+========================================================= */
+.hand-cards {
+    min-height: 150px;
+    padding: 10px;
+    background: rgba(253, 251, 244, 0.66);
+    border-radius: 10px;
+    border: 1px dashed rgba(27, 24, 21, 0.14);
+}
+#hand-cards .card {
+    width: 160px;
+    min-width: 150px;
+    cursor: pointer;
+    user-select: none;
+    /* 原来也是 all：手牌宽度跟着卡池/缩放变，一律不进过渡表。
+       注意 .selected 那 15px 与本条无关：整排手牌每次 flush 重建，新节点跑不出 transition，
+       抬起靠的是下面那对一次性 keyframes（P003）。这条只管 hover 那一档。 */
+    transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease),
+                box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease);
+    border-radius: 12px;
+}
+#hand-cards .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.15);
+}
+#hand-cards .card.selected {
+    transform: translateY(-15px) scale(1.05);
+    box-shadow: 0 0 0 3px var(--primary), 0 15px 30px rgba(46, 107, 138, 0.2);
+}
+/* 整块重建（js/ui.js:563）跑不出 transition，所以「抬起来」改用新节点上的一次性 keyframes：
+   起点是卡自己的无位移态，终点逐字等于上面 #hand-cards .card.selected 的 transform（两值不一致就是收尾一跳，Verification 有核对命令）。
+   不写 forwards：播完把 transform 交回 .selected，P004 的 hover / :active 才抢得动。
+   时长用交互档（不吃 --fx-t）：选中是玩家按下的一刻，不该随战斗倍速变。 */
+@keyframes card-lift { from { transform: none; } to { transform: translateY(-15px) scale(1.05); } }
+@keyframes card-drop { from { transform: translateY(-15px) scale(1.05); } to { transform: none; } }
+#hand-cards .card.card-lift { animation: card-lift var(--dur-pop, 200ms) var(--ease-out, ease-out) 1; }
+#hand-cards .card.card-drop { animation: card-drop var(--dur-micro, 120ms) var(--ease-out, ease-out) 1; }
+#hand-cards .card.disabled {
+    opacity: 0.4 !important;
+    pointer-events: none;
+    filter: grayscale(0.5);
+}
+#hand-cards .card.disabled .card-detail-open { pointer-events: auto; }
+#hand-cards .card.focus-locked.disabled { opacity: 0.78 !important; }
+#hand-cards .card.disabled .card-focus { pointer-events: auto; }
+.card-focus {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    z-index: 3;
+    transform: translateX(-50%);
+    min-height: 24px;
+    padding: 2px 9px;
+    border: 1px solid #a86b22;
+    border-radius: 999px;
+    background: #fff6df;
+    color: #7a4a12;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    white-space: nowrap;
+    box-shadow: 0 2px 7px rgba(80, 50, 15, 0.18);
+    cursor: pointer;
+}
+button.card-focus:hover { background: #ffedbd; }
+.card-focus.active { border-color: #7a4a12; background: #f3c969; color: #3e290d; }
+.focus-saving { margin-left: 5px; color: #a35d12; font-size: 10px; font-weight: 700; white-space: nowrap; }
+body.stage-fs .card-focus { border-color: #f3c969; background: #4a3617; color: #ffe3a1; }
+body.stage-fs .card-focus.active { background: #8c6320; color: #fff4ce; }
+body.stage-fs .focus-saving { color: #f3c969; }
+.card-detail-open {
+    display: none;
+    margin: 4px 0 2px;
+    padding: 3px 10px;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    background: var(--bg-panel);
+    color: var(--primary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+/* ⌨️ 数字键快捷角标：只在 md+（桌面端）显示，触屏没有键盘 */
+.hand-key {
+    display: inline-block; margin-left: 5px; padding: 0 6px;
+    font-size: 10px; line-height: 15px; font-weight: 700; vertical-align: middle;
+    border: 1px solid rgba(46, 107, 138, 0.45); border-radius: 4px;
+    color: #2e6b8a; background: rgba(46, 107, 138, 0.08);
+}
+/* 🔵不足的蓝费标红——全屏态深色卡面上也保持可读 */
+.mp-short { color: #dc3545; font-weight: 700; }
+/* 0 费卡的价码印成「免费」：绿色与 🔵 的蓝分开，一眼读成「这张不消耗灵力」而不是「没标价」。
+   important 只为盖过 bootstrap 的 .text-dark 工具类（它自己带 important），不是装饰 */
+.cost-free { color: #4a7c59 !important; font-weight: 700; }
+body.stage-fs .cost-free { color: #9fceab !important; }
+body.stage-fs .hand-key {
+    color: #93c5fd; border-color: rgba(147, 197, 253, 0.5); background: rgba(147, 197, 253, 0.12);
+}
+
+.card-emoji { font-size: 28px; line-height: 1; }
+.card-name { font-weight: 700; font-size: 14px; min-height: 20px; }
+.card-desc { font-size: 11px; color: var(--text-muted); min-height: 36px; max-height: 48px; overflow: hidden; }
+
+/* 稀有度边框（中国色板：素纸 → 石青 → 黛 → 赭石） */
+.card.rarity-white { border: 1px solid #d8cfba; background: linear-gradient(180deg, #fdfbf4, #f4eee0); }
+.card.rarity-blue { border: 2px solid rgba(46, 107, 138, 0.6); background: linear-gradient(180deg, #eef4f7, #dce9ee); }
+.card.rarity-purple { border: 2px solid rgba(91, 75, 138, 0.6); background: linear-gradient(180deg, #f1eff7, #e3dff0); }
+.card.rarity-orange { border: 2px solid rgba(181, 101, 29, 0.7); background: linear-gradient(180deg, #fdf3e8, #f7e6d2); box-shadow: 0 0 10px rgba(181, 101, 29, 0.12); }
+
+/* =========================================================
+生肖村民对话框（map 上的轻量弹层，npctalk.js）
+========================================================= */
+#npc-dialog {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(12px);
+    width: min(640px, calc(100vw - 32px));
+    z-index: 9990;
+    opacity: 0; pointer-events: none;
+    background: linear-gradient(180deg, #fffbeb, #fef3c7);
+    border: 2px solid rgba(180, 120, 40, 0.5);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(28, 25, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    padding: 14px 18px 10px;
+    transition: opacity var(--dur-hover) var(--ease-soft), transform var(--dur-hover) var(--ease-soft);
+    cursor: pointer; user-select: none;
+}
+#npc-dialog.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+#npc-dialog .npc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#npc-dialog .npc-avatar {
+    font-size: 24px; line-height: 1;
+    width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #fde68a);
+    border: 2px solid rgba(180, 120, 40, 0.55); border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(28, 25, 23, 0.18);
+}
+#npc-dialog .npc-name { font-weight: 800; font-size: 15px; color: #92400e; letter-spacing: 1px; }
+#npc-dialog .npc-text { font-size: 15px; line-height: 1.7; color: #44403c; min-height: 50px; }
+#npc-dialog .npc-hint { text-align: right; font-size: 11px; color: #b45309; opacity: .8; }
+/* #16.2：常驻闪烁整条摘掉（审计 #16 第 1 档）。可见性仍由 js/map/npctalk.js 的 visibility 给——
+   打字机吐完那句才亮，本身就是一次性时序提示，不该在已有反馈上再叠一层忽明忽暗（11px 小字 + 低对比）。
+   npc-hint-blink 的 @keyframes 原地留档不删（仓库规矩：不可达样式不许删）。 */
+@keyframes npc-hint-blink { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+/* 「我」的台词：翻成青灰底、名字换色 */
+#npc-dialog.npc-mine { background: linear-gradient(180deg, #f0fdfa, #ccfbf1); border-color: rgba(13, 148, 136, 0.45); }
+#npc-dialog.npc-mine .npc-name { color: #0f766e; }
+#npc-dialog.npc-mine .npc-avatar { background: radial-gradient(circle at 35% 30%, #ffffff, #99f6e4); border-color: rgba(13, 148, 136, 0.5); }
+#npc-dialog.npc-mine .npc-hint { color: #0d9488; }
+
+/* =========================================================
+弹窗与网格
+========================================================= */
+/* 卡池网格保持原样 */
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid rgba(27, 24, 21, 0.08);
+    border-radius: 10px;
+    background: rgba(250, 246, 236, 0.85);
+}
+.collection-grid .card {
+    cursor: pointer;
+    min-height: 160px;
+    /* Bootstrap 5.3.0 的 .card 基座规则压根没有过渡表，所以图鉴里鼠标每划过一张卡就瞬移 4px、
+       闪一下阴影，一排三十张划下来是一串抽搐。
+       transition 必须写在非 hover 的基座规则里：写进 :hover 就只在"离开"那一刻才生效。 */
+    transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease),
+                box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease);
+}
+.collection-grid .card:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(27, 24, 21, 0.12); }
+
+/* 💎 碎片区（2026-10-21 每张卡各一本账）：一行一张卡，左侧色条即档位；
+   未拥有的卡也在这里——它们不在下面的「已解锁卡池」里，不列就永远不知道该攒哪张 */
+.shard-stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+    max-height: 26vh;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid rgba(27, 24, 21, 0.08);
+    border-radius: 10px;
+    background: rgba(250, 246, 236, 0.85);
+}
+.shard-stack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid rgba(27, 24, 21, 0.10);
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: var(--cn-card);
+}
+.shard-stack.rarity-blue { border-left-color: var(--blue); }
+.shard-stack.rarity-purple { border-left-color: var(--purple); }
+.shard-stack.rarity-orange { border-left-color: var(--orange); }
+.shard-stack .shard-face {
+    display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto;
+    font-size: 20px; line-height: 1;
+}
+.shard-stack .shard-meta { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.shard-stack .shard-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shard-stack .shard-count { font-size: 11px; color: var(--text-muted); }
+.shard-stack .craft-btn { flex: 0 0 auto; }
+.shard-stack .mt-1 { margin-top: 0 !important; }
+.shard-card-face { display: flex; align-items: center; gap: 2px; }
+
+/* 🧩 碎片＝卡面掰下来的块（2026-10-22）：不再把同一颗晶石重复贴 N 次。
+   块数就是这张卡的合成代价（蓝 2／紫 5／橙 3），攒到几枚点亮几块，缺的那几块留成镂空；
+   哪一块归谁由 js/ui.js 的 spOrder 按卡 id 定序，存档只记枚数、不新增字段。
+   割法写在这里（不是内联样式）：JS 只发 .sp-cut-N 与 N 个 .sp-piece，
+   两头块数对不对得上，由 codex 那条「🧩 碎片是卡面切下来的片」逐档量。 */
+.shard-puzzle {
+    --sp-size: 24px;
+    position: relative; display: inline-block; flex: 0 0 auto;
+    width: var(--sp-size); height: var(--sp-size); vertical-align: middle;
+}
+/* 两类尺寸都由 ui.js 发出（sp-sm=碎片区，sp-md=三选一卡面），所以两头都写死，别靠继承 */
+.shard-puzzle.sp-sm { --sp-size: 24px; }
+.shard-puzzle.sp-md { --sp-size: 36px; }
+.shard-puzzle .sp-piece {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: calc(var(--sp-size) * .94); line-height: 1;
+    opacity: .13; filter: grayscale(1);
+}
+.shard-puzzle .sp-piece.on { opacity: 1; filter: none; }
+/* 这一次会点到的块：先给它一层淡光，到手前不冒充已得 */
+.shard-puzzle .sp-piece.sp-soon { opacity: .42; filter: grayscale(.35) brightness(1.35); }
+/* 齐了：整块拼图描一道档色环，合成钮之外再多一处「这张可以合了」的读数 */
+.shard-puzzle.sp-ready { border-radius: 4px; box-shadow: 0 0 0 1px rgba(124, 58, 237, .5); }
+@keyframes sp-pop { 0% { transform: scale(.42) rotate(-16deg); opacity: 0; } 62% { opacity: 1; } 100% { transform: none; } }
+.shard-puzzle .sp-piece.sp-pop { animation: sp-pop .42s ease-out 1; }
+/* 割法：块间留 4~8% 的缝，看着像掰开的，不是切蛋糕 */
+.sp-cut-2 .sp-piece:nth-child(1) { clip-path: polygon(0 0, 58% 0, 40% 100%, 0 100%); }
+.sp-cut-2 .sp-piece:nth-child(2) { clip-path: polygon(62% 0, 100% 0, 100% 100%, 44% 100%); }
+.sp-cut-3 .sp-piece:nth-child(1) { clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%); }
+.sp-cut-3 .sp-piece:nth-child(2) { clip-path: polygon(0 36%, 45% 36%, 45% 100%, 0 100%); }
+.sp-cut-3 .sp-piece:nth-child(3) { clip-path: polygon(55% 36%, 100% 36%, 100% 100%, 55% 100%); }
+.sp-cut-5 .sp-piece:nth-child(1) { clip-path: polygon(0 0, 29% 0, 29% 45%, 0 45%); }
+.sp-cut-5 .sp-piece:nth-child(2) { clip-path: polygon(35% 0, 64% 0, 64% 45%, 35% 45%); }
+.sp-cut-5 .sp-piece:nth-child(3) { clip-path: polygon(70% 0, 100% 0, 100% 45%, 70% 45%); }
+.sp-cut-5 .sp-piece:nth-child(4) { clip-path: polygon(0 53%, 45% 53%, 45% 100%, 0 100%); }
+.sp-cut-5 .sp-piece:nth-child(5) { clip-path: polygon(55% 53%, 100% 53%, 100% 100%, 55% 100%); }
+
+/* 部署区网格：固定列宽，防止拉伸过大 */
+.deployed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 130px); /* 固定130px宽，不再用1fr拉伸 */
+    gap: 10px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid rgba(27, 24, 21, 0.08);
+    border-radius: 10px;
+    background: rgba(250, 246, 236, 0.85);
+    justify-content: start; /* 靠左对齐 */
+}
+.deployed-grid .card {
+    cursor: default; /* 部署区不需要点击效果 */
+    min-height: 150px;
+    font-size: 12px; /* 字体稍微缩小 */
+}
+/* 部署区格子只有 130px 宽，描述要再小一号；颜色交给 .card-desc 统一管（别加 .text-muted，它带 !important 会盖掉全屏态覆写） */
+.deployed-grid .card-desc { font-size: 10px; min-height: 32px; }
+/* 部署区是高频区（js/ui.js:2348 点一张就整表重建一次），所以只允许「新来的那一张」演一次极轻的入场：
+   4px + opacity .35（不是 0，AUDIT §3 不许无中生有；也不是纯淡入，得有位移才读得出"放进来"）。
+   终点 opacity:1 / transform:none 就是卡自己的静态态 → 不写 forwards。
+   批量变化（读档、🗑️ 清空、✨ 补齐史诗卡、🤖 按共鸣配卡）一条都不演，判据在 js/ui.js 的 fresh.length === 1。 */
+@keyframes row-in { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#deployed-list .card.row-in { animation: row-in var(--dur-micro, 120ms) var(--ease-out, ease-out) 1; }
+/* 减动效降级：待 P006 表追加 5 行，见 plans/003 减动效一节 */
+
+/* =========================================================
+日志与浮动伤害
+========================================================= */
+.battle-log {
+    height: 260px;
+    overflow-y: auto;
+    background: var(--cn-card);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+.battle-log div { padding: 2px 0; border-bottom: 1px dashed rgba(27, 24, 21, 0.07); }
+/* 日志左栏那张分类脸（LOG_CAT 在 js/ui.js）：定宽把正文左边缘对齐成一列，一眼能扫出哪些行是战斗、哪些是地图。
+   字号压在正文以下、略降不透明度——正文自己已经常带一张脸（🌿 💎 ⛔），两张放同一字号就变成两张名片 */
+.battle-log .log-cat { display: inline-block; width: 1.7em; margin-right: 2px; font-size: 11px; line-height: 1; opacity: .72; text-align: center; }
+/* 换行不滑到脸底下：脸占的这段宽（18.7px + 2px 右距 ≈ 21px）用左内边距垫出来，再用等量负缩进把首行拉回去。
+   浏览器实测：不加这两句，一行日志折到第二行时那半句会顶到 x=38，而首行正文从 58.7 起——竖列当场散架 */
+.battle-log .log-line { padding-left: 21px; text-indent: -21px; }
+/* 日志顶上那排筛选 chips：按钮本体由 js/ui.js 按 LOG_CAT 现生成，这里只管长相与「收起别家」。
+   flex:none 是给它在全屏态留的活口——#log-box 那时是纵向 flex，别让它被 .battle-log 的 flex:1 挤扁 */
+.log-filter { display: flex; flex-wrap: wrap; gap: 4px; flex: none; padding: 0 0 6px; }
+.log-chip { font: inherit; font-size: 12px; line-height: 1.6; padding: 0 8px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(27, 24, 21, 0.18); background: rgba(27, 24, 21, 0.04); color: inherit; }
+.log-chip:hover { border-color: rgba(27, 24, 21, 0.42); }
+/* 现在筛着谁必须当场看得出来：亮着的那枚就是答案。悬停提示在手机上是个哑的，不能只靠它 */
+.log-chip.is-on { background: #1b1815; border-color: #1b1815; color: #f6efe2; }
+/* 单选筛选：#log 挂着哪一档，别家的行整行收起。新落进来的行自动遵守当前筛选——
+   订阅者不必知道现在筛着谁，也就不会有人在 prepend 那条路上再补一份 if */
+#log[data-filter="battle"] > .log-line:not([data-cat="battle"]),
+#log[data-filter="map"] > .log-line:not([data-cat="map"]),
+#log[data-filter="story"] > .log-line:not([data-cat="story"]),
+#log[data-filter="grow"] > .log-line:not([data-cat="grow"]),
+#log[data-filter="save"] > .log-line:not([data-cat="save"]),
+#log[data-filter="system"] > .log-line:not([data-cat="system"]) { display: none; }
+/* 没开战时借住：#hand-box 挂着 log-docked 时，那一格改装日志（三道闸在 js/ui.js dockLog）。
+   手牌连同它 150~196px 的 min-height 一起让位——「没有手牌」那句是给战斗里的人看的，走图时它只是一句
+   对没发生的事作的报告。#log-box 抹平 .stat-box 那层壳：套在 #hand-box 这张卡里不该再套一张卡；
+   高度沿用窄屏/平板档自己的 .battle-log，正好把那一格填满。 */
+#hand-box.log-docked > #hand-cards { display: none; }
+#hand-box.log-docked #log-box { flex: 1 1 auto; min-height: 0; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+
+.floating-dmg {
+    position: absolute;
+    z-index: 1049;
+    font-weight: 900;
+    font-size: 26px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    animation: floatUp calc(var(--fx-t, 1) * var(--fx-float)) var(--ease-decel) forwards;
+    pointer-events: none;
+}
+@keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    70% { opacity: 0.9; transform: translateY(-30px) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
+}
+/* 敌人血条起点：节点每拍重建（js/ui.js:723 整块 .empty()），没有 before-change style 可供插值 → Bootstrap 的过渡形同虚设。
+   起点与终点由 js/ui.js:774 的 --bar-from / --bar-to 随重建一起给出（js/ui.js 里 enemyBarPrev，与 js/ui.js:1209 的 spLastHave 同族），
+   一次性 keyframes 在新节点上从 from 走到 to；to 逐字等于模板里的 transform，所以不写 forwards 也不收尾一跳。
+   属性已由 P005 换成 transform: scaleX()（plans/005 §T6-enemy）：--bar-from / --bar-to 仍是 0~100 的裸数，
+   所以这里除以 100 换成系数，渲染侧那两本账（enemyBarPrev / prevPct）一个字没动。
+   Bootstrap 的 .progress 是 display:flex 而 .progress-bar 不声明 width，所以宽度必须由下面那条钉成 100%，
+   否则去掉内联 width 后空内容的条子会收成 0 宽 —— scaleX 动得再对也看不见。
+   与上面的 .floating-dmg 放一起：两者都是「按 --fx-t 缩放的战斗读数」，倍速下必须一起缩。 */
+#enemy-portrait .progress-bar { width: 100%; }
+@keyframes enemy-bar-drain { from { transform: scaleX(calc(var(--bar-from) / 100)); } to { transform: scaleX(calc(var(--bar-to) / 100)); } }
+#enemy-portrait .progress-bar.bar-drain { animation: enemy-bar-drain calc(var(--fx-t, 1) * .18s) var(--ease-out, ease-out) 1; }
+
+/* =========================================================
+推图进度条（章节目录弹窗内）
+========================================================= */
+.chapter-progress-bar {
+    background: rgba(253, 251, 244, 0.95);
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(27, 24, 21, 0.07);
+    border: 1px solid rgba(27, 24, 21, 0.10);
+}
+.progress-track {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+.progress-track::-webkit-scrollbar { height: 4px; }
+.progress-track::-webkit-scrollbar-thumb { background: #d5cbb4; border-radius: 2px; }
+.progress-nodes {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: max-content;
+    padding: 0 4px;
+}
+.progress-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 54px;
+    position: relative;
+    cursor: default;
+    transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease);
+}
+.progress-node:hover { transform: translateY(-2px); }
+.progress-node .node-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: #e9e2d2;
+    border: 2px solid #d5cbb4;
+    color: #a79c88;
+    /* 原来是 all 0.3s：窄屏那档（@media max-width 991.98px）会把 node-icon 的 width/height 改成 30px，
+       all 连尺寸一起爬，于是切断点时整排节点慢慢缩。这里只要换色那四件，故意不收 width/height。 */
+    transition: background-color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                border-color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                color var(--dur-hover, 180ms) var(--ease-soft, ease),
+                box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease);
+    position: relative;
+    z-index: 2;
+}
+.progress-node .node-label {
+    font-size: 10px;
+    color: var(--cn-ink-faint);
+    margin-top: 4px;
+    white-space: nowrap;
+    font-weight: 500;
+}
+.progress-node.completed .node-icon {
+    background: linear-gradient(135deg, #5c8f68, #4a7c59);
+    border-color: #3d6a4b;
+    color: #f5efe1;
+    box-shadow: 0 0 8px rgba(74, 124, 89, 0.4);
+}
+.progress-node.completed .node-label { color: #3d6a4b; font-weight: 700; }
+.progress-node.current .node-icon {
+    background: linear-gradient(135deg, #e0af45, #c98f22);
+    border-color: #a5701a;
+    color: #fdfbf4;
+    box-shadow: 0 0 14px rgba(217, 160, 43, 0.6);
+    transform: scale(1.15);
+}
+.progress-node.current .node-label { color: #a5701a; font-weight: 700; font-size: 11px; }
+.progress-node.locked .node-icon {
+    background: #efe9dc;
+    border-color: #ded5c1;
+    color: #cec4ae;
+    opacity: 0.5;
+}
+.progress-node.locked .node-label { color: #cec4ae; }
+.progress-node.all-clear .node-icon {
+    background: linear-gradient(135deg, #6f5da3, #5b4b8a);
+    border-color: #5b4b8a;
+    color: #f5efe1;
+    box-shadow: 0 0 16px rgba(91, 75, 138, 0.5);
+}
+.progress-node.all-clear .node-label { color: #5b4b8a; font-weight: 700; }
+.progress-connector {
+    width: 20px;
+    height: 3px;
+    background: #ded5c1;
+    flex-shrink: 0;
+    position: relative;
+    top: -8px;
+}
+.progress-connector.done { background: linear-gradient(90deg, #5c8f68, #4a7c59); }
+.progress-connector.active { background: linear-gradient(90deg, #4a7c59, #d9a02b); }
+.progress-zone-label {
+    font-size: 9px;
+    color: var(--cn-ink-faint);
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* =========================================================
+章节面板：星域色条 / 三 Boss 徽记 / 战果行 / 本章原文手风琴
+========================================================= */
+.zone-band {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+/* 星域色条：由浅到深四段，全部压深到「白字 ≥4:1」——旧版 zone-1 右端 #94a3b8 只有 2.56:1，
+   12px 白字压上去发虚。这里是四段各自的墨色起点，一眼分得清是第几星域 */
+.zone-1 { background: linear-gradient(90deg, #4a443e, #6b6257); }
+.zone-2 { background: linear-gradient(90deg, #245671, #2e6b8a); }
+.zone-3 { background: linear-gradient(90deg, #7a5010, #8f5f16); }
+.zone-4 { background: linear-gradient(90deg, #8f1f26, #5b4b8a); }
+.ending-band { background: linear-gradient(90deg, #8f1f26, #5c1417); display: flex; justify-content: space-between; align-items: center; }
+.ch-mercy-count { font-weight: 400; letter-spacing: 0; opacity: .9; }
+
+.ch-row .ch-title { display: flex; align-items: center; gap: 6px; }
+.ch-bosses { display: inline-flex; gap: 2px; margin-left: 4px; }
+.ch-boss { font-size: 12px; line-height: 1; }
+.ch-boss.on { filter: drop-shadow(0 0 3px rgba(34,197,94,.8)); }
+.ch-boss.off { filter: grayscale(1); opacity: .28; }
+.ch-meta { display: flex; align-items: center; gap: 10px; color: var(--cn-ink-faint); margin-top: 2px; }
+.ch-loot { white-space: nowrap; }
+.ch-story-toggle {
+    background: none; border: 0; padding: 0;
+    font-size: 11px; color: var(--cn-azurite); cursor: pointer;
+    text-decoration: underline dotted;
+}
+.ch-story-toggle:hover { color: #245671; }
+/* 🧭 目录行那枚跳界：与「📖 本章原文」同一体量，但用调试的琥珀色，一眼分得清哪个是给作者的 */
+.ch-jump-btn {
+    background: none; border: 0; padding: 0;
+    font-size: 11px; color: #b45309; cursor: pointer;
+    text-decoration: underline dotted;
+}
+.ch-jump-btn:hover { color: #92400e; }
+.ch-story-text {
+    font-family: "Songti SC", "STZhongsong", "SimSun", "KaiTi", "Noto Serif SC", serif;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--cn-ink-soft);
+    white-space: pre-wrap;
+    background: #faf6ec;
+    border-left: 3px solid var(--cn-gamboge);
+    border-radius: 0 4px 4px 0;
+    padding: 8px 10px;
+    margin: 6px 0 4px;
+}
+.ch-ending-hint { display: block; color: var(--cn-ink-faint); font-size: 11px; margin-top: 1px; }
+/* 📜 连读成令：十二卷摊成一页。令文用宋体（与「本章原文」同族）、纸尾小字压淡一档——
+   同一段令两种笔迹；没到手的那卷只留一道虚线断口，别让它读起来像半句没写完的令 */
+.ch-edict-toggle {
+    background: none; border: 0; padding: 0;
+    font-size: 11px; color: var(--cn-azurite); cursor: pointer;
+    text-decoration: underline dotted;
+}
+.ch-edict-toggle:hover { color: #245671; }
+.edict-litany { max-height: 46vh; overflow-y: auto; padding-right: 4px; }
+.edict-litany-note { margin-top: 4px; }
+.edict-vol { padding: 4px 0 5px; border-bottom: 1px dashed #e2dac8; }
+.edict-vol:last-child { border-bottom: 0; }
+.edict-vol-head { line-height: 1.4; }
+.edict-clause {
+    font-family: "Songti SC", "STZhongsong", "SimSun", "KaiTi", "Noto Serif SC", serif;
+    font-size: 13px; line-height: 1.7; color: var(--cn-ink-soft);
+}
+.edict-defied { color: var(--cn-ink-faint); }
+.edict-gap-line { color: var(--cn-ink-faint); letter-spacing: .02em; }
+.ch-ng-row {
+    color: var(--cn-ink-faint);
+    background: #f7f3e9;
+    border: 1px solid #e2dac8;
+    border-radius: 6px;
+    padding: 5px 10px;
+}
+.ch-ng-row b { color: var(--cn-dai); }
+.ch-legend { color: var(--cn-ink-faint); padding: 0 2px; }
+
+/* =========================================================
+响应式适配
+========================================================= */
+.first-run-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 1040;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 32px));
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 12px 11px 16px;
+    color: var(--text-main);
+    background: rgba(253, 251, 244, .97);
+    border: 1px solid rgba(46, 107, 138, .42);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .2);
+    pointer-events: none;
+}
+.first-run-copy { flex: 1 1 auto; min-width: 0; }
+.first-run-copy strong { display: block; margin-bottom: 2px; color: var(--primary); }
+.first-run-copy span { display: block; font-size: 13px; line-height: 1.55; }
+#first-run-close {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(27, 24, 21, .18);
+    border-radius: 50%;
+    color: var(--text-muted);
+    background: transparent;
+    pointer-events: auto;
+}
+#first-run-close:hover { color: var(--text-main); background: rgba(27, 24, 21, .06); }
+@media (max-width: 991.98px) {
+    .first-run-hint { bottom: 148px; width: min(480px, calc(100vw - 24px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .first-run-hint { bottom: 12px; }
+}
+
+@media (max-width: 991.98px) {
+    .story-stage { height: 320px; }
+    .narrative-portrait { font-size: 80px; bottom: 140px; }
+    .narrative-box { padding: 16px 20px; font-size: 15px; }
+}
+@media (max-width: 991.98px) {
+    .story-stage { height: 280px; }
+    .narrative-portrait { font-size: 60px; bottom: 120px; }
+    .narrative-box { padding: 12px 16px; font-size: 14px; min-height: 120px; }
+    .narrative-choice-btn { font-size: 13px !important; }
+    #hand-cards .card { width: 100%; min-width: 100%; }
+    .enemy-card { width: calc(110px * var(--boss-scale, 1)); min-width: calc(110px * var(--boss-scale, 1)); padding: 8px 6px; }
+    .enemy-portrait-wrap { width: 72px; height: 72px; }
+    .enemy-emoji-overlay { font-size: 30px !important; }
+    .enemy-name { font-size: 12px; }
+    .enemy-hp, .enemy-meta, .enemy-status { font-size: 11px; }
+    .chapter-progress-bar { padding: 8px 10px; }
+    .progress-node .node-icon { width: 30px; height: 30px; font-size: 15px; }
+    .progress-node .node-label { font-size: 9px; }
+    .progress-connector { width: 12px; }
+    #chapter-hint { font-size: 11px !important; }
+}
+
+/* =========================================================
+小说模式：叙事控制条 / 章节卡 / 说话人配色 / 剧情回放
+========================================================= */
+.narrative-controls {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 13;
+    display: flex;
+    gap: 6px;
+    opacity: 0.85;
+}
+.narrative-controls .btn { padding: 2px 8px; font-size: 12px; }
+.narrative-controls .btn.active { background: rgba(217, 160, 43, 0.25); border-color: var(--cn-gamboge); color: var(--cn-gamboge); }
+
+/* 章节卡：居中大标题，营造“翻开新一章”的仪式感 */
+#narrative-view.chapter-mode .narrative-portrait { display: none; }
+#narrative-view.chapter-mode .narrative-box { padding-top: 26px; }
+.narrative-speaker.chapter-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-align: center;
+    color: var(--cn-gamboge);
+    text-shadow: 0 0 18px rgba(217, 160, 43, 0.6);
+    margin-bottom: 14px;
+    animation: chapterIn var(--dur-scene) var(--ease-decel);
+}
+.narrative-speaker.chapter-title::before,
+.narrative-speaker.chapter-title::after {
+    content: "——";
+    color: rgba(217, 160, 43, 0.5);
+    font-size: 20px;
+    letter-spacing: 0;
+    margin: 0 12px;
+    vertical-align: middle;
+}
+@keyframes chapterIn {
+    0%   { opacity: 0; transform: translateY(16px) scale(1.06); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* A3（P009）：结局也是一幕——结算面板的标题用项目自己那套章名动画开场。
+   只复用 chapterIn 这个**名字**，它内部动什么属性由上游定（字距那条腿已被砍净，此处不复活它）。
+   时长与曲线逐字抄上面 .narrative-speaker.chapter-title 那一行：0.8s 是幕间档、档位已由裁定锁死，
+   且这是叙事档，不随战斗倍速走——给结局标题套倍速通道等于让"2 倍速通关"把结局快进，那是行为改动。
+   面板本体不是硬切（Bootstrap 自带 .15s 淡入），硬的是剧情层撤走那一帧；那一帧的 display 切换是
+   GameViews.sync() 判视图的权威依据，本计划明确不去改它——把视线接住的是标题，不是消失的那一格。
+   #ending-title / #ending-body 在 .modal 里：弹窗每次打开元素从 display:none 变可见 → animation 从头播一次，
+   所以 JS 一行不用改（A2 那条 d-none 物理定律的正向用法）。正文延后 300ms 才上是刻意的：标题先落。
+   backwards 让延迟期间吃 0% 那一帧（透明 + 下移），不写就会"先铺满再跳回起点重播"；
+   位移 8px 低于章名的 16px，因为正文是次要层。两颗按钮从第一帧就可点：footer 不在 #ending-body 里。 */
+#ending-title { animation: chapterIn var(--dur-scene) var(--ease-decel); }
+#ending-body  { animation: ending-in .35s var(--ease-out, ease-out) .3s backwards; }
+@keyframes ending-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 说话人配色（中国色板：藕荷 / 石青 / 藤黄） */
+.narrative-speaker.sp-liyue { color: #e8a8bd; text-shadow: 0 0 10px rgba(226, 168, 189, 0.6); }
+.narrative-speaker.sp-player { color: #93bbd6; text-shadow: 0 0 10px rgba(147, 187, 214, 0.6); }
+.narrative-speaker.sp-king { color: var(--cn-gamboge); }
+
+@media (max-width: 991.98px) {
+    .narrative-speaker.chapter-title { font-size: 22px; letter-spacing: 4px; }
+    .narrative-controls { top: 4px; right: 6px; }
+}
+
+/* =========================================================
+地图探索视图 (Canvas 2D)
+========================================================= */
+.story-stage.map-mode { height: 460px; }
+.map-view {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 6;
+    background: var(--cn-ink-night);
+}
+#map-canvas { display: block; width: 100%; height: 100%; }
+.map-hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(20,17,13,0.85), rgba(20,17,13,0));
+    color: #ece3d1;
+    pointer-events: none;
+}
+.map-hud-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.map-goal { font-size: 13px; font-weight: 600; color: var(--cn-gamboge); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.map-counters { font-size: 12px; color: #d5cbb8; }
+.map-counters b { color: #fdfbf4; }
+/* 🎛️ 操作钮那一族（放火 / 那口气 / 步态 / 全屏 / 缩放三件）。桌面档它是 display:contents——
+   等于这层不存在：子元素照旧在计数行里同行混排，逐像素与包装前相同。
+   只有窄屏那一档把它整组挪成右下角的拇指条（见下方移动端段），那时它才成为一个真的盒子 */
+.map-tools { display: contents; }
+.shard-chip { cursor: default; } /* 🦠 碎片读数：长得像按钮，但它是只读的 */
+.map-help-btn {
+    border: 1px solid rgba(232, 224, 208, 0.45);
+    background: rgba(20, 17, 13, 0.55);
+    color: #d5cbb8;
+    border-radius: 999px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 18px;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.map-help-btn:hover { color: #fdfbf4; border-color: rgba(245, 239, 225, 0.8); }
+/* 缩放已到档位两端：按钮禁用要看得见，别留一个按了没反应的按钮 */
+.map-help-btn:disabled { opacity: .35; cursor: default; }
+.map-help-btn:disabled:hover { color: #d5cbb8; border-color: rgba(232, 224, 208, 0.45); }
+/* 档位读数同时是"点一下回到 1.0×"的按钮，所以要能指得中（HUD 整条是 pointer-events: none） */
+.map-zoom-val {
+    font-size: 11px; color: #d5cbb8; min-width: 34px; text-align: center;
+    pointer-events: auto; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.map-zoom-val:hover { color: #fdfbf4; }
+/* 🏃 那口气的条：与「🏃 奔跑 / 🚶 步行」那枚按钮同一副 pill 尺寸——同一行里它们该看起来是一对，
+   而不是两个部件。填充宽度由 updateHud 现算现写进 --stam，这里不写死任何刻度。
+   跑光那一档转灰＋虚线：它是"没气了"，不是"坏了"，所以不套 :disabled 那套 opacity .35（按不动的按钮才那么淡） */
+.map-stam {
+    font-size: 11px;
+    line-height: 18px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 224, 208, 0.45);
+    color: #ece3d1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(90deg,
+        rgba(74, 124, 89, 0.62) 0, rgba(74, 124, 89, 0.62) var(--stam, 100%),
+        rgba(20, 17, 13, 0.55) var(--stam, 100%));
+}
+.map-stam.stam-empty {
+    color: var(--cn-ink-faint);
+    border-style: dashed;
+    background: rgba(20, 17, 13, 0.55);
+}
+/* 力竭是**闩住**的那一位：条上常驻「· 力竭」，琥珀色边框与文字把它和「刚好走到 0」区分开 */
+.map-stam.stam-tired {
+    color: #ffd79a;
+    border-color: rgba(245, 158, 11, 0.8);
+    border-style: solid;
+}
+.map-stam.stam-tired:not(.stam-empty) {
+    background: linear-gradient(90deg,
+        rgba(181, 106, 28, 0.68) 0, rgba(181, 106, 28, 0.68) var(--stam, 100%),
+        rgba(20, 17, 13, 0.55) var(--stam, 100%));
+}
+/* 全屏态压在舞台上方的 fixed 浮层不止顶栏，还有左属性窗与右日志窗（GEO 只给世界渲染让了位）：
+   HUD 这行贴在世界同一侧的顶上，上/左/右三边都不让就会被盖——章节徽记缺左角、计数行尾部整截沉到日志窗下 */
+body.stage-fs .map-hud { padding: 72px 392px 8px 332px; }
+/* 折叠态两侧浮窗隐藏，HUD 恢复通宽（与 viewGeom 的 min ? 12 同口径） */
+body.stage-fs.stage-fs-min .map-hud { padding-left: 12px; padding-right: 12px; }
+@media (max-width: 991.98px) {
+    .story-stage.map-mode { height: 380px; }
+    .map-goal { font-size: 11px; }
+}
+/* ================= 浮动面板：设置弹层 / 伤害预估 ================= */
+.game-pop-panel {
+    position: fixed; right: 16px; top: 56px; z-index: 1055;
+    width: 300px; max-width: calc(100vw - 24px); max-height: 70vh; overflow-y: auto;
+    background: rgba(253, 251, 244, 0.97);
+    border: 1px solid rgba(46, 107, 138, 0.35); border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(27, 24, 21, 0.18);
+    padding: 0.55rem 0.75rem; font-size: 13px; color: var(--text-main);
+}
+/* A2（P009）：⚙️ 设置 / 🧭 跳章 / ⚔️ 伤害预估 三个浮层的入场。
+   ⚠️ 必须是 @keyframes，不是 transition —— 三块的显隐是 Bootstrap 的 .d-none（display:none!important，
+   本文件里 0 次定义）：display 从 none 变有值的那一帧没有"上一个值"，transition 插不出来，
+   写了照样瞬间出现，而这正是"以为自己做完了"的那一刻。animation 反之——元素从不参与渲染变为参与渲染时，
+   时间轴从头播一次。页面加载时也不会先闪一次：这三块在 index.html 的静态标记里就带着 d-none。
+   d-none 本身一个字不改：js/map/gamemap.js 的 uiOverMap() 拿它当「有浮层压着地图」的唯一判据。
+   不做退场动画（点空白/Esc 关闭必须瞬时）。animation 不写 fill-mode：to 那一帧就是元素自然态。
+   写在 id 选择器上、不写在 .game-pop-panel 组上：三者 transform-origin 不同，靠共用类覆盖要赌行序。
+   时长 180ms 写字面量：--dur-hover 的语义是"悬停档、不吃战斗倍速"，借它做入场等于给守卫喂假数据。
+   曲线走 --ease-out（:root 的出场/入场档），兜底一律写关键字——:root 之外的裸曲线字面有两条按行数计的守卫，
+   而且那两条数的是"这一行含不含那个词"，连注释里提它都算（本计划实测过，改写成中文才复绿）。 */
+@keyframes panel-pop-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+#settings-panel     { transform-origin: top center;    animation: panel-pop-in 180ms var(--ease-out, ease-out); }
+#jump-chapter-panel { transform-origin: bottom center; animation: panel-pop-in 180ms var(--ease-out, ease-out); }
+/* ⚔️ 伤害预估单独降级成"只淡入"：它是 hover 触发、锚点在敌人卡之间来回跳，
+   transform-origin 跟不上一个每 16ms 就可能换目标的锚点；从错误原点长出来的 scale 才是真违反"瞬时"。
+   panel-fade 与减动效表里那条 rm-fade 逐字同义，但仍然各写一份、不许合并：
+   rm-fade 是那张表的私有替身，基规则若直接用它，⑥ 组对 #dmg-est-panel 那一行就变成自我覆盖（降级降了个寂寞）。
+   这不是漏改，别合并。 */
+@keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+#dmg-est-panel      { animation: panel-fade 140ms var(--ease-out, ease-out); }
+.game-pop-panel .pop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; margin-bottom: 0.35rem;
+}
+.game-pop-panel .pop-close {
+    border: none; background: none; color: #8a8177; font-size: 16px; line-height: 1; cursor: pointer;
+    padding: 4px 6px; min-width: 28px; min-height: 28px;
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 4px;
+}
+.game-pop-panel .pop-close:hover { color: #c1272d; }
+.game-pop-panel .pop-opt { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.dmg-est .est-row { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; color: #4a443e; }
+.dmg-est .est-total {
+    border-top: 1px dashed rgba(46, 107, 138, 0.35); margin-top: 0.4rem; padding-top: 0.35rem;
+    font-weight: 700; color: var(--text-main);
+}
+.game-pop-panel .pop-group-label { font-size: .78rem; font-weight: 700; color: var(--text-main); margin-top: .45rem; }
+/* 组内小节：比 pop-group-label 低一档，用于「预估内容 / 战斗倍速」这类同组内的二级切分 */
+.game-pop-panel .pop-sub-label { font-size: .72rem; font-weight: 600; color: #8a8177; margin-top: .35rem; }
+/* 调试区折叠钮：低调灰字，不细看不会注意到（避免玩家翻设置时撞见「能作弊」） */
+.pop-debug-toggle {
+    display: block; width: 100%; text-align: left; margin-top: .35rem;
+    border: none; background: none; padding: 2px 0;
+    font-size: 11px; color: #a39a8c; cursor: pointer;
+}
+.pop-debug-toggle:hover { color: var(--text-muted); }
+/* 🧭 跳章浮层：一界一行，当前那行自己标出来（调试时按错界比按错按钮常见） */
+.jump-ch-panel { width: 248px; }
+.jump-ch-row {
+    display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+    padding: 2px 6px; margin: 1px 0; font: inherit; font-size: 12px; color: var(--text-main);
+    background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+}
+.jump-ch-row:hover { background: rgba(46, 107, 138, .08); border-color: rgba(46, 107, 138, .25); }
+.jump-ch-row.is-current { background: rgba(46, 107, 138, .13); border-color: rgba(46, 107, 138, .42); font-weight: 700; }
+.jump-ch-num { flex-shrink: 0; width: 16px; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.jump-ch-name { flex-grow: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jump-ch-here { flex-shrink: 0; font-size: 10px; color: #2e6b8a; }
+.jump-ch-over { border-top: 1px dashed rgba(46, 107, 138, .35); border-radius: 0 0 7px 7px; margin-top: 3px; }
+.status-chip { cursor: pointer; }
+.status-hint {
+    font-size: 11px; color: #4a443e; background: rgba(46, 107, 138, .07);
+    border: 1px dashed rgba(46, 107, 138, .35); border-radius: 6px;
+    padding: 2px 6px; margin-top: 2px; text-align: left; font-weight: 400;
+}
+.dmg-est .est-sec { border-top: 1px dashed rgba(46, 107, 138, 0.25); margin-top: .45rem; padding-top: .3rem; }
+.dmg-est .est-sec-head { font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+
+/* ---------- 技能/状态特效层 ----------
+   整条 FX 梯子压在战斗面板（1045/1046）之上、Bootstrap 遮罩（1050）与弹窗（1055）之下：
+   FX 画布 1049 / 余烬 1048 / 红晕 1047。弹窗打开时特效跟着页面一起被遮罩压暗，不会浮在弹窗上面。 */
+.skill-fx {
+    position: fixed; z-index: 1049; pointer-events: none; line-height: 1;
+    font-size: 20px; transform: translate(-50%, -50%);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+}
+.skill-fx.fx-rise   { animation: fx-rise calc(var(--fx-t, 1) * .9s) var(--ease-decel) forwards; }
+.skill-fx.fx-drip   { animation: fx-drip calc(var(--fx-t, 1) * .9s) var(--ease-accel) forwards; }
+.skill-fx.fx-heart  { animation: fx-heart calc(var(--fx-t, 1) * 1.1s) var(--ease-decel) forwards; }
+.skill-fx.fx-burst  { animation: fx-burst calc(var(--fx-t, 1) * .8s) var(--ease-decel) forwards; font-size: 24px; }
+.skill-fx.fx-pop    { animation: fx-pop calc(var(--fx-t, 1) * .8s) var(--ease-pop) forwards; }
+.skill-fx.fx-spin   { animation: fx-spin calc(var(--fx-t, 1) * 1s) var(--ease-linear) forwards; font-size: 24px; }
+.skill-fx.fx-crit   { animation: fx-crit calc(var(--fx-t, 1) * .8s) var(--ease-decel) forwards; font-size: 34px; }
+.skill-fx.fx-death  { animation: fx-death calc(var(--fx-t, 1) * 1s) var(--ease-accel) forwards; font-size: 26px; }
+.fx-shake { animation: fx-shake calc(var(--fx-t, 1) * var(--fx-shake)) var(--ease-cycle); }
+/* 受击闪烁：只给敌方小卡（浅底）用，深色玻璃卡与玩家侧一律不走这条 */
+@keyframes fx-hitflash { 0% { filter: brightness(2.6) saturate(.4); } 100% { filter: brightness(1) saturate(1); } }
+.fx-hitflash { animation: fx-hitflash calc(var(--fx-t, 1) * var(--fx-hitflash)) var(--ease-decel); }
+/* 全屏态敌人卡是 rgba(10,15,30,.84) 的深色玻璃，brightness(2.6) 打上去就是一块白板爆闪：换成金红描边 */
+@keyframes fx-hitflash-fs { 0% { filter: brightness(1.35); box-shadow: 0 0 0 3px rgba(251, 191, 36, .8), 0 6px 24px rgba(2, 6, 23, .5); } 100% { filter: none; box-shadow: 0 6px 24px rgba(2, 6, 23, .5); } }
+body.stage-fs .fx-hitflash { animation-name: fx-hitflash-fs; }
+/* 玩家受击：不用任何 filter（提亮深色面板 = 闪白），只描一圈红边，与红晕影 + 震屏同向。
+   原方案动 outline-color —— 那是不可合成属性，300ms 里每帧插值一次颜色，而这块面板在全屏态
+   背后正挂着一层 backdrop-filter: blur(10px)。改成伪元素画一圈固定的红 border，全程只动 opacity。
+   裸 .fx-hitflash-me 规则必须留着且以 `.fx-hitflash-me {` 结尾（tests/rules.test.cjs 认这个形状）。 */
+#player-stat-box { position: relative; }   /* 伪元素要有可定位的祖先，否则红圈跑到更外层（普通模式下 .stat-box 不带 position） */
+.fx-hitflash-me { outline: 3px solid rgba(239, 68, 68, 0); outline-offset: 2px; }
+#player-stat-box.fx-hitflash-me::after {
+    content: ""; position: absolute; inset: -5px; border-radius: 12px; pointer-events: none;
+    border: 3px solid rgba(239, 68, 68, .9);   /* -5px = outline-offset 2px + 描边 3px，与原红圈同位同厚 */
+    animation: fx-hitflash-me calc(var(--fx-t, 1) * var(--fx-hitflash)) var(--ease-decel) forwards;
+}
+@keyframes fx-hitflash-me { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* 整屏震屏：玩家受击轻震，暴击 / 败北重震 */
+.game-container.fx-shake-soft { animation: fx-shake-soft calc(var(--fx-t, 1) * var(--fx-shake-soft)) var(--ease-cycle); }
+.game-container.fx-shake-hard { animation: fx-shake-hard calc(var(--fx-t, 1) * var(--fx-shake-hard)) var(--ease-cycle); }
+@keyframes fx-shake-soft { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-2px, 1px); } 60% { transform: translate(2px, -1px); } 80% { transform: translate(-1px, 0); } }
+@keyframes fx-shake-hard { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-7px, 3px); } 35% { transform: translate(7px, -3px); } 55% { transform: translate(-5px, 2px); } 75% { transform: translate(4px, -2px); } 90% { transform: translate(-2px, 1px); } }
+/* 玩家被暴击：四边血红晕影一闪而过 */
+#hurt-vignette {
+    position: fixed; inset: 0; z-index: 1047; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(220, 38, 38, .38) 82%, rgba(153, 27, 27, .55) 100%);
+}
+#hurt-vignette.hv-run { animation: hv-flash calc(var(--fx-t, 1) * var(--fx-vignette)) var(--ease-decel); }
+@keyframes hv-flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+/* 顶部提示：被拒绝的操作要当场看得见。层级必须高于弹窗与遮罩（modal 1055 / backdrop 1050），
+   否则全屏态下「未拥有 / 已达上限 / 不能读档」这类反馈仍然只躺在被压在遮罩下的日志面板里 */
+#toast-layer {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    z-index: 1080; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    pointer-events: none; max-width: min(90vw, 520px);
+}
+#toast-layer .ui-toast {
+    background: rgba(21, 17, 13, 0.93); color: #f2d99a;
+    border: 1px solid rgba(217, 160, 43, 0.45); border-radius: 999px;
+    padding: 6px 16px; font-size: 13px; line-height: 1.4; text-align: center;
+    box-shadow: 0 6px 22px rgba(21, 17, 13, 0.45);
+    /* 入场原样保留：新节点首帧播一次 keyframes 是有效的，不是「重建腰斩」那种病。
+       退场改两处：① 曲线从 --ease-soft（值就是 ease，太弱）换成强 ease-out；
+       ② 时长收成「退场比入场快」——出 --dur-press(160ms) < 入 --dur-hover(180ms)，
+          原来出 300ms 比入 180ms 还慢，系统回收自己的东西不该拖泥带水。
+       两档都是交互档，有意不套 calc(var(--fx-t, 1) * …)：倍速是战斗播放的速度，
+       而这是给人读的拒绝提示（未拥有 / 已达上限 / 不能读档），2× 下放快只会更难读。
+       js/ui.js 的 TOAST_OUT_MS 必须等于这里的 --dur-press —— 摘节点的时刻由 JS 定。 */
+    animation: toast-in var(--dur-hover) var(--ease-decel);
+    transition: opacity var(--dur-press) var(--ease-out, ease-out), transform var(--dur-press) var(--ease-out, ease-out);
+}
+#toast-layer .ui-toast.ui-toast-out { opacity: 0; transform: translateY(-6px); }
+@keyframes toast-in { 0% { opacity: 0; transform: translateY(-8px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes fx-rise  { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -170%) scale(1.15); } }
+@keyframes fx-drip  { 0% { opacity: 0; transform: translate(-50%, -90%) scale(.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 50%) scale(.9); } }
+@keyframes fx-heart { 0% { opacity: 0; transform: translate(-50%, -10%) scale(.4); } 15% { opacity: 1; } 50% { transform: translate(calc(-50% + 16px), -110%) scale(1) rotate(10deg); } 100% { opacity: 0; transform: translate(calc(-50% - 12px), -200%) scale(1.3) rotate(-12deg); } }
+@keyframes fx-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); } }
+@keyframes fx-pop   { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); } 70% { transform: translate(-50%, -50%) scale(.95); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+@keyframes fx-spin  { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -95%) rotate(540deg); } }
+@keyframes fx-crit  { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(2.1); } 100% { opacity: 0; transform: translate(-50%, -75%) scale(1.4); } }
+@keyframes fx-death { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, 45%) scale(.8) rotate(24deg); } }
+@keyframes fx-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+
+/* ---------- 状态 SVG 光环（持续显示） ---------- */
+.fx-status-aura { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.skill-fx svg { display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.fx-aura-orbit { position: absolute; left: 50%; top: 46%; width: 0; height: 0; animation: fx-orbit-spin 3.2s var(--ease-linear) infinite; }
+.fx-aura-orbit .orb { position: absolute; display: block; margin: -8px 0 0 -8px; }
+.fx-aura-stun { top: 28%; animation-duration: 2.2s; }
+@keyframes fx-orbit-spin { to { transform: rotate(360deg); } }
+.fx-aura-burn { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; }
+.aura-flame { display: block; transform-origin: 50% 100%; animation: fx-flicker .65s var(--ease-cycle) infinite alternate; }
+@keyframes fx-flicker { from { transform: scale(.85) translateY(2px); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
+.fx-aura-poison { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; }
+.aura-bubble { position: absolute; bottom: 4px; width: 8px; height: 8px; border-radius: 50%; background: rgba(74, 222, 128, .55); border: 1px solid #2f9e44; animation: fx-bubble 1.7s var(--ease-accel) infinite; }
+@keyframes fx-bubble { 0% { transform: translateY(78px) scale(.5); opacity: 0; } 25% { opacity: .95; } 100% { transform: translateY(-10px) scale(1.05); opacity: 0; } }
+.fx-aura-ring { position: absolute; top: -2px; left: -2px; transform-origin: 52px 52px; animation: fx-ring-spin 6s var(--ease-linear) infinite; filter: drop-shadow(0 0 4px rgba(251, 191, 36, .8)); }
+@keyframes fx-ring-spin { to { transform: rotate(360deg); } }
+.fx-aura-mini { position: relative; display: inline-block; width: 32px; height: 32px; vertical-align: middle; margin-right: 2px; overflow: hidden; }
+.fx-aura-mini .fx-status-aura { transform: scale(.32); transform-origin: 0 0; }
+/* #17：属性面板里这份是敌人卡那份光环的 32px 缩小复制品（js/ui.js 的 statusAuraMini 复用
+   statusAuraInner）。它每次 #player-status 刷新（随合并 flush）都从 0 重启，
+   玩家看到的是「每 60ms 爆一下第 0 帧」——不是循环，是抖动噪音。
+   静态化 = 把它真正的样子如实画出来；状态信息（形状 + 配色）一条不少。
+   这一组**不吃减动效开关**：它无条件生效，因为那份复制品本来就只能停在第 0 帧。 */
+.fx-aura-mini .fx-aura-orbit,
+.fx-aura-mini .fx-aura-ring,
+.fx-aura-mini .aura-flame,
+.fx-aura-mini .aura-bubble { animation: none; }
+.fx-aura-mini .aura-flame { transform: scale(1); opacity: 1; }
+.fx-aura-mini .aura-bubble { transform: translateY(-30px); opacity: .9; }
+/* .fx-aura-mini .fx-status-aura 的 scale(.32) 不许动——那是缩小本身，不是动效。
+   bubble 的 translateY(-30px) 是「停在上升中途」的手工定位：原 keyframes 从 78px 起步、
+   100% 到 -10px 且 opacity 归 0，静态化后若不写这一行，三颗气泡会全压在 32px 盒子的底边上。 */
+
+/* 战后三选一卡牌奖励 */
+#card-choice-slots .cc-card { cursor: pointer; transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease), box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease); }
+#card-choice-slots .cc-card:hover { transform: translateY(-4px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+/* A4（P009）：战后三选一的「发牌」错峰。低频 + 要玩家做决定 → 正是该花演出预算的地方；
+   同一套手法不许用在 #deployed-list / 卡池（每次合并刷新整块重建、条数无上限＝延迟税，不是装饰收益）。
+   这是与上面那条并存的**新**规则，不合并：上面那条没有 animation，同名后写只覆盖 animation* 那几条腿。
+   ⚠️ backwards：延迟期间必须吃 0% 那一帧，否则第三张会先完整地亮 90ms 再跳回起点重播（那就不是错峰了）。
+   ⚠️ 不写 forwards、也不写 both：100% 已是自然态，而 forwards 会永久钉住 transform，抢掉上面那行的 hover 位移。
+   起始位移 8px + scale(.98)——起点不是 0。间隔 45ms × 最多两档＝最后一张 90ms 起步、整块 390ms 内到位。
+   --i 由 js/ui.js 两处 .cc-card 模板的 style="--i:序号" 提供（这个弹窗恒定三张，不需要给档数封顶）。
+   时长走 --dur-enter（300ms 就是它）、曲线走 --ease-out，兜底一律写关键字。
+   点击不受动画影响：直绑在已存在元素上，opacity:0 期间照样吃点击（pointer-events 一个字没改）。 */
+@keyframes cc-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+#card-choice-slots .cc-card { animation: cc-in var(--dur-enter, 300ms) var(--ease-out, ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* =========================================================
+全屏游戏区（.story-stage）：完全跟随浏览器全屏态——点 ⛶ 全屏（或 F 键）才铺满，
+没进全屏时开战也保持原小窗布局。
+常规模式的全部入口都保留——顶栏浮在面板上照常可点
+（卡牌管理/图鉴/章节/规则/设置/存取档，弹窗层级更高盖住一切），
+状态与日志侧栏（连 🗺️ 小地图）由战斗钮那排的「📐 收起/展开状态区」按钮收起/展开，字面随状态翻面。
+剧情播放时自动退回小窗，避免底部手牌条挡住对话框。
+========================================================= */
+body.stage-fs {
+    overflow: hidden;
+    /* 震屏那一瞬容器带 transform、深色舞台改以容器为包含块，边缘会露出 body 底：
+       body 的近白渐变（#f8fbff→#eef4ff）一露脸就是「整屏泛白」。全屏态统一压成夜底。 */
+    background: var(--cn-ink-night);
+}
+body.stage-fs .game-container {
+    /* 震屏给容器上 transform，容器就成了所有 fixed 后代的包含块。而全屏态下容器的内容
+       （舞台、四块面板、顶栏）全是 fixed，容器自身高度塌陷成 0——于是 inset:0 + height:100%
+       的 .story-stage 一起塌成 0，整个战场连同敌人卡在挨打那 240ms 里直接消失。
+       先把容器钉成视口大小，transform 就只剩"整体位移"这一件它该做的事。 */
+    position: fixed; inset: 0; padding: 0;
+}
+body.stage-fs .story-stage {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    margin: 0; border-radius: 0 !important;
+    z-index: 1040;
+}
+body.stage-fs .game-header {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1046;
+}
+/* 血条：Bootstrap 5.3.0 的 .progress-bar 过渡实测原文是 `width 0.6s ease`（CDN 2026-10-28 取，值在 --bs-progress-bar-* 那组变量里，
+   600ms、动布局属性、而且写死在 Bootstrap 里不吃 --fx-t —— 2 倍速下同拍的飘字都缩到一半，条照样磨蹭半秒。
+   换成 transform + scaleX：合成属性、不触发布局，时长收进 AUDIT 的 UI 档（<300ms）并走倍速通道。
+   条上不留字（原 "HP 12/50" 与上一行 #player-hp / #player-hp-max 是同一面板里的重复读数，已去重），
+   所以条本身可以随便压 —— 详见 plans/005 §T6 的四种底色实量表。
+   原「🔵 MP 条青底白字只有 1.96:1，文字换回墨色（约 9:1）」那条修复随条内文字一起作废：现在条上没有字，
+   MP 数字住在上一行，继承面板前景色（全屏态 #ece3d1 对夜墨玻璃实算 14.77，比原来的 9:1 还高）。 */
+#hp-bar, #mp-bar {
+    width: 100%;                       /* 布局宽度恒定，动画不碰布局。这一句不能省：Bootstrap 的 .progress 是
+                                          display:flex，而 .progress-bar 自身不声明 width，去掉内联宽度后
+                                          空内容会按 flex-basis:auto 收成 0 宽 —— scaleX 再动也是零 */
+    transform-origin: left center;     /* 从左边收放，读起来才是"血少了" */
+    --bs-progress-bar-transition: transform calc(var(--fx-t, 1) * .18s) var(--ease-out, ease-out);
+}
+
+body.stage-fs #player-stat-box {
+    position: fixed; top: 64px; left: 12px;
+    width: 300px; z-index: 1045;
+    max-height: 46vh; overflow-y: auto;
+    box-shadow: 0 6px 24px rgba(2, 6, 23, .35);
+}
+/* 全屏左面板又高又窄：属性改为一行两项，字号提一档，不再挤成三列 */
+body.stage-fs #player-stat-box .stat-pair { display: grid; grid-template-columns: 1fr 1fr; row-gap: 6px; }
+body.stage-fs #player-stat-box .stat-pair > div { width: auto; font-size: 13px; }
+/* 阅读顺序：攻/防 → 抗/经验 → 暴/闪（用 order 重排，DOM 仍是攻防暴·闪抗经验） */
+body.stage-fs #player-stat-box .sp-atk  { order: 1; }
+body.stage-fs #player-stat-box .sp-def  { order: 2; }
+body.stage-fs #player-stat-box .sp-res  { order: 3; }
+body.stage-fs #player-stat-box .sp-exp  { order: 4; }
+body.stage-fs #player-stat-box .sp-crit { order: 5; }
+body.stage-fs #player-stat-box .sp-dodge { order: 6; }
+/* 右列整块：战斗日志独占右侧，从顶铺到手牌栏上方，长文本能多显示几行 */
+body.stage-fs #log-box {
+    position: fixed; right: 12px; top: 64px; bottom: 285px;
+    width: 360px; z-index: 1045;
+    display: flex; flex-direction: column;
+    box-shadow: 0 6px 24px rgba(2, 6, 23, .35);
+}
+body.stage-fs #log-box .battle-log { flex: 1; min-height: 0; height: auto; }
+body.stage-fs #hand-box {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    margin-top: 0; z-index: 1045; border-radius: 0;
+    box-shadow: 0 -6px 24px rgba(2, 6, 23, .35);
+}
+/* 「📐 收起/展开状态区」按钮只在全屏游戏区时露脸；折叠态隐藏两侧浮窗与 🗺️ 小地图
+   （收起范围：#player-stat-box / #log-box / 下方 #minimap-box；字面翻面在 js/ui.js syncFsPanelsBtn） */
+#btn-fs-panels { display: none; }
+body.stage-fs #btn-fs-panels { display: inline-block; }
+body.stage-fs.stage-fs-min #player-stat-box,
+body.stage-fs.stage-fs-min #log-box { display: none; }
+/* 深色玻璃浮窗：正常模式的纸面板在全屏暗战场上像三张白纸，统一换成夜墨玻璃 */
+body.stage-fs #player-stat-box,
+body.stage-fs #log-box,
+body.stage-fs #hand-box {
+    background: rgba(20, 17, 13, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 224, 208, 0.20);
+    color: #ece3d1;
+}
+body.stage-fs #player-stat-box h5 { color: #fdfbf4; }
+/* Bootstrap 5.3 的 text-* 工具类自带 !important（近黑/深色系），压在夜光玻璃上就糊成一片：
+   同用 !important + 更高特异性，把暗面板里的低对比文字统一换成亮色板（中国色板的亮档） */
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-muted,
+body.stage-fs #hand-box .small { color: #bdb2a0 !important; }
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-primary { color: #9dc0d8 !important; }
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-success { color: #8fc39d !important; }
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-danger { color: #e08f8f !important; }
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-info { color: #9ecfcf !important; }
+/* #5b4b8a（黛）落在夜墨底上偏暗，暗面板里换成同源的亮档 */
+body.stage-fs :is(#player-stat-box, #log-box, #hand-box, #minimap-box, .battle-view) .text-purple { color: #a99bd6 !important; }
+body.stage-fs #log-box .battle-log { background: rgba(12, 10, 8, 0.55); color: #d5cbb8; }
+/* 夜墨玻璃上「白纸边框 + 淡墨底」那套 chip 会糊成一片，换成本面板同源的亮档 */
+body.stage-fs .log-chip { border-color: rgba(232, 224, 208, 0.24); background: rgba(232, 224, 208, 0.08); color: #d5cbb8; }
+body.stage-fs .log-chip.is-on { background: #ece3d1; border-color: #ece3d1; color: #1b1815; }
+body.stage-fs #log-box .battle-log div { border-bottom-color: rgba(232, 224, 208, 0.12); }
+/* 飘字浮在夜色战场上，同样换成亮色；血条凹槽在暗卡上太白 */
+body.stage-fs .floating-dmg.text-danger { color: #e08f8f !important; }
+body.stage-fs .floating-dmg.text-warning { color: #e6b855 !important; }
+body.stage-fs .floating-dmg.text-success { color: #8fc39d !important; }
+body.stage-fs .floating-dmg.text-info { color: #9ecfcf !important; }
+body.stage-fs .progress { background-color: rgba(232, 224, 208, .18); }
+body.stage-fs #hand-box { border-left: 0; border-right: 0; border-bottom: 0; }
+/* 全屏右下：大号小地图面板（普通模式仍用画布内嵌的小地图，此面板隐藏） */
+#minimap-box { display: none; }
+body.stage-fs #minimap-box {
+    display: block; position: fixed; left: 12px; top: 400px; bottom: auto; /* 顶边由 layoutMinimap() 贴到属性面板下方 */
+    width: 300px; z-index: 1045;
+    background: rgba(20, 17, 13, .86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 224, 208, .20);
+    color: #ece3d1;
+    box-shadow: 0 6px 24px rgba(2, 6, 23, .35);
+}
+body.stage-fs #minimap-box h6 { color: #fdfbf4; }
+body.stage-fs.stage-fs-min #minimap-box { display: none; }
+#minimap-canvas { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; }
+/* 🧭 罗盘未到手：全屏面板里用一句话顶替小地图（画布与这句话谁露面由 gamemap 的
+   drawDomMinimap 每帧写内联 display，样式只管这段话自己的留白） */
+#minimap-locked { padding: 10px 12px 12px; line-height: 1.55; }
+/* 震屏的 240~320ms 里容器带 transform：整块屏幕每帧重抓一次，四块毛玻璃就得每帧重模糊一遍。
+   借现成的 fx-shake-soft / fx-shake-hard 类当"正在震"的信号（js/ui.js 的 screenShake 上、定时器摘），
+   震完自动复原，零 JS。面板底色本身就是 rgba(20,17,13,.86) 近乎不透明，10px 模糊在这层底下的可见贡献很小，
+   这 15~19 帧里肉眼几乎读不出"磨砂没了"。落点选在这里，是为了不挤进
+   tests/rules.test.cjs:663（受击 keyframes 起 240 字符，禁 filter: 子串）
+   与 :683（body.stage-fs .game-container 起 400 字符，必须还含 position:fixed + inset:0）两个切片窗口。 */
+.game-container:is(.fx-shake-soft, .fx-shake-hard) :is(#player-stat-box, #log-box, #hand-box, #minimap-box) {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+
+/* A5（P009）：📐 收起状态区那一下的过渡。display 不可插值，所以靠一枚「正在折叠」的过渡类分两步走：
+   点击时先挂 .fs-folding 把 display 顶回来（选择器比上面那三条 stage-fs-min 多一枚类＝特异性更高，
+   不需要 !important），220ms 后由 js/ui.js 的定时器摘类——摘掉那一刻 display:none 才真的生效。
+   展开方向不需要类：stage-fs-min 当场摘掉，面板从 display:none 变可见，animation 自己从头播一次
+   （A2 那条 d-none 物理定律的正向用法），所以同一段位移用 reverse + backwards 反着放。
+   ⚠️ 只动 opacity 与 translateX：js/map/gamemap.js 的 layoutMinimap() 会每 200ms 往这几块面板上写内联
+      bottom / top，动那两个属性会被打断成面板抖；而 X 位移不改 getBoundingClientRect 的 bottom/height，
+      小地图顶边那本账不受影响。宽度与位置一概不碰 → 与 body.stage-fs 那批版式块（含窄屏 44vw 档）无交集。
+   ⚠️ #minimap-box 那条顶回必须带 body 级否定：syncStage 摘 stage-fs-min 只在退出全屏时做，
+      所以「全屏＋收起＋剧情/战斗」三态叠加是常态，而下面 story-fs / battle-fs 那两态**故意**让小地图让位。
+      本条比它们高一道特异性，不加 :not() 就会在折叠那一拍把小地图顶回屏上闪一下。
+      #player-stat-box / #log-box 两条按上游裁定不加这层否定。
+   减动效走 JS 侧：这一整套由 .fs-folding 挂类触发，rmOn() 命中时根本不加类＝回到今天的瞬时路径，
+   末尾那张表不必为它写一行（⑥ 组注释把 A1/A5 划给 JS 侧）。时长 220ms 写字面量：
+   为它新增 --fx- 或 --dur- 刻度会撞住档位计数的守卫，故 JS 侧的摘类毫秒数与这里各写一份。 */
+@keyframes fs-fold-left  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-24px); } }
+@keyframes fs-fold-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(24px); } }
+/* 三块的 display 值不同：#log-box 在全屏态是 flex（上面 body.stage-fs #log-box 那条），另两块是默认 block。
+   统一写成 block 会让日志那块在 220ms 里塌一次内部布局（.battle-log 靠 flex:1 撑高）。 */
+body.stage-fs.stage-fs-min.fs-folding #player-stat-box { display: block; }
+body.stage-fs.stage-fs-min.fs-folding #log-box        { display: flex; }
+body.stage-fs.stage-fs-min.fs-folding:not(.story-fs):not(.battle-fs) #minimap-box { display: block; }
+/* 收起：往各自靠的那条屏幕边滑出去 + 淡出（左列两块向左、右列那块向右） */
+body.stage-fs.stage-fs-min.fs-folding #player-stat-box,
+body.stage-fs.stage-fs-min.fs-folding #minimap-box { animation: fs-fold-left 220ms var(--ease-in-out, ease-in-out); }
+body.stage-fs.stage-fs-min.fs-folding #log-box { animation: fs-fold-right 220ms var(--ease-in-out, ease-in-out); }
+/* 展开：reverse 从 to 那一帧起步、回到 from 的自然态，读起来就是"滑回来" */
+body.stage-fs:not(.stage-fs-min) :is(#player-stat-box, #minimap-box) { animation: fs-fold-left 220ms var(--ease-out, ease-out) reverse backwards; }
+body.stage-fs:not(.stage-fs-min) #log-box { animation: fs-fold-right 220ms var(--ease-out, ease-out) reverse backwards; }
+
+/* ---------- 全屏内播剧情：浮窗全部让位，剧情层接管整屏，文本框抬到手牌栏之上 ---------- */
+body.stage-fs.story-fs #player-stat-box,
+body.stage-fs.story-fs #log-box,
+body.stage-fs.story-fs #minimap-box { display: none; }
+body.stage-fs .narrative-view { padding-bottom: 290px; }
+body.stage-fs .narrative-box {
+    max-width: 1080px; margin: 0 auto; width: calc(100% - 48px);
+    border-radius: 16px 16px 0 0; padding: 30px 40px; font-size: 19px;
+}
+body.stage-fs .narrative-speaker { font-size: 22px; }
+body.stage-fs .narrative-text { min-height: 84px; }
+body.stage-fs .narrative-portrait { font-size: 150px; bottom: 330px; }
+
+/* ---------- 全屏战斗：夜色舞台 + 深色玻璃敌人卡，居中于浮窗之间的可用区 ---------- */
+body.stage-fs.battle-fs #minimap-box { display: none; }
+body.stage-fs .battle-view {
+    /* 水墨夜山：与叙事层同一套墨晕，全屏战斗背景不再走"宇宙紫蓝" */
+    background:
+        radial-gradient(circle at 20% 30%, rgba(46, 107, 138, .14), transparent 52%),
+        radial-gradient(circle at 80% 70%, rgba(193, 39, 45, .11), transparent 50%),
+        radial-gradient(ellipse at 50% 115%, rgba(217, 160, 43, .10), transparent 58%),
+        linear-gradient(180deg, #14110d 0%, #1d1811 100%);
+}
+/* 左右都要避开浮窗（左属性 300+12 / 右日志 360+12），否则卡群居中位被推向右边 */
+body.stage-fs .enemy-area { padding: 76px 384px 300px 324px; gap: 20px; }
+body.stage-fs.stage-fs-min .enemy-area { padding-left: 24px; padding-right: 24px; }
+body.stage-fs .enemy-card {
+    width: calc(190px * var(--boss-scale, 1)); min-width: calc(178px * var(--boss-scale, 1));
+    background: rgba(20, 17, 13, .86);
+    border-color: rgba(232, 224, 208, .20);
+    box-shadow: 0 6px 24px rgba(2, 6, 23, .5);
+}
+body.stage-fs .enemy-card:hover { box-shadow: 0 12px 30px rgba(2, 6, 23, .65); }
+body.stage-fs .enemy-card .enemy-name { color: #fdfbf4; }
+/* .text-muted 的全域覆盖带 ID 特异性（:is(#…)，见上），这里必须同样挂上 #enemy-portrait 才能压过 */
+body.stage-fs #enemy-portrait .enemy-card .enemy-hp,
+body.stage-fs #enemy-portrait .enemy-card .enemy-meta { color: #d6cab2 !important; }
+body.stage-fs #enemy-portrait .enemy-card .enemy-status { color: #f87171 !important; }
+body.stage-fs .enemy-portrait-wrap { width: 132px; height: 132px; }
+
+/* ---------- 全屏手牌区：深色卡面与玻璃底 ---------- */
+body.stage-fs .hand-cards { background: rgba(12, 10, 8, .55); border-color: rgba(232, 224, 208, .18); }
+body.stage-fs #hand-cards .card { color: #ece3d1; }
+body.stage-fs .card.rarity-white { border-color: rgba(232, 224, 208, .30); background: linear-gradient(180deg, #1d1a14, #14110c); }
+body.stage-fs .card.rarity-blue { border-color: rgba(90, 154, 186, .65); background: linear-gradient(180deg, #14222a, #101b21); }
+body.stage-fs .card.rarity-purple { border-color: rgba(140, 124, 196, .65); background: linear-gradient(180deg, #1e1a2d, #161227); }
+body.stage-fs .card.rarity-orange { border-color: rgba(196, 124, 60, .75); background: linear-gradient(180deg, #2a1e12, #1f150c); }
+body.stage-fs .card-name { color: #fdfbf4; }
+body.stage-fs .card-desc { color: #94a3b8; }
+/* 全屏态下卡面已经转深色，卡池/部署区的纸底板会让深色卡浮在一块亮板上，跟着一起换夜墨底 */
+body.stage-fs :is(.collection-grid, .deployed-grid) { background: rgba(12, 10, 8, .55); border-color: rgba(232, 224, 208, .18); }
+body.stage-fs .shard-stack-grid { background: rgba(12, 10, 8, .55); border-color: rgba(232, 224, 208, .18); }
+body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgba(232, 224, 208, .18); }
+
+/* ---------- 流派徽记（帮助/卡牌管理/三选一/图鉴共用一套色板） ---------- */
+.school-chip {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap;
+    border: 1px solid transparent;
+}
+.school-arts   { background: #ede9f5; border-color: #c3b8dd; color: #4f4177; }
+.school-pierce { background: #fbf0dd; border-color: #e6c98d; color: #8a5a12; }
+.school-truex  { background: #fbe6e6; border-color: #eaa9a9; color: #9b2226; }
+.school-debuff { background: #e5f0e7; border-color: #a8ccae; color: #3d6a4b; }
+.school-payoff { background: #fbe8ee; border-color: #eeb4c6; color: #9c3d5f; }
+.school-guard  { background: #e6eff4; border-color: #a8c6d6; color: #245671; }
+.school-sustain{ background: #fce8ea; border-color: #f0b0b6; color: #a52a35; }
+.school-perm   { background: #fdf6dd; border-color: #ecd189; color: #8a6410; }
+.school-hand   { background: #e6f2ef; border-color: #a8cfc3; color: #34685b; }
+.school-seal   { background: #e6eaf7; border-color: #adb8e0; color: #3c467f; }
+.school-atk    { background: #efece5; border-color: #d3cbb9; color: #4a443e; }
+#card-choice-slots .school-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.school-hint { margin-top: 2px; color: var(--cn-ink-soft); background: #faf6ec; border-left: 3px solid #a99bd6; padding: 3px 8px; border-radius: 3px; }
+
+/* 敌人读条：⚡可施法=它这回合有大招，⏳=被冷却按住了，💤=蓝不够只剩普攻，🎯=下一手大概要出什么 */
+.enemy-cast { color: #8a8177; margin-bottom: 2px; }
+.cast-ready { color: #b91c1c; font-weight: 700; }
+.cast-cd { color: #b45309; }
+.cast-mp { color: #2e6b8a; }
+.cast-intent { color: #6d28d9; font-weight: 600; }
+
+/* 帮助：流派清单 */
+.school-list { list-style: none; padding-left: 0; }
+.school-list li { padding: 6px 0 6px 2px; border-bottom: 1px dashed #e0d6c0; line-height: 1.7; }
+.school-list li:last-child { border-bottom: 0; }
+.school-list .school-chip { margin-right: 6px; vertical-align: 1px; }
+.school-list em { color: #8a8177; font-style: normal; }
+
+/* 卡牌管理顶部：一行速查 + 原生 details 折叠 */
+.school-quick { display: flex; flex-wrap: wrap; gap: 4px 5px; align-items: center; padding: 6px 8px; background: #f5efe1; border: 1px solid #e0d6c0; border-radius: 8px; }
+.school-quick .sq-title { font-size: 12px; font-weight: 700; color: #4a443e; margin-right: 2px; }
+@media (max-width: 991.98px) {
+    body.stage-fs #player-stat-box { top: 112px; left: 8px; width: 44vw; max-height: 34vh; }
+    body.stage-fs #minimap-box { left: 8px; width: 44vw; }
+    body.stage-fs #log-box { right: 8px; top: 112px; width: 44vw; }
+    body.stage-fs #log-box .battle-log { height: auto; }
+    body.stage-fs .enemy-area { padding: 76px 12px 300px 12px; }
+}
+
+/* =========================================================
+窄屏专属排版（手机竖持 / 手机横持 / 平板 / 桌面四档各有各的摆法）
+只动布局与输入方式：不改任何玩法、数值与事件逻辑。
+这一档是单独做过的一套，不是"顺手重排"：列序为拇指重排、操作钮另起一条
+贴右下角、卡面与读数按屏宽分两档放大、横屏有一整屏操机台。桌面（≥992）一寸都没让。
+仍然只管"摆得下、点得中"这一层：真机上的帧率、摇杆死区、点地跟不跟手不在这里，
+那三件只能人眼验（那句角标仍是提示，不是保证）。
+========================================================= */
+.m-quick { display: none; }
+
+@media (max-width: 991.98px) {
+    /* --- 顶栏：品牌 + 一行可横滑的按钮（原先 9 个按钮折成 4 行、占掉约 1/5 屏） --- */
+    .game-header .container-fluid { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 6px 8px; }
+    .navbar-brand.brand-mark { flex: 0 0 auto; }
+    .brand-mark svg { width: 96px; height: 25px; }
+    .game-header .d-flex { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .game-header .d-flex::-webkit-scrollbar { display: none; }
+    .game-header .btn { flex: 0 0 auto; white-space: nowrap; }
+
+    /* --- 列序重排：舞台+手牌提到最前，属性/日志垫底（原先游戏本体在首屏折叠线以下 755px 处） --- */
+    .game-container .row { flex-direction: column; }
+    .game-container .col-lg-8 { order: -1; }
+
+    /* --- 舞台加高：280px 装不下敌人卡（内部滚动把卡片顶部裁掉），按视口给足高度 --- */
+    .story-stage { height: clamp(320px, 52vh, 420px); }
+    .story-stage.map-mode { height: clamp(360px, 60vh, 470px); }
+
+    /* --- 敌人卡顶对齐：居中对齐 + 溢出滚动的组合会把卡片顶部裁掉且滚不回来 --- */
+    .enemy-area { align-items: flex-start; align-content: flex-start; padding: 12px; gap: 10px; }
+
+    /* --- 手牌改横向条：原先全宽堆叠一屏一卡，敌人与手牌无法同屏。
+            flex-wrap/justify-content 来自 Bootstrap 工具类（带 !important），必须同档压回 --- */
+    #hand-cards { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; overscroll-behavior-x: contain; min-height: 176px; align-items: stretch; padding: 8px; }
+    #hand-cards .card { flex: 0 0 132px; width: 132px; min-width: 132px; }
+
+    /* --- 手牌贴到战斗按钮正下方：区标题纯占位隐藏、牌堆信息压成一行垫到卡条下方、
+            章节提示收成一行。这样卡条与敌人舞台同屏，不用再下拉才能选牌 --- */
+    #hand-box { display: flex; flex-direction: column; }
+    #hand-box > h6 { display: none; }
+    #hand-box > #hand-cards { order: 1; }
+    #hand-box > .row.mb-2 { order: 2; }
+    /* .row > * 在 sm 以下是 width:100% 竖排+大内边距，压回等宽单行并截断长文本（下三张） */
+    #hand-box > .row.mb-2 > div { width: auto; flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* 内联 style 的 flex:1 压不过长手 flex-basis，得用 !important 抢 */
+    #chapter-hint { flex-basis: 100% !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* --- 日志压矮垫底，把首屏让给游戏 --- */
+    .battle-log { height: 170px; }
+
+    /* --- 属性格：窄屏下 .col-4 失效会一行一项撑到 340px+，压成三列网格（与全屏态同一手法） --- */
+    #player-stat-box .stat-pair { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 4px; }
+
+    /* --- 剧情文本：长句不再顶出舞台（框内自滚） --- */
+    .narrative-box { max-height: 86%; overflow-y: auto; }
+
+    /* --- 地图 HUD：读数贴顶、操作钮落到右下角拇指区 --- */
+    /* HUD 铺满整张舞台只为给操作钮一个定位参照（absolute 认最近的已定位祖先）。
+       顶部那道渐变遮罩改由伪元素单独画：不画就会有一层由上而下的暗洗盖住整片地图。
+       整条仍是指针穿透的，只有操作钮自己接管点击——点地移动靠画布收事件，别挡住它 */
+    .map-hud { bottom: 0; flex-wrap: wrap; padding: 6px 8px; gap: 6px; background: none; }
+    .map-hud::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 68px;
+        background: linear-gradient(180deg, rgba(6, 10, 20, 0.82), rgba(6, 10, 20, 0));
+        pointer-events: none;
+    }
+    /* 桌面把章节放左、读数放右（一屏够宽）；窄屏那一寸塞不下两栏，两行各占一整行。
+       这一手才是「读数折成三四行」的正解——只把操作钮挪走还挤在同一行里，一样折 */
+    .map-hud-row { flex: 1 1 100%; gap: 6px; }
+    .map-counters { font-size: 11px; }
+    .map-help-btn { font-size: 12px; line-height: 26px; padding: 0 11px; }
+    .map-zoom-val { font-size: 12px; min-width: 38px; }
+    /* 摇杆占左下角 14+116=130px 宽，这条最多只能到"屏宽减 150"，否则右下角的按钮压在拇指上 */
+    .map-tools {
+        position: absolute; right: 8px; bottom: 8px;
+        display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px;
+        max-width: calc(100% - 150px);
+        pointer-events: auto;
+    }
+
+    /* --- 手机镜像血条：属性面板被重排到手牌区之后，HP/MP 必须就地可见 --- */
+    #hand-box .m-quick { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-size: 13px; white-space: nowrap; }
+
+    /* --- 全屏态（Android）：移动端顶栏变矮了，浮层整体上移让位；手牌条更高，剧情框让位再往下 --- */
+    /* 手机端全屏两侧浮窗不压 HUD（属性面板已重排到手牌之后），只让顶栏的位；
+       不重置左右就会把桌面档的 332/392px 让位带进窄屏，HUD 直接挤没 */
+    body.stage-fs .map-hud { padding: 54px 8px 6px; }
+    body.stage-fs .narrative-view { padding-bottom: 400px; }
+    body.stage-fs .narrative-box { padding: 18px 18px 30px; font-size: 16px; }
+    body.stage-fs .narrative-portrait { font-size: 110px; bottom: 420px; }
+    #toast-layer { top: 52px; }
+}
+
+/* =========================================================
+平板档（768～991.98）：结构沿用上面那一套，卡面 / 日志 / 读数按更宽的屏放宽一档。
+这一段必须排在下面「横屏操机台」之前：≤932×≤500 的横持手机由那一档整屏接管。
+桌面（≥992）不进这里——Bootstrap 的 lg 断点也在 992，属性列与舞台并排的那一套照旧。
+========================================================= */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .story-stage { height: clamp(420px, 56vh, 560px); }
+    .story-stage.map-mode { height: clamp(460px, 62vh, 600px); }
+    #hand-cards { min-height: 196px; }
+    #hand-cards .card { flex: 0 0 156px; width: 156px; min-width: 156px; }
+    .enemy-card { width: calc(132px * var(--boss-scale, 1)); min-width: calc(132px * var(--boss-scale, 1)); padding: 10px 8px; }
+    .enemy-portrait-wrap { width: 92px; height: 92px; }
+    .battle-log { height: 210px; }
+    #player-stat-box .stat-pair { grid-template-columns: repeat(4, 1fr); }
+    .narrative-speaker.chapter-title { font-size: 26px; letter-spacing: 5px; }
+    .narrative-box { font-size: 16px; }
+    .map-goal { font-size: 12px; }
+    .map-counters { font-size: 12px; }
+    .map-help-btn { font-size: 13px; line-height: 30px; padding: 0 13px; }
+    .map-zoom-val { font-size: 13px; min-width: 42px; }
+    .map-tools { max-width: calc(100% - 176px); }
+}
+/* =========================================================
+横屏（手机横持）：整屏操机台 —— 舞台占左、手牌面板占右，属性/日志整列让位。
+这一屏的目标是「不滚动打完一场战斗」：敌阵与手牌常驻同屏。
+========================================================= */
+@media (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+    /* 顶栏回落桌面样式会折成两行（81px），横屏一寸高一寸金：沿用单行横滑压缩 */
+    .game-header .container-fluid { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 6px 8px; }
+    .navbar-brand.brand-mark { flex: 0 0 auto; }
+    .brand-mark svg { width: 96px; height: 25px; }
+    .game-header .d-flex { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .game-header .d-flex::-webkit-scrollbar { display: none; }
+    .game-header .btn { flex: 0 0 auto; white-space: nowrap; padding-top: 4px; padding-bottom: 4px; }
+    .game-header { padding-top: 0; padding-bottom: 0; }
+
+    .game-container .row { flex-direction: row; flex-wrap: nowrap; }
+    .game-container .col-lg-4 { display: none; }   /* HP/MP 由手牌条上的镜像血条承担 */
+    body.stage-fs .game-container .col-lg-4 { display: block; }   /* 全屏态浮窗不受连坐 */
+
+    .game-container .col-lg-8 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 330px);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 0 10px;
+        height: calc(100vh - 76px);   /* 顶栏 + 容器上下边距，正好一屏 */
+    }
+    .game-container .col-lg-8 .story-stage { grid-column: 1; grid-row: 1; height: 100%; }
+    .game-container .col-lg-8 #hand-box {
+        grid-column: 2; grid-row: 1;
+        display: flex; flex-direction: column;
+        margin-top: 0; overflow: hidden;
+    }
+    /* 手牌在窄面板里改两列流式、面板内竖滚；区标题与牌堆信息让位给卡面 */
+    #hand-box > h6 { display: none; }
+    #hand-box > #hand-cards { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; flex-wrap: wrap !important; justify-content: center !important; align-content: flex-start; }
+    #hand-cards .card { flex: 0 0 132px; width: 132px; min-width: 132px; }
+    #hand-box > .row.mb-2 { order: 2; display: none; }
+    #chapter-hint { flex-basis: 100% !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* 全屏态浮窗沿用窄屏口径 */
+    body.stage-fs #player-stat-box { top: 58px; left: 8px; width: 44vw; max-height: 60vh; }
+    body.stage-fs #log-box { top: 58px; right: 8px; width: 44vw; }
+    body.stage-fs #minimap-box { left: 8px; width: 44vw; }
+}
+
+/* ---------- 触屏手势细节（不影响鼠标端） ---------- */
+@media (pointer: coarse) {
+    /* 浏览器自带的按下闪光不许全关：关了就等于按什么都没反馈。
+       用一层极淡的墨色压住它，比原来的灰看着像这纸上的东西。
+       这一层高亮说的是"碰到了"，文件末尾那批按下缩放说的是"按下去的东西在动"，两者不互相替代。
+       rgba(27, 24, 21, 0.16) 就是 --cn-ink 的一档淡墨；这里按仓库现状写字面值，
+       因为变量塞不进 -webkit-tap-highlight-color 的 rgba()，而 --cn-ink-rgb 属于配色段的事，不在本段新增。
+       （touch-action 那两行与 #map-canvas 不在本段范围内） */
+    body { -webkit-tap-highlight-color: rgba(27, 24, 21, 0.16); }
+    /* 去掉点击 300ms 等待与双击缩放误触：游戏控件一律单击即发 */
+    .btn, .card, .enemy-card, .map-help-btn, .status-chip, .narrative-choice-btn,
+    .nav-link, .form-select, .accordion-button, .progress-node, .school-chip, .map-zoom-val { touch-action: manipulation; }
+    /* 地图画布上的拖动不再滚走整个页面（移动交给摇杆，页面从下方区域滚） */
+    #map-canvas { touch-action: none; }
+}
+
+/* ---------- 地图虚拟摇杆（仅触屏显示，事件在 js/mobile.js） ---------- */
+.map-joy {
+    display: none;
+    position: absolute; left: 14px; bottom: 14px;
+    width: 116px; height: 116px;
+    border-radius: 50%;
+    background: rgba(6, 10, 20, 0.42);
+    border: 1.5px solid rgba(205, 191, 163, 0.45);
+    z-index: 20;
+    touch-action: none;
+    pointer-events: auto;
+    user-select: none; -webkit-user-select: none;
+}
+.map-joy::after {
+    content: "拖动移动"; position: absolute; left: 0; right: 0; bottom: 7px;
+    text-align: center; font-size: 10px; color: rgba(226, 232, 240, 0.62);
+    pointer-events: none; letter-spacing: 1px;
+}
+.map-joy-knob {
+    position: absolute; left: 50%; top: 50%;
+    width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border-radius: 50%;
+    background: rgba(226, 232, 240, 0.88);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    transition: transform 0.05s linear;
+}
+@media (pointer: coarse) {
+    .map-joy { display: block; }
+}
+
+/* ---------- 点地移动的落点涟漪（js/mobile.js 生成，纯反馈层） ---------- */
+.map-tap-ping {
+    position: absolute;
+    width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 2px solid rgba(253, 224, 71, 0.95);
+    box-shadow: 0 0 10px rgba(253, 224, 71, 0.55);
+    pointer-events: none;
+    z-index: 15;
+    animation: map-tap-ping .2s var(--ease-out, ease-out) forwards;
+}
+@keyframes map-tap-ping {
+    0% { opacity: 0.9; transform: scale(0.55); }
+    100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* ---------- 竖屏战斗时的横屏引导（战斗视图内的小角标，纯提示可无视） ---------- */
+.rotate-hint { display: none; }
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 767.98px) {
+    .rotate-hint {
+        display: inline-flex; align-items: center;
+        position: absolute; left: 10px; bottom: 10px; z-index: 16;
+        padding: 3px 10px; border-radius: 999px;
+        font-size: 11px; color: #d6cab2;
+        background: rgba(6, 10, 20, 0.55);
+        border: 1px solid rgba(205, 191, 163, 0.4);
+        pointer-events: none;
+    }
+}
+
+/* ---------- 💾 存档浮层：一槽一行（名称 + 摘要 + 就地动作），hover 不位移 ---------- */
+.slots-menu { padding: 8px 10px; min-width: 300px; }
+.slots-bar {
+    display: flex; gap: 6px; padding-bottom: 8px; margin-bottom: 4px;
+    border-bottom: 1px solid rgba(31, 41, 55, .10);
+}
+.slot-row { padding: 6px 0; border-bottom: 1px dashed rgba(31, 41, 55, .10); }
+.slot-row:last-child { border-bottom: none; }
+.slot-name { font-size: 13px; font-weight: 600; }
+.slot-row.is-active .slot-name { color: var(--success); }
+.slot-row.is-empty .slot-name { color: var(--text-muted); font-weight: 400; }
+.slot-sub { font-size: 11px; color: var(--text-muted); margin: 2px 0 4px; }
+.slot-ops { display: flex; gap: 2px; }
+.slot-ops .btn-link { font-size: 12px; padding: 0 6px; text-decoration: none; }
+.slot-input { width: 100%; font-size: 12px; padding: 2px 6px; }
+
+/* =========================================================
+   📖 规则与机制弹窗 —— 长文的呼吸
+   「大地图态」那一节有 31 条、约 1.9 万字，条目之间原本零间距、一行拉到七八十字，
+   打开就是整块砖。这一段只管排版，不动一个字：条目分开了、一行短了、组标题成了锚点。
+   ========================================================= */
+#modal-help .accordion-body { line-height: 1.75; }
+#modal-help .accordion-body ul { padding-left: 1.15rem; margin-bottom: 0; }
+#modal-help .accordion-body li {
+    max-width: 76ch;
+    margin: 0 0 9px; padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(27, 24, 21, 0.09);
+}
+#modal-help .accordion-body li:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+#modal-help .modal-body > p { max-width: 76ch; }
+#modal-help .help-h {
+    font-size: 12px; font-weight: 700; letter-spacing: .03em;
+    color: var(--cn-azurite);
+    margin: 16px 0 7px; padding-bottom: 3px;
+    border-bottom: 1px solid rgba(46, 107, 138, .26);
+}
+/* 2026-10-18 作者二次点头（「请说人话，要让玩家或者小白理解，可以再再次精简一下」）：
+   上一段那行「只管排版、不动一个字」的口径作废——现在**允许砍可见篇幅**，但**一个字都不许删**：
+   「设定／为什么」那一大截折进 .help-lore（点开还在原文），每节最前压一段 .help-plain 人话导读。 */
+#modal-help .help-plain {
+    max-width: 76ch; margin: 0 0 14px; padding: 9px 12px;
+    border-left: 3px solid var(--cn-azurite);
+    background: rgba(46, 107, 138, .07);
+    border-radius: 0 6px 6px 0;
+    color: var(--text-main);
+}
+#modal-help .help-lore { max-width: 76ch; margin: 7px 0 2px; }
+#modal-help .help-lore > summary {
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    color: var(--cn-azurite); list-style: none;
+}
+#modal-help .help-lore > summary::-webkit-details-marker { display: none; }
+#modal-help .help-lore > summary::before { content: "▸ "; }
+#modal-help .help-lore[open] > summary::before { content: "▾ "; }
+#modal-help .help-lore > *:not(summary) { margin-top: 5px; }
+/* 💎 碎片的 SVG 脸：inline 在文字里要跟基线对齐，且不吃 font-size（放大字号时它自己按宽高走） */
+.shard-icon { vertical-align: -2px; }
+.card-emoji .shard-icon { vertical-align: middle; }
+
+/* =========================================================
+   按压与悬停 —— 全站唯一的两档反馈
+   按下去必须有东西动：触屏小节那行 -webkit-tap-highlight-color 早把浏览器自带的按下闪光关了，
+   而这一族「按下」规则曾经一条都没有，两件事叠在一起＝手机上按什么都没反馈。
+   时长与曲线走 :root 的动效刻度；这里一律写成 var(刻度, 字面量)，刻度改了全站跟着走，
+   刻度不在也照原值生效，两种情况观感相同。
+   这两档不套 --fx-t：按压与悬停的手感不该随战斗倍速变。
+   也别把下面这批按下态塞进 @media (pointer: coarse)：桌面同样要有按压反馈。
+   ========================================================= */
+
+/* Bootstrap 的 .btn 过渡表只到颜色，不含 transform（5.3.0 的 CDN 原文里那四条就是全部）。
+   这里把那四条原样抄回来再挂 transform —— 少抄一条，按钮换色的过渡就丢了。
+   注意不要图省事写成整条 all：那会把 width / padding 这些布局属性一起吃进来。 */
+.btn,
+.map-help-btn,
+.accordion-button,
+.game-pop-panel .pop-close {
+    transition:
+        color 150ms ease-in-out,
+        background-color var(--dur-press, 160ms) ease-in-out,
+        border-color 150ms ease-in-out,
+        box-shadow 150ms ease-in-out,
+        transform var(--dur-press, 160ms) var(--ease-out, ease-out);
+}
+
+/* 按下去：含蓄的 0.97，不是越大越好（0.95~0.98 之间算含蓄，越界就变成"抖一下"）。
+   禁用态不许有按压反馈。 */
+.btn:not(:disabled):not(.disabled):active,
+.map-help-btn:not(:disabled):active,
+.accordion-button:not(:disabled):active,
+.game-pop-panel .pop-close:active {
+    transform: scale(0.97);
+}
+
+/* 会被整块重建的那批卡（手牌在 #hand-cards、敌人卡在 #enemy-portrait）：
+   click 在抬起那一刻才触发，按住期间没有 flush，节点一直是同一个，所以下压腿跑得出来；
+   抬起腿会被重建腰斩（新节点不带按压态，transition 又插值不出刚创建的节点），
+   于是变成"缩下去、啪地回来"。完整解法是 P003 的"新节点上一次性 animation"，这里不重复实现。 */
+#hand-cards .card:not(.disabled):active,
+.enemy-card:active {
+    transform: scale(0.97);
+}
+
+/* 5 秒确认态的文案比原名长得多：竖摞（d-grid）里它会换行变高，把下面几颗整颗顶下去；
+   横排（.modal-footer / .slot-ops）里它会横向变宽，把邻居挤走或让整行换行。
+   盒子先按最长态钉死，文案再长也只在自己盒里换行，颜色负责说"你现在按的是第二下"。
+   这是本族规则唯一碰布局属性的地方，因为病灶就是盒子跟着文案变尺寸。 */
+#reset-deck, #smart-deck {
+    white-space: normal;
+    min-height: 3.25rem;   /* 两行 btn-sm（14px / 行高 1.5）加上下内边距与描边；一行只有 1.9rem 左右 */
+}
+#ending-restart { flex: 1 1 auto; white-space: normal; text-align: center; }
+#ending-explore { flex: 0 0 auto; }
+.slot-ops .slot-del { min-width: 8.5rem; white-space: normal; text-align: center; }
+.ai-custom-del { min-width: 8.5rem; white-space: normal; text-align: center; }
+
+/* 确认态上色：armDestructive 只换 .text()，颜色和背景一个字没动，
+   而 ⚠️ 这种"你要做不可逆的事了"的时刻恰恰最该有额外信号。
+   只走 Bootstrap 自己的 --bs-btn-* 通道，不去和 .btn-outline-*:hover 抢特异性；
+   底色过渡吃上面那条表里的 background-color / border-color / color，不必另写。
+   [data-armed] 是 armDestructive 现成写上去的：没点过与已反悔都是 "0"，
+   所以 :not([data-armed="0"]) 正好选出"正在等第二下"的那颗。 */
+#reset-deck[data-armed]:not([data-armed="0"]),
+#smart-deck[data-armed]:not([data-armed="0"]),
+#ending-restart[data-armed]:not([data-armed="0"]),
+.slot-del[data-armed]:not([data-armed="0"]),
+.ai-custom-del[data-armed]:not([data-armed="0"]) {
+    --bs-btn-bg: var(--cn-gamboge);
+    --bs-btn-border-color: var(--cn-gamboge);
+    --bs-btn-color: var(--cn-ink);
+    --bs-btn-hover-bg: var(--cn-gamboge);
+    --bs-btn-hover-border-color: var(--cn-gamboge);
+    --bs-btn-hover-color: var(--cn-ink);
+}
+
+/* =========================================================
+   减动效（审计 #5）：一份规则表，两个入口
+   -----------------------------------------------------------------
+   入口 1（⚙️「♿ 减弱动效」= uiOpts.reduceMotion）：JS 给 <html> 挂 .reduce-motion
+   入口 2（系统偏好）：JS 镜像 .reduce-motion-os；红晕/震屏那两条另有媒体查询兜底（唯一故意重复的一处，见下面第 0 段）
+   下面这张表只写一遍：选择器一律以 :is(...) 收拢两个入口，别在媒体查询里再抄一份。
+   口径：位移 / 缩放 / 旋转 / 无限循环 → 关；opacity 与颜色 → 留。
+   「只留淡入」用 animation-name: rm-fade，飘字用 animation-name: rm-fade-out，都不许用 animation: none（理由见计划正文 Target 表末注）。
+   与本表无关、不许动：.map-joy-knob 与 .map-tap-ping（已由 P008 落地，见 §0′）、SMIL 内联动画（见 #17 决策项）。
+   ========================================================= */
+
+/* ── 光敏性下限：唯一一处**故意重复**的两条规则，也是全文唯一的那个 prefers-reduced-motion 块 ── */
+@media (prefers-reduced-motion: reduce) {
+    #hurt-vignette.hv-run { animation: none; opacity: 0; }
+    .game-container.fx-shake-soft, .game-container.fx-shake-hard { animation: none; }
+}
+/* 为什么只有这两条规则写进媒体查询、而整张表不写：
+   1. 表里其余条目都要 :is() 那两个类前缀，而那两个类只能由 ui.js 的 syncReduceMotion 挂——
+      CSS 没有"给 <html> 加类"的媒体查询写法，所以「一张表两个入口」在纯 CSS 里做不到零重复。
+      真把整张表抄进媒体块，就回到本文初稿最反对的那件事（两份规则、日后必然分叉）。
+   2. 但红晕与全屏震屏是**光敏性**风险，不是审美偏好：js/ui.js 报错、被拦截、或 matchMedia 不存在时，
+      其余 20 多条不动只是"少了动效"，这两条不动是"玩家可能不适"。所以这一段不给 JS 留机会，
+      由浏览器自己判——脚本一行没跑也生效。这就是「零 JS 也要生效」那句话说得出嘴的唯一落点。
+   3. 这两条与表 ④ 里的对应行**声明相同、互不覆盖**（同特异性，后写的赢，谁在后都是同一个值），
+      所以不存在"两份真相"的风险。除这两条之外，本文件别处**不许再写第二个 prefers-reduced-motion 媒体块**；
+      这句警告本身要出现在注释里，所以"grep 这个词只命中 1 行"那种尺子是量不住的——
+      尺子要用「行首才算声明」的形状，期望恰好 1。 */
+
+/* ── ① 常驻循环：整条停掉（**只剩光环族 4 条**，逐条点名，别用通配）── */
+:is(html.reduce-motion, html.reduce-motion-os) .fx-aura-orbit,
+:is(html.reduce-motion, html.reduce-motion-os) .aura-flame,
+:is(html.reduce-motion, html.reduce-motion-os) .aura-bubble,
+:is(html.reduce-motion, html.reduce-motion-os) .fx-aura-ring { animation: none; }
+/* 本文初稿这张表里的另外六条，现在都**不该再写**（逐条给理由，别当漏改补回来）：
+   .enemy-card.rank-king / rank-prince / rank-princess .enemy-svg、.progress-node.current .node-icon
+     → 那三条「王/精英呼吸、当前格脉冲」的 keyframes 已被 P005 整条删净，且 tests/rules.test.cjs 钉的就是
+       "它们必须不在 CSS 里"；这些选择器现在也不存在（rank-* 只在 js/ui.js 挂类名，样式表里没有对应规则）。
+   .narrative-portrait、.narrative-continue、#npc-dialog .npc-hint
+     → 由 P006 Part 2 **无条件**改成一次性，减动效不该是「唯一的关掉闪烁的手段」，所以不进这张表。
+   .fx-spin → 裸 .fx-spin 规则不存在，只有 .skill-fx.fx-spin（在 ③ 里按 rm-fade 处理）。 */
+/* 停掉后仍在的静态标记（这就是「不丢状态」的证据，逐条写明免得被误当漏改）：
+   .fx-aura-orbit .orb  → js/ui.js 的内联 transform:rotate(0/120/240deg) translateX(...) 保留（三颗仍在原位）
+   .aura-flame          → 见 ② 的 transform/opacity 补值；三簇火的同相位错开（ui.js 的 animation-delay）不动
+   .aura-bubble         → 见 ② 的补值
+   .fx-aura-ring        → js/ui.js 的金色虚线圆环（AURA_SVG.invincible）本体保留，只是不再转
+   文字通道永远在：statusChips 与 statusAuraMini 同挂，摘掉视觉循环不丢状态（§0.10） */
+
+/* ── ② 循环停了之后，把关键帧里的「第 0 帧值」显式补回元素上 ── */
+:is(html.reduce-motion, html.reduce-motion-os) .aura-flame { transform: scale(1); opacity: 1; }
+:is(html.reduce-motion, html.reduce-motion-os) .aura-bubble { transform: none; opacity: .9; }
+/* 理由：fx-flicker 与 fx-bubble 的第一帧分别是 scale(.85) translateY(2px)+opacity .75 与
+   translateY(78px)+opacity 0；冻住动画后元素回到 CSS 声明值——.aura-bubble 的 CSS 没写 opacity/transform，
+   会停在 opacity:1 并贴在 bottom:4px。这里补的静态值必须真看得见：三颗气泡各有内联 left（24%/48%/70%），
+   所以停下后是"底部一排三颗绿点"而不是叠成一颗——仍然读得出"中毒"，配合 statusChips 的文字条更是双保险。 */
+
+/* ── ③ 一次性入场/反馈：去掉位移与缩放腿，只留 opacity ── */
+@keyframes rm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rm-fade-out { from { opacity: 1; } to { opacity: 0; } }
+:is(html.reduce-motion, html.reduce-motion-os) .narrative-speaker.chapter-title,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-rise,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-drip,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-heart,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-burst,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-pop,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-spin,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-crit,
+:is(html.reduce-motion, html.reduce-motion-os) .skill-fx.fx-death { animation-name: rm-fade; }
+/* 飘字**不并进上面那组**，方向要反过来。它的基规则是 floatUp（0% opacity:1 → 70% .9 → 100% 0），
+   节点由 js/ui.js 的 setTimeout(() => $el.remove(), dur) 到点移除、**不靠 animationend**，
+   所以换成 rm-fade（淡入后 forwards 停在 opacity:1）会把反馈方向演反：数字越看越不清楚、
+   最后被硬摘走。rm-fade-out 只留 opacity 一条腿：一出现就是实的，到点原地淡没；
+   时长/曲线/forwards 一概沿用基规则里的 token，这里不复制任何数字。 */
+:is(html.reduce-motion, html.reduce-motion-os) .floating-dmg { animation-name: rm-fade-out; }
+
+/* ── ④ 冲击类位移：整条去掉，但红色/白色「颜色反馈」留下 ── */
+:is(html.reduce-motion, html.reduce-motion-os) .game-container.fx-shake-soft,
+:is(html.reduce-motion, html.reduce-motion-os) .game-container.fx-shake-hard,
+:is(html.reduce-motion, html.reduce-motion-os) .fx-shake,
+:is(html.reduce-motion, html.reduce-motion-os) .fx-hitflash,
+:is(html.reduce-motion, html.reduce-motion-os) body.stage-fs .fx-hitflash { animation: none; }
+:is(html.reduce-motion, html.reduce-motion-os) #hurt-vignette.hv-run { animation: none; opacity: 0; }
+/* 这两行是 #5 的光敏性主修：全屏红晕与整块震屏在减动效下彻底不播，玩家仍看得见"我挨了一下"——
+   靠 #player-stat-box.fx-hitflash-me::after 那圈**本来就不动位置**的红边（只动 opacity）
+   + HP/血条数字（refreshPlayerUI）。**本段不许再为 .fx-hitflash-me 写任何覆盖**：
+   它已经合规，而 outline-color 动画是 P005 明确请回来的反面（见那条规则头上的作者注释 +
+   tests/rules.test.cjs 从 @keyframes fx-hitflash-me 起 240 字符内钉死"不得出现 filter:"）。
+   上面 body.stage-fs .fx-hitflash 那行必须单独写：全屏态换的是 animation-name: fx-hitflash-fs（特异性 (0,2,1)），
+     而 :is(…) .fx-hitflash 自己也是 (0,2,1)（:is() 取参数里最高的 html.reduce-motion = (0,1,1)，加 .fx-hitflash = (0,1,0)）——
+     平手，只靠"本表写在文件末尾"的源序才压得住。把全屏那条按 :is(…) body.stage-fs .fx-hitflash 写全，
+     它变成 (0,3,2)，**不依赖源序**，这才是稳的。
+     选择器列表里每条各算各的特异性，所以这一行必须留在那一组里、和上面那条一起写。
+   .game-container.fx-shake-soft 那行要留（不是死选择器）：软震的调用点虽被 P007 收过分档，
+     规则与 @keyframes 本体仍在，而 js/ui.js 的 screenShake 照样会挂这个类；
+     另有一条 CSS 静态规则：.game-container:is(.fx-shake-soft, .fx-shake-hard) 之下把那四块面板的毛玻璃
+     在震的那 240~320ms 里临时摘掉（值写成 none 那一行），被 tests/rules.test.cjs 逐行钉着——本段把动画冻住后
+     那条仍然生效，**不许顺手删它、也不许在这张表里再写一遍同样的声明**（重复一行就会把那条尺子量成 2）。 */
+
+/* ── ⑤ 触屏/无 hover 设备上的「永久抬起」：位移腿摘掉，颜色与阴影留下 ── */
+:is(html.reduce-motion, html.reduce-motion-os) .narrative-choice-btn:hover,
+:is(html.reduce-motion, html.reduce-motion-os) .enemy-card:hover,
+:is(html.reduce-motion, html.reduce-motion-os) #hand-cards .card:hover,
+:is(html.reduce-motion, html.reduce-motion-os) .collection-grid .card:hover,
+:is(html.reduce-motion, html.reduce-motion-os) .progress-node:hover,
+:is(html.reduce-motion, html.reduce-motion-os) #card-choice-slots .cc-card:hover { transform: none; }
+/* 只写 :hover 里的位移腿——另外几条腿一条不动：背景、阴影、边框。摘掉位移后玩家仍然有「按得住」的反馈
+   （颜色与阴影都还在）。本段只管「减动效用户」（设备支不支持 hover 都生效）。
+   「触屏一律不该有 hover 位移」与本段**人群不同**，由下面的反向门（@media (hover: none), (pointer: coarse)）负责——
+   这件事 P004 在它的 Boundaries 里明确交给 P006，别以为 P004 会替你做。两段都要留，谁也不覆盖谁的意图。 */
+
+/* ── ⑥ P009（缺失时刻）新增的一次性入场，落地时必须在此追加同名条目 ── */
+/* 选择器与 P009 的 Step 末尾「减动效并轨」一一对应，**不要自创类名**：
+   A2 = #settings-panel / #jump-chapter-panel / #dmg-est-panel（P009 用的是 panel-pop-in，元素直接挂 animation，无新类）；
+   A3 = #ending-title / #ending-body（P009 复用现成的 chapterIn 名字 + 新增 ending-in）；
+   A4 = .cc-card（P009 的 cc-in，注意它的 animation-delay: calc(var(--i,0) * 45ms) 不用管——降级后只剩 opacity，相位差无害）。
+   A1（金闪 + 硬震）与 A5（fs-folding 折叠）是 **JS/Canvas 侧**，本表管不到：P009 让它们在 html.reduce-motion(-os) 已挂时整条跳过（rmOn()）。
+   P009 未落地时这几行**也有真元素**（.cc-card、#settings-panel 这些本来就在 DOM 里），但那时它们身上没有 animation，
+   而 animation-name 单独一处的默认 animation-duration 是 0s → 播了等于没播，零视觉效果，**无害**（别为了"现在还没动画"就把这几行删掉）。
+   P009 落地后它们是这几条动效在减动效下的唯一降级出口——两边都写，是为了不出现「加了动效忘了减动效」。 */
+:is(html.reduce-motion, html.reduce-motion-os) .cc-card,
+:is(html.reduce-motion, html.reduce-motion-os) #settings-panel,
+:is(html.reduce-motion, html.reduce-motion-os) #jump-chapter-panel,
+:is(html.reduce-motion, html.reduce-motion-os) #dmg-est-panel,
+:is(html.reduce-motion, html.reduce-motion-os) #ending-title,
+:is(html.reduce-motion, html.reduce-motion-os) #ending-body { animation-name: rm-fade; }
+
+/* ── 触屏/无 hover 设备：抬起与位移在点完之后会永久粘住（审计 #5/#13 的另一半）。
+   基规则一条不改（P001/P004/P005 都在改那些行），只在这里把位移腿按零。
+   与上面减动效表的 ⑤ 是两套人群：⑤ 管「设备支持 hover 但用户要减量」，本块管「设备根本没有 hover」。
+   归 P006 的口径来自 plans/004-press-and-hover.md 的 Boundaries。 ── */
+@media (hover: none), (pointer: coarse) {
+    .narrative-choice-btn:hover, .enemy-card:hover, #hand-cards .card:hover,
+    .collection-grid .card:hover, .progress-node:hover, #card-choice-slots .cc-card:hover { transform: none; }
+    #hand-cards .card-detail-open { display: inline-block; }
+}

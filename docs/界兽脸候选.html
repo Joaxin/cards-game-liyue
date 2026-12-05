@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>界兽脸候选 · 岩带那一只（已结案）＋ 水里与水边这一族</title>
+<style>
+    body { background:#15151c; color:#e8e6df; font:14px/1.7 "Microsoft YaHei",sans-serif; margin:0; padding:22px 26px 60px; }
+    h1 { font-size:19px; margin:0 0 4px; }
+    h2 { font-size:15px; margin:26px 0 8px; color:#c9a227; }
+    p.note { color:#9a978c; max-width:960px; }
+    table { border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #2c2c36; padding:8px 12px; text-align:left; vertical-align:middle; }
+    th { background:#1e1e26; font-weight:normal; color:#a8a598; }
+    td.num { font-size:17px; color:#c9a227; width:34px; }
+    .tag { display:inline-block; margin-left:6px; padding:0 6px; border:1px solid #3a3a46; border-radius:3px; font-size:12px; color:#8fb573; }
+    .warn { color:#d9a441; }
+    canvas { display:block; background:#4a4a56; border-radius:2px; }
+    .cap { font-size:12px; color:#8d8a80; margin-top:3px; }
+    .say { max-width:520px; font-size:13px; color:#b8b5aa; }
+    code { background:#23232c; padding:1px 5px; border-radius:3px; color:#d8c98a; }
+  </style>
+</head>
+<body>
+<h1>界兽脸候选 · ① 岩带引路那一只（已结案）＋ ⑥–⑩ 水里与水边这一族（2026-10-06 深夜已结案：⑦⑧⑩ 落地）</h1>
+<p class="note warn">📌 <b>2026-10-06 深夜：⑥–⑩ 结案，这一页两段都成了存档</b>。作者把这一页整批收下（「候选我都看了，都可以加一下。然后后面的你说的也推，推荐的都是也都加一下」＋「我不做决定，你自动按推荐的走，实测支撑，先落物种表」），落的是 <b>⑦ 🐠 潭鲈</b>、<b>⑧ 🐡 滩鲀</b>、<b>⑩ 🐢 渚龟</b> 三枚（⑥ 🐟 与 ⑨ 🦀 是 §1.46 前的现役）。<b>户口是实测跑出来的，不是照名册念的</b>：🐠 进<b>酉鸡</b>（腾 🐈 家猫，猫退回子鼠·戌狗）、🐡 进<b>巳蛇</b>（腾 🐸 石蟾，蟾退回寅虎）、🐢 进<b>未羊</b>（腾 🐦 灰雀，雀此后只在戌狗落地）；额度一字未动，<b>全图仍 30 只</b>。<br>
+🔴 <b>这一页留下一处自相矛盾，由实测了结</b>：那份终报把 ⑦ 排进<b>亥猪</b>，却又写「暗界那一格会被 🦉 顶掉」——两句不能同时成立。实测复现的是后半句（<code>beastOf</code> 顶掉的是名册<b>末位那只不引路者</b>，丑牛·亥猪·辰龙 8/8 片如此），所以前半句作废：<b>新的两尾分住「养得活鱼、又没有枭」的两界</b>。名册里的<b>排位本身就是账</b>——🐟 恒写在会被顶掉的那一位之前（<code>js/map/mapdata.js:497</code>／<code>:505</code>／<code>:507</code>）。<br>
+🔴 <b>⑩ 那道「要你点头的口径」按推荐拍了：<code>flee:false</code>（不躲）</b>。于是这一族把「挨水」与「躲不躲」拆成<b>两维</b>：旧的 <code>shore ⇒ flee === true</code> 作废，改成「<code>flee</code> 必须写死成布尔（不许落在缺省）」＋「这一族里躲与不躲<b>两种脾气都得有活体</b>」（<code>tests/map.test.cjs:1294</code> 起）；我替 ⑩ 写的那句「人来也不躲」因此<b>没删</b>，成了它的身世（<code>mapdata.js:450</code>），牌上是「蹲着不动」＋「站在水边 · 人来也不躲」两枚 badge（<code>js/ui.js:1086</code>／<code>:1087</code>）。<br>
+⚠️ <b>这一页那几个行号现在都 +1</b>：接线加了水边那一圈之后，<code>speakBeast</code> 在 <code>gamemap.js:725</code>，两句日志在 <code>:737</code>（让开）与 <code>:740</code>（不躲）；水片筛 <code>:599</code>、落点 <code>layBeasts:574</code>、走 <code>beastSteps:656</code>。另更正一处<b>我自己写进注释的假数</b>：上一版说「未羊 0/8 片养得出鱼」——量出来 <b>2/8</b>（0/8 是<b>午马</b>那本账被我错套），未羊<b>7/8 片撒得下龟</b>；<code>#0</code> 那一片整片寻不出一格挨水的干净草，所以那条几何尺从「八片全撒得出」换成了<b>条件式</b>。账在 <code>TODO-3-4级整改交接.md</code> <b>§1.49</b>，欠眼的三条是 <code>todo.md</code> <b>㊲ ㊳ ㊴</b>。</p>
+<p class="note warn">📌 <b>2026-10-06：这一页当时的活题是下面「⑥–⑩ 水里与水边」那一节</b>。上面那一段（岩带那张引路脸该用 🦡 还是 🦔／🦂）<b>已由作者拍板结案</b>——「三张脸一张都不撤，各自的户口留在名册上」，代价改由「每一枚物种配一段身世」承担，账在 <code>TODO-3-4级整改交接.md</code> §1.29 → §1.30。① ④ ⑤ 与 ② ③ 现在全都在游戏里，真图上能直接看，比这一页画得准。<br>
+🔴 <b>欠一句道歉（口径）</b>：⑥ 🐟 泽鲤与 ⑨ 🦀 石蟹是<b>先进了代码、后补这一页</b>的——🐟 那一枚还走了这一页（拍的是「A＋B」），🦀 <b>没走</b>。作者的原话是「都加进去」，所以下面把<b>五枚水脸一次摆齐</b>：现役的两枚也在这里挂号，是为了让「换谁／加谁」在同一块地面上并比，而不是重开已结案的账。<b>下一轮再长水脸，先在这一页拍编号。</b></p>
+<p class="note warn">📌 2026-10-03 的状态：作者拍的是「1+3」，所以 <b>② 🦔 石猬与 ③ 🦂 岩蝎已经进了游戏名册</b>——🦔 站在<b>午马</b>、🦂 站在<b>子鼠</b>（各腾掉一格的氛围位，全图仍 23 只，账在 <code>TODO-3-4级整改交接.md</code> §1.29）。这一页剩下的用途只有一条：<b>并比「岩带那张引路脸该用 ① 🦡 还是换成 ②／③」</b>——而这两枚现在也能在真图上直接看，比这里画得更准（真图有雾、有灯、有会动的它）。① ④ ⑤（🦡 岩獾／🦆 野鹜／🦊 赤狐）本来就都在游戏里——各认一档障带的引路那三只。这一页此刻唯一还没定的就是 ① vs ②／③ 那张脸。</p>
+<p class="note">这一页只为一个判断：<b>那张脸在这张图上读不读得出来</b>。三张都画在同一块未羊的地面上（底色 <code>#4a4a56</code>、草上一枚 14 号 <code>🌿</code> 贴花、脚下 35% 黑椭圆影子、字距与游戏里同一条 <code>19px serif</code>）。<b>左边那一格才是真尺寸</b>——它要是渲染成方框／空白，游戏里也一样。选定后回我一个编号即可。</p>
+<p class="note warn">⚠️ 更正一句：我上一轮说「换 🦔／🦂 只改 <code>mapdata.js</code> 那一行」<b>说轻了</b>。那张脸是玩家可见的字，实际要跟着改的有 <b>5 处代码／断言 + 4 处文档</b>（见页尾清单）。选型照旧由你定，只是别按「一行」估这件事。</p>
+
+<h2>⑥–⑩ 水里与水边：这一轮的活题（丑牛 稻埂水田 · 两格真比例）</h2>
+<p class="note">要拍的是一道<b>选型</b>题，不是一道「能不能」题——水里与水边<b>已经有脸在跑</b>（🐟 站水、🦀 站埂），新脸要进来只有一个代价：<b>腾位</b>。十二界按图幅住满了（<code>BEAST_QUOTA</code> 2/3，2026-10-04 起），而<b>引路那三只永不让位</b>（水 🦆／岩 🦡／林 🦊）。所以选定编号之后，还得回我一句「吃谁的格」。最便宜的腾位对象历来是不引路、又撒得最散的那一枚。</p>
+<p class="note">这一节的地面换成<b>丑牛「稻埂水田」</b>的真配色（草 <code>#3f4a26</code>、水 <code>#2f7d8c</code>、草上一枚 14 号 <code>🌾</code> 贴花），画的是<b>两枚真格并排</b>（一格 32 px，所以这块 64×32 就是游戏里的两格）：水里那三枚<b>两格都是水</b>（它家在片里），水边那两枚<b>左边它站的草、右边那格就是水</b>——「一步就是水」这句话按比例画出来是什么样子，请读的就是这一条边界。<b>水面没有脚下那团影子</b>：游戏里 <code>gamemap.js:2232</code> 给水栖那一族换成一圈<b>按自己相位呼吸</b>的纹（这里画的是 rip=1.0 那一瞬）；岸上的照旧带 35% 黑椭圆。左边那一列是真尺寸，选定后回我一个编号（＋吃谁的格）即可。</p>
+<table id="waters"></table>
+<p class="note">身世是这一族的<b>唯一一件真事</b>（零战斗、零掉落、零玩法账——与 §1.30「三脸全留」那次定的口径一样：不腾位换职责，用一段身世换一张脸）。下面五段按现役文风写：先讲它只认哪一格，再讲<b>谁在那一格靠它读数</b>。<b>水里那两枚候选一个字不许提方位</b>——「有鱼」不等于「水带走得通」，缺口那一句永远只归 🦆 说（护栏 <code>BARRIER_PROSE</code> 逐档比对，写了就红）。</p>
+<table id="wlores"></table>
+<p class="note warn">⚠️ 三处「这里看不出、必须真机眼验」：<b>a)</b> 水里那两枚候选的<b>辨识</b>——🐟🐠🐡 在水皮上只有 19 号，会不会读成「同一枚鱼换着色」；<b>b)</b> 丑牛·亥猪·辰龙的大水多半是 🌀 迷宫的水皮<b>围墙</b>（直角水道），鱼在直格里游好不好看，这一页画不出弯，只有真图有；<b>c)</b> 🐢 那一身硬壳在 19 号上会不会被读成一块石头（道具里就有 🗿）。</p>
+<p class="note warn">📌 <b>2026-10-07：a) 与 c) 已经用像素量掉了，b) 仍然只能靠眼睛。</b>作者这一轮豁免了「欠我眼睛的那几条」（「直接看直接按你的意思说应该是对的就可以」），于是这三条不再等人眼，处置如下。<b>a)／c)＝按游戏自己那条渲染路径量的</b>（真页面里一块 canvas、<code>19px serif</code>，与 <code>gamemap.js:35</code> 界兽那一档同字号同字体族，所以量的就是玩家看到的那一层像素）：<b>🐢 与 🗿 的轮廓只重叠 52%、重叠处颜色强差占 89%</b>——c) 那句「龟会不会被读成一块石头」<b>判为不会</b>；<b>三枚鱼彼此轮廓重叠 63%~78%、重叠处颜色距离 242／249／341（满值 765）</b>——所以 a) 那句「同一枚鱼换着色」<b>在轮廓这一维部分成立</b>，靠颜色与斑纹分。<b>但它不构成缺陷，理由是一条户口账</b>：现读 <code>beastOf</code> 十二界，<b>任何一界同时最多一枚「水里的脸」、也最多一枚「水边的脸」</b>（水里 🐟 丑牛／🐡 巳蛇／🐠 酉鸡／🐟 亥猪／🐟 辰龙；水边 🦀 午马／🐢 未羊／🦀 酉鸡；唯一两者并存的酉鸡把它们放在<b>不同格</b>——一片水、一格挨水的草），<b>玩家永远不会在同一屏里并比两枚鱼</b>；读错最多是「这界的鱼与下界的鱼不是同一枚」，而那本来就是事实，且水脸一个字方位话都不背（缺口那句只归 🦆，护栏 <code>BARRIER_PROSE</code> 逐档比对在）。<b>b) 没被量掉，也没被推翻</b>：直格里游好不好看是画面口味，像素尺答不了。<b>证据缺口照实记</b>：内嵌面板 <code>viewport=0x0</code> 截不了图，上面是<b>像素级测量</b>（本机 Segoe UI Emoji），不是肉眼看过成片；换 emoji 字体族（安卓／苹果）轮廓重叠那一档会变，颜色那一档不会。</p>
+<table id="waterpeers"></table>
+<p class="note">贴脸时日志里那一行——⑥–⑩ <b>只有两种</b>，因为它们都不背方位话（<code>gamemap.js:724</code> <code>speakBeast</code> 的三支）：站草上又肯让开的那一枚走 <code>:736</code>「<code>🦀 一只石蟹从草地上让开了——它一直站的那一格不收费</code>」；玩家踩不到的水栖、以及我按 <code>flee:false</code>（学 🐸 石蟾）写进 ⑩ 候选的那一枚走 <code>:739</code>「<code>🐟 泽鲤在原地鼓了鼓泡，没打算挪窝</code>」。<b>⑩ 是唯一一处口径要你点头的</b>：要它<b>让开</b>就把 <code>flee</code> 改真、日志自动换第一句，而我给它写的那句身世「人来也不躲，只慢慢把头缩回壳里」<b>得跟着删</b>——名册与文案不许各说各话（<code>tests/codex.test.cjs:553</code> 起按 <code>flee</code> 逐族验牌面：说「蹲着不动」的还是「会让开」的，牌必须跟着这一手改）。</p>
+
+<h2>①–⑤ 岩带那一题（存档：已由 §1.30 结案，三脸全留）</h2>
+<table id="cands"></table>
+
+<h2>旁边站的是谁：会不会被当成敌人</h2>
+<p class="note">游戏里的尺寸语言只有三档：<b>界兽 19</b> ／ 道具与NPC 24 ／ 杂兵 22（妖 28 起才有蓝圈＋角标）。下面把候选与「宝箱」「杂兵」「照妖灯」并排画在同一块地上——请读的是「一眼看去它像不像可拿／可打的东西」。</p>
+<table id="peers"></table>
+
+<h2>台词（贴脸时日志里那一行）</h2>
+<p class="note">台词跟着材质走、不跟脸走：换脸不必改词。下面三行是同一句岩带的话，只换主语。</p>
+<table id="lines"></table>
+
+<h2>自动字形探针（只是提示，最终看人眼）</h2>
+<p class="note" id="probe">…</p>
+
+<p class="note">改动清单（换水脸／岩带脸时要动的全部代码、断言与文档行号，含「下一轮先跑两把尺」纪律）已外迁至 <a href="界兽脸候选-改动清单.md">界兽脸候选-改动清单.md</a>——换脸前必读，护栏盯着别漏。</p>
+<p class="note">真机上再看一眼：打开 <code>index.html</code> → 勾 🐞 开启作弊 → 地图底部 🧭 跳章 → 未羊，草里那只就是它；贴一下脸听它说的那句。⑥–⑩ 这一轮请跳<b>丑牛</b>（水田：🐟 与 🦀 都在）＋<b>亥猪／辰龙</b>（另两界的水）＋<b>午马／酉鸡</b>（只有 🦀 的那两界）——尤其那条「大水多半是 🌀 迷宫的水皮围墙、直角水道」，只有真图看得出鱼在直格里游好不好看。</p>
+
+<script>
+    const DPR = window.devicePixelRatio || 1;
+    const FLOOR = "#4a4a56";
+    const CANDS = [
+        { key: "badger",  emoji: "\u{1F9A1}", label: "岩獾", ver: "Emoji 12.0（2019）· 现役", risk: true },
+        { key: "hedgehog", emoji: "\u{1F994}", label: "石猬", ver: "Emoji 1.0（2015）" },
+        { key: "scorpion", emoji: "\u{1F982}", label: "岩蝎", ver: "Emoji 1.0（2015）" },
+        { key: "duck",    emoji: "\u{1F986}", label: "野鹜", ver: "水带现役 · 对照" },
+        { key: "fox",     emoji: "\u{1F98A}", label: "赤狐", ver: "林带现役 · 对照" }
+    ];
+    const SAY = "不肯在绝壁上找落脚处，往北（小地图上方）那边它认得裂开的缝——那是山坳，不搭梯也翻得过去，只是要多走几十步";
+
+    /* 与 gamemap.js 同一套画法：影子 foot = size*0.42、比 0.4、rgba(0,0,0,.35)，字形 19px serif 居中 */
+    function tile(canvas, size, glyph, opts) {
+        opts = opts || {};
+        const w = opts.w || 64, h = opts.h || 44;
+        canvas.style.width = w + "px"; canvas.style.height = h + "px";
+        canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+        const c = canvas.getContext("2d");
+        c.scale(DPR, DPR);
+        c.fillStyle = FLOOR; c.fillRect(0, 0, w, h);
+        c.textAlign = "center"; c.textBaseline = "middle";
+        if (opts.decor) { c.globalAlpha = 0.6; c.font = "14px serif"; c.fillText("\u{1F33F}", w * 0.24, h * 0.66); c.globalAlpha = 1; }
+        const foot = size * 0.42;
+        const x = opts.x == null ? w / 2 : opts.x, y = opts.y == null ? h / 2 : opts.y;
+        c.fillStyle = "rgba(0,0,0,0.35)";
+        c.beginPath(); c.ellipse(x, y + size * 0.32, foot, foot * 0.4, 0, 0, 6.283); c.fill();
+        c.font = size + "px serif"; c.fillStyle = "#f8fafc";
+        c.fillText(glyph, x, y);
+        if (opts.ring) {
+            c.strokeStyle = opts.ring; c.lineWidth = 2; c.globalAlpha = 0.75;
+            c.beginPath(); c.ellipse(x, y + size * 0.32, foot + 5, (foot + 5) * 0.42, 0, 0, 6.283); c.stroke();
+            c.globalAlpha = 1;
+            c.fillStyle = "#60A5FA"; c.beginPath(); c.arc(x + foot + 12, y - size * 0.5, 8, 0, 6.283); c.fill();
+            c.fillStyle = "#fff"; c.font = "bold 10px sans-serif"; c.fillText("妖", x + foot + 12, y - size * 0.5 + 0.5);
+        }
+    }
+
+    /* ===== ⑥–⑩ 水里／水边：丑牛「稻埂水田」真配色；一格 = 32 px（与 M.TILE 同尺），两格并排是真比例 ===== */
+    const GRASS = "#3f4a26", WATER = "#2f7d8c";
+    const WATERS = [
+        { num: "\u{2465}", emoji: "\u{1F41F}", label: "泽鲤", kind: "water", fam: "水里 <code>aquatic</code> · 不站草", ver: "Emoji 1.0（2015）· <b>现役</b>",
+          now: "丑牛·亥猪·辰龙；只认 ≥9 格又挨岸的水片，永不离水、不引路、惊不散（玩家踩不到水）" },
+        { num: "\u{2466}", emoji: "\u{1F420}", label: "潭鲈", kind: "water", fam: "水里 <code>aquatic</code> · 与 🐟 同一册账", ver: "Emoji 1.0（2015）",
+          now: "候选：接 🐟 那条尺（≥9 格且挨岸）。它去不了 🦀 去得了的那两界" },
+        { num: "\u{2467}", emoji: "\u{1F421}", label: "滩鲀", fam: "水里 <code>aquatic</code>", ver: "Emoji 1.0（2015）",
+          now: "候选：同上。一身刺会不会读成「不好惹」，与当年 🦔 那一格同一道题" },
+        { num: "\u{2468}", emoji: "\u{1F980}", label: "石蟹", fam: "水边 <code>shore</code> · 站干净草", ver: "Emoji 1.0（2015）· <b>现役</b>",
+          now: "午马·酉鸡；只认「四邻里有一格水」那几格草，两三格的水洼也算，所以养得活 🐟 的界它反而不去" },
+        { num: "\u{2469}", emoji: "\u{1F422}", label: "渚龟", fam: "水边 <code>shore</code>", ver: "Emoji 1.0（2015）",
+          now: "候选：接 🦀 那条尺。脾气学 🐸 石蟾（<code>flee:false</code>，在草上却不肯挪）——要它让开就得改这一句" }
+    ];
+    function sward(c, x0, w, h) {
+        c.fillStyle = GRASS; c.fillRect(x0, 0, w, h);
+        c.globalAlpha = 0.6; c.font = "14px serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText("\u{1F33E}", x0 + w * 0.5, h * 0.74); c.globalAlpha = 1;
+    }
+    function wet(c, x0, w, h) {
+        c.fillStyle = WATER; c.fillRect(x0, 0, w, h);
+        c.strokeStyle = "rgba(226,244,255,0.30)"; c.lineWidth = 1;
+        [0.32, 0.7].forEach((fy) => {
+            c.beginPath(); c.moveTo(x0 + 5, h * fy);
+            c.quadraticCurveTo(x0 + w / 2, h * fy + 3.2, x0 + w - 5, h * fy); c.stroke();
+        });
+    }
+    /* 与 gamemap.js:2232 同一分支：水栖没有脚下那团影子，只有一圈按自己相位呼吸的纹（这里画 rip=1.0 那一瞬） */
+    function figure(c, cx, cy, size, glyph, inWater) {
+        c.textAlign = "center"; c.textBaseline = "middle";
+        const foot = size * 0.42;
+        if (inWater) {
+            c.strokeStyle = "rgba(226,244,255,0.5)"; c.lineWidth = 1;
+            c.beginPath(); c.ellipse(cx, cy + 10, foot, foot * 0.34, 0, 0, 6.283); c.stroke();
+        } else {
+            c.fillStyle = "rgba(0,0,0,0.35)";
+            c.beginPath(); c.ellipse(cx, cy + 12, foot, foot * 0.4, 0, 0, 6.283); c.fill();
+        }
+        c.font = size + "px serif"; c.fillStyle = "#f8fafc"; c.fillText(glyph, cx, cy);
+    }
+    function strip(canvas, cells) {
+        const w = 32 * cells.length, h = 32;
+        canvas.style.width = w + "px"; canvas.style.height = h + "px";
+        canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+        const c = canvas.getContext("2d"); c.scale(DPR, DPR);
+        cells.forEach((k, i) => (k.g === "water" ? wet : sward)(c, i * 32, 32, h));
+        cells.forEach((k, i) => { if (k.glyph) figure(c, i * 32 + 16, 15, k.size, k.glyph, k.g === "water"); });
+    }
+    function zoom(canvas, kind, glyph) {
+        const w = 64, h = 56;
+        canvas.style.width = w + "px"; canvas.style.height = h + "px";
+        canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+        const c = canvas.getContext("2d"); c.scale(DPR, DPR);
+        if (kind === "water") wet(c, 0, w, h);
+        else { sward(c, 0, kind === "shore" ? 48 : w, h); if (kind === "shore") wet(c, 48, 16, h); }
+        figure(c, kind === "shore" ? 24 : w / 2, h / 2 - 2, 40, glyph, kind === "water");
+    }
+
+    const waters = document.getElementById("waters");
+    waters.innerHTML = "<tr><th></th><th>两格真比例 · 19 号</th><th>40 号 · 认这只</th><th>户口（它挑哪一格）</th><th>版本 · 状态</th><th>现读／接哪条尺</th></tr>";
+    WATERS.forEach((k) => {
+        const kind = k.kind;
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td class="num">' + k.num + "</td>"
+            + "<td><canvas></canvas></td><td><canvas></canvas></td>"
+            + "<td>" + k.fam + "</td><td>" + k.ver + "</td>"
+            + '<td class="say">' + k.now + "</td>";
+        waters.appendChild(tr);
+        const cs = tr.querySelectorAll("canvas");
+        /* 左格＝它站的那一格；右格＝邻格。水里的邻格也是水（家是一片），水边的邻格就是那一句「一步就是水」 */
+        strip(cs[0], kind === "water"
+            ? [{ g: "water", glyph: k.emoji, size: 19 }, { g: "water" }]
+            : [{ g: "grass", glyph: k.emoji, size: 19 }, { g: "water" }]);
+        zoom(cs[1], kind, k.emoji);
+    });
+
+    const wlores = document.getElementById("wlores");
+    wlores.innerHTML = "<tr><th>脸</th><th>身世（进物种表 <code>BEAST_KINDS.lore</code> ＋图鉴顶部那一整屏）</th></tr>";
+    const WLORE = {
+        "\u{1F41F}": "（现役·已进游戏，一字不改）水越深它游得越慢，水皮上那一层亮是它的背。鲤从不上埂：一生只在自家那一片水里打转，涨一寸跟一寸，退一寸就在原地鼓泡。",
+        "\u{1F420}": "鲈比鲤更不肯靠边：它只在那一片水最深的地方打转，背色比鲤深一寸。日头偏西才浮上来换一口气，浮起来那一下顶开的纹散得慢——散得慢，说明这一片水深得住、也凉得住。佃户家的孩子从小被教：先看纹散得多慢，再决定要不要下去摸鱼。",
+        "\u{1F421}": "鲀平日瘪着，像一段沉在水底的枯枝；谁的影子压过去，它才鼓成一颗带刺的球，把那一圈水顶出细泡。它只在水真连成片的界里鼓——水不够深它鼓不起来，那是水的事，不是它的脾气。所以看得见鼓着的鲀，那一片水就够它把整片认成家。",
+        "\u{1F980}": "（现役·已进游戏，一字不改）蟹只在水线那一步上来。白天它在埂下凿洞，夜里爬到草边上晒太阳，从不往草深处走——它认得土与水交接的那一尺。",
+        "\u{1F422}": "龟从不在草深处下蛋，只挑埂上那一格——往前一步就是水，往后一步踩得住。它一天晒两个时辰的太阳，人来也不躲，只慢慢把头缩回壳里。老辈人说渚上的龟比人沉得住气：它肯在这一格趴着，今年这一格的水线就不会漫上来。"
+    };
+    WATERS.forEach((k) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + k.num + " " + k.emoji + " " + k.label + '</td><td class="say">' + WLORE[k.emoji] + "</td>";
+        wlores.appendChild(tr);
+    });
+
+    const wp = document.getElementById("waterpeers");
+    wp.innerHTML = "<tr><th>并排</th><th>画面上（每格 32 px＝真比例）</th><th>请读的是</th></tr>";
+    [
+        ["\u{2465}\u{2466}\u{2467} 三枚水里脸 · 隔一格",
+         [{ g: "water", glyph: "\u{1F41F}", size: 19 }, { g: "water", glyph: "\u{1F420}", size: 19 }, { g: "water", glyph: "\u{1F421}", size: 19 }],
+         "都是 19 号、都在水皮上、都只有一圈纹。三格之内还认不认得出是<b>三种鱼</b>，还是要少留一枚？"],
+        ["\u{2468}\u{2469} 两张水边脸 · 同埂邻格",
+         [{ g: "grass", glyph: "\u{1F980}", size: 19 }, { g: "grass", glyph: "\u{1F422}", size: 19 }, { g: "water" }],
+         "同一类格子（一步就是水的干净草）上并排站：蟹横着有两只大螯、龟是一整块壳——<b>剪影分不分得开</b>？"],
+        ["\u{2469} 渚龟 vs \u{1F5FF} 道具石",
+         [{ g: "grass", glyph: "\u{1F422}", size: 19 }, { g: "grass", glyph: "\u{1F5FF}", size: 24 }],
+         "龟 19 号、道具 24 号。<b>19 号那一身硬壳会不会读成一块石头</b>（这一界地上本来就有 🗿）？这一条最该人眼判。"],
+        ["\u{2465} 泽鲤在 \u{1F300} 迷宫的水皮围墙里",
+         [{ g: "water", glyph: "\u{1F41F}", size: 19 }, { g: "water", glyph: "\u{1F300}", size: 24 }, { g: "water" }],
+         "丑牛·亥猪·辰龙的大水多半是迷宫<b>直角</b>水道。鱼在直格里游好不好看，这一页画不出弯——<b>必须真机眼验</b>"]
+    ].forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + r[0] + '</td><td><canvas></canvas></td><td class="say">' + r[3] + "</td>";
+        wp.appendChild(tr);
+        strip(tr.querySelector("canvas"), r[1]);
+    });
+
+    const rows = document.getElementById("cands");
+    rows.innerHTML = "<tr><th></th><th>19 号 · 游戏真尺寸</th><th>40 号 · 认这只</th><th>版本 / 状态</th><th>本界台词的开头</th></tr>";
+    CANDS.forEach((c, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td class="num">' + "①②③④⑤"[i] + "</td>"
+            + '<td><canvas></canvas><div class="cap">' + c.emoji + " " + c.label + "</div></td>"
+            + '<td><canvas></canvas></td>'
+            + "<td>" + c.ver + (c.risk ? '<span class="tag warn">字形风险</span>' : "") + "</td>"
+            + '<td class="say">' + c.emoji + " " + c.label + SAY.slice(0, 18) + "…</td>";
+        rows.appendChild(tr);
+        const cs = tr.querySelectorAll("canvas");
+        tile(cs[0], 19, c.emoji, { decor: true });
+        tile(cs[1], 40, c.emoji, { w: 64, h: 56 });
+    });
+
+    const peers = document.getElementById("peers");
+    peers.innerHTML = "<tr><th>并排</th><th>画面上</th><th>读法</th></tr>";
+    [["\u{1F9A1} 岩獾 vs \u{1F381} 宝箱", ["\u{1F9A1}", "\u{1F381}"], [19, 24], "宝箱 24 号、没有影子上面的圈；两者本来就不该混"],
+     ["\u{1F9A1} 岩獾 vs \u{1F479} 杂兵", ["\u{1F9A1}", "\u{1F479}"], [19, 22], "杂兵 22 号；妖级以上有蓝圈＋「妖」字角标，界兽绝不许有"],
+     ["\u{1F994} 石猬 vs \u{1F479} 杂兵", ["\u{1F994}", "\u{1F479}"], [19, 22], "刺猬那一身刺会不会读成「不好惹」？"],
+     ["\u{1F982} 岩蝎 vs \u{1F479} 杂兵", ["\u{1F982}", "\u{1F479}"], [19, 22], "蝎子在天朝语义里偏「有毒／敌方」，这一格最该人眼判"]
+    ].forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + r[0] + '</td><td><canvas></canvas></td><td class="say">' + r[3] + "</td>";
+        peers.appendChild(tr);
+        const c = tr.querySelector("canvas");
+        c.style.width = "132px"; c.style.height = "44px";
+        c.width = Math.round(132 * DPR); c.height = Math.round(44 * DPR);
+        const cc = c.getContext("2d"); cc.scale(DPR, DPR);
+        cc.fillStyle = FLOOR; cc.fillRect(0, 0, 132, 44);
+        cc.textAlign = "center"; cc.textBaseline = "middle";
+        [[r[1][0], r[2][0], 40], [r[1][1], r[2][1], 96]].forEach((p) => {
+            const foot = p[1] * 0.42;
+            cc.fillStyle = "rgba(0,0,0,0.35)";
+            cc.beginPath(); cc.ellipse(p[2], 22 + p[1] * 0.32, foot, foot * 0.4, 0, 0, 6.283); cc.fill();
+            cc.font = p[1] + "px serif"; cc.fillStyle = "#f8fafc"; cc.fillText(p[0], p[2], 22);
+        });
+    });
+
+    const lines = document.getElementById("lines");
+    lines.innerHTML = "<tr><th>脸</th><th>日志那一行（完整）</th></tr>";
+    CANDS.slice(0, 3).forEach((c) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + c.emoji + " " + c.label + '</td><td class="say">' + c.emoji + " " + c.label + SAY + "</td>";
+        lines.appendChild(tr);
+    });
+
+    /* 探针：与一个必然无字形的码位比宽度——只作提示，方框也可能与目标字符同宽 */
+    (function () {
+        const c = document.createElement("canvas").getContext("2d");
+        c.font = "19px serif";
+        const tofu = c.measureText("\u{1F4A9}\u{FFFF}").width - c.measureText("\u{1F4A9}").width;
+        const out = CANDS.concat(WATERS).map((k) => {
+            const w = c.measureText("\u{1F4A9}" + k.emoji).width - c.measureText("\u{1F4A9}").width;
+            return k.emoji + " " + k.label + " " + (Math.abs(w - tofu) < 0.6 ? "疑似缺字形" : "有字形");
+        });
+        document.getElementById("probe").textContent = "本机（" + navigator.userAgent.slice(0, 60) + "…）宽度探针：" + out.join(" ｜ ")
+            + "。这只比宽度，认不出「画的是不是那张图」——最终以左边那些格人眼为准。水里那几枚请特别看 ⑩ 🐢 渚龟 → 🗿 道具石 → ⑨ 🦀 石蟹 → ⑥ 🐟 泽鲤 这一路：19 号上的龟壳、石头、蟹、鱼最容易糊成一坨。";
+    })();
+</script>
+</body>
+</html>

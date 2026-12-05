@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>敌人十二生肖形象 · 整改后对照（A+B 已落地）</title>
+<style>
+  body { background:#15151c; color:#e8e6df; font:14px/1.7 "Microsoft YaHei",sans-serif; margin:0; padding:22px 26px 80px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:28px 0 8px; color:#c9a227; }
+  p.note { color:#9a978c; max-width:1040px; }
+  .legend { color:#b8b5aa; background:#1e1e26; border:1px solid #2c2c36; border-radius:6px; padding:12px 16px; max-width:1040px; }
+  .legend code { background:#23232c; padding:1px 5px; border-radius:3px; color:#d8c98a; }
+  table { border-collapse:collapse; margin-top:12px; }
+  th, td { border:1px solid #2c2c36; padding:7px 9px; text-align:center; vertical-align:middle; }
+  th { background:#1e1e26; font-weight:normal; color:#a8a598; }
+  td.z { color:#c9a227; font-size:15px; }
+  .sw { display:inline-block; width:16px; height:16px; border-radius:3px; vertical-align:middle; border:1px solid #3a3a46; }
+  .ok { color:#7ee787; }
+  .bad { color:#f87171; font-weight:bold; }
+  .pv { width:96px; height:96px; display:block; margin:0 auto; background:#0e0e14; border-radius:8px; }
+  .pv.sm { width:74px; height:74px; }
+  .cap { font-size:11px; color:#8d8a80; margin-top:3px; }
+  .say { max-width:230px; font-size:12px; color:#b8b5aa; text-align:left; }
+  .tag-demon { color:#fca5a5; } .tag-capt { color:#93c5fd; }
+</style>
+</head>
+<body>
+<h1>敌人十二生肖形象 · 整改后对照（A 调色板并源 + 妖档恶魔身份；B 手绘全 6 档）</h1>
+<p class="note">本页直接加载改过的真实 <code>js/sprites/bossart.js</code> 与 <code>js/svg-templates.js</code>，所见即游戏里那一层。三件事已落地：① <b>调色板单一数据源</b>——脸（<code>BossArt.SP.fur</code>）是唯一源，底圆/剪影由它派生（<code>secondary=毛色</code>、<code>primary=毛色压暗</code>），旧版 6/12 生肖"脸与框两个色"的分裂从构造上消除；② <b>「妖」一档恶魔身份</b>——妖档整框恶魔红 <code>#DC2626</code>（与队长蓝 <code>#3B82F6</code> 分开），手绘妖脸是<b>暗毛 + 红瞳 + 倒八怒眉 + 头后红晕</b>；③ <b>手绘从 3 档扩到全 6 档</b>（普通/妖/队长/王子/公主/王）。<b>地图仍只画王子/公主/王</b>（杂兵/妖/队长在地图维持 emoji，与界兽/道具同一套语言）——这条是有意的，见 §D 末。</p>
+
+<div class="legend">
+<strong>三个 section 各看一件事：</strong><br>
+§A 逐生肖三列＝纯框 / emoji 叠层（普通档真容，默认体验）/ 手绘叠层（王档真容）＋并源后的色板。<br>
+§B <b>普通 vs 妖 vs 队长</b>（BossArt 关）——重点看"妖"是不是终于和"普通"分得开了（红框）。<br>
+§D <b>全 6 档手绘脸</b>逐物种并排——这是 B 的核心，请重点眼验 <span class="tag-demon">妖</span>（红瞳怒眉）与 <span class="tag-capt">队长</span>（颈下护喉）两档的新画法顺不顺眼。
+</div>
+
+<h2>§A · 十二生肖逐只对照（整改后）</h2>
+<table id="grid"></table>
+
+<h2>§B · 普通 / 妖 / 队长 三档身份（BossArt 关 = 默认体验）</h2>
+<table id="demon"></table>
+
+<h2>§C · 调色板并源验证（secondary 必须等于脸色，primary = 脸色压暗 0.6）</h2>
+<table id="palette"></table>
+
+<h2>§D · 全 6 档手绘脸逐物种并排（BossArt 开）</h2>
+<p class="note">裸手绘脸（不含光环框），<code>viewBox 0 0 100 100</code> 原样。请眼验：<b>普通</b>裸圆眼、<span class="tag-demon"><b>妖</b>红瞳＋倒八眉＋头后红晕</span>、<span class="tag-capt"><b>队长</b>颈下一面护喉</span>、王子/公主/王 三档老样不变。<br>
+⚠️ 两条要你拍板：<b>(a)</b> 队长的"护喉"是我加的低风险标记（避开额饰/角/虎额「王」字，防叠撞）——够不够读出"队长"由你定，可换头带/去掉；<b>(b)</b> 地图要不要也让杂兵/妖/队长换手绘，我刻意没做（保地图 emoji 统一语言＋22px 可读性），要做是下一道题。</p>
+<table id="six"></table>
+
+<script src="js/svg-templates.js?v=20261015a"></script>
+<script src="js/sprites/bossart.js?v=20261015a"></script>
+<script>
+  /* BossArt.SP 现在已导出；留一份内联副本兜底（值与 SP 一致） */
+  const SP_FUR = { rat:"#9ca3af", ox:"#8B4513", tiger:"#D4760A", rabbit:"#f1f5f9", dragon:"#228B22", snake:"#2E8B57", horse:"#A0522D", sheep:"#eef2f6", monkey:"#CD6600", chicken:"#e2e8f0", dog:"#b45309", pig:"#f0a8bd" };
+  const furOf = (zid) => (window.BossArt && window.BossArt.SP && window.BossArt.SP[zid] && window.BossArt.SP[zid].fur) || SP_FUR[zid];
+  const Z2ID = { "鼠":"rat","牛":"ox","虎":"tiger","兔":"rabbit","龙":"dragon","蛇":"snake","马":"horse","羊":"sheep","猴":"monkey","鸡":"chicken","狗":"dog","猪":"pig" };
+  const ZODIACS = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+  const EMOJI = { "鼠":"🐭","牛":"🐂","虎":"🐯","兔":"🐇","龙":"🐉","蛇":"🐍","马":"🐎","羊":"🐑","猴":"🐒","鸡":"🐓","狗":"🐕","猪":"🐖" };
+  const hex = (s) => (s||"").trim().toLowerCase();
+  const darken = (h,k)=>{const n=parseInt(h.slice(1),16);const c=s=>Math.max(0,Math.min(255,Math.round(((n>>s)&255)*k)));return "#"+[c(16),c(8),c(0)].map(v=>v.toString(16).padStart(2,"0")).join("");};
+
+  function frame(z){ return SvgTemplates.buildSvg({ id:Z2ID[z]+"_king", zodiac:z, emoji:EMOJI[z] }); }
+  function emojiLayer(z){ window.BossArt.setEnabled(false); return SvgTemplates.buildPortrait({ id:Z2ID[z]+"_normal", zodiac:z, emoji:EMOJI[z] }); }
+  function artLayer(z){ window.BossArt.setEnabled(true); return SvgTemplates.buildPortrait({ id:Z2ID[z]+"_king", zodiac:z, emoji:EMOJI[z] }); }
+
+  /* ---- §A ---- */
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "<tr><th>生肖</th><th>① 纯框<br>(剪影+光环)</th><th>② emoji 叠层<br>(普通档·默认体验)</th><th>③ 手绘叠层<br>(王档真容)</th><th>并源后色板<br>secondary(=脸) / primary(压暗)</th></tr>";
+  ZODIACS.forEach(z=>{
+    const zid=Z2ID[z], sec=SvgTemplates.ZODIAC[z].secondary, pri=SvgTemplates.ZODIAC[z].primary, fur=furOf(zid);
+    const ok = hex(sec)===hex(fur) && hex(pri)===hex(darken(fur,0.6));
+    const tr=document.createElement("tr");
+    tr.innerHTML = "<td class='z'>"+z+"</td>"
+      +"<td><div class='pv'>"+frame(z)+"</div></td>"
+      +"<td><div class='pv'>"+emojiLayer(z)+"</div></td>"
+      +"<td><div class='pv'>"+artLayer(z)+"</div></td>"
+      +"<td style='font-size:12px'><span class='sw' style='background:"+sec+"'></span> "+sec+"<br><span class='sw' style='background:"+pri+"'></span> "+pri+"<br>"+(ok?"<span class='ok'>✓ 脸框同源</span>":"<span class='bad'>✗ 漂移</span>")+"</td>";
+    grid.appendChild(tr);
+  });
+  window.BossArt.setEnabled(false);
+
+  /* ---- §B ---- */
+  const demon = document.getElementById("demon");
+  demon.innerHTML = "<tr><th>生肖</th><th>普通</th><th>妖<br>(恶魔红框)</th><th>队长<br>(蓝框)</th><th>请读</th></tr>";
+  ZODIACS.forEach(z=>{
+    window.BossArt.setEnabled(false);
+    const mk=(tier,suf)=>SvgTemplates.buildPortrait({ id:Z2ID[z]+"_"+tier, zodiac:z, emoji:EMOJI[z]+(suf||"") });
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td class='z'>"+z+"</td>"
+      +"<td><div class='pv sm'>"+mk("normal")+"</div></td>"
+      +"<td><div class='pv sm'>"+mk("demon")+"</div><div class='cap tag-demon'>红框+妖徽章</div></td>"
+      +"<td><div class='pv sm'>"+mk("captain","⚔️")+"</div><div class='cap tag-capt'>蓝框+队徽章</div></td>"
+      +"<td class='say'>妖与普通共用 emoji，但<b>整框恶魔红</b>＋「妖」徽章，和队长蓝、普通无环一眼分开</td>";
+    demon.appendChild(tr);
+  });
+
+  /* ---- §C ---- */
+  const pal=document.getElementById("palette");
+  pal.innerHTML="<tr><th>生肖</th><th>SP.fur(脸色)</th><th>ZODIAC.secondary</th><th>ZODIAC.primary<br>=darken(fur,.6)</th><th>结论</th></tr>";
+  ZODIACS.forEach(z=>{
+    const zid=Z2ID[z], fur=furOf(zid), sec=SvgTemplates.ZODIAC[z].secondary, pri=SvgTemplates.ZODIAC[z].primary;
+    const ok = hex(sec)===hex(fur) && hex(pri)===hex(darken(fur,0.6));
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td class='z'>"+z+"</td><td>"+fur+"</td><td>"+sec+"</td><td>"+pri+"</td>"
+      +(ok?"<td class='ok'>✓ 同源</td>":"<td class='bad'>✗ 漂移</td>");
+    pal.appendChild(tr);
+  });
+
+  /* ---- §D 全 6 档 ---- */
+  const TIERS=[["normal","普通"],["demon","妖"],["captain","队长"],["prince","王子"],["princess","公主"],["king","王"]];
+  const six=document.getElementById("six");
+  six.innerHTML="<tr><th>生肖</th>"+TIERS.map(t=>"<th>"+t[1]+"</th>").join("")+"</tr>";
+  ZODIACS.forEach(z=>{
+    const tr=document.createElement("tr");
+    let cells="<td class='z'>"+z+"</td>";
+    TIERS.forEach(t=>{
+      const svg=window.BossArt.portrait(Z2ID[z], t[0]) || "";
+      cells+="<td><div class='pv sm'>"+svg+"</div></td>";
+    });
+    tr.innerHTML=cells;
+    six.appendChild(tr);
+  });
+</script>
+</body>
+</html>

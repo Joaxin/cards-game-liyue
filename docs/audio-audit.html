@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>音频层试听 · 8-bit 新音效 + 情境 BGM（2026-10-15）</title>
+<style>
+  body { background:#15151c; color:#e8e6df; font:14px/1.7 "Microsoft YaHei",sans-serif; margin:0; padding:22px 26px 80px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:28px 0 8px; color:#c9a227; }
+  p.note { color:#9a978c; max-width:1060px; }
+  .legend { color:#b8b5aa; background:#1e1e26; border:1px solid #2c2c36; border-radius:6px; padding:12px 16px; max-width:1060px; }
+  .legend code { background:#23232c; padding:1px 5px; border-radius:3px; color:#d8c98a; }
+  table { border-collapse:collapse; margin-top:12px; }
+  th, td { border:1px solid #2c2c36; padding:7px 9px; text-align:left; vertical-align:middle; }
+  th { background:#1e1e26; font-weight:normal; color:#a8a598; }
+  td.c { text-align:center; }
+  .nm { color:#7dd3fc; font-family:Consolas,monospace; font-size:13px; white-space:nowrap; }
+  .say { max-width:300px; font-size:12px; color:#b8b5aa; }
+  .fire { max-width:330px; font-size:12px; color:#8d8a80; }
+  button { background:#2a2a35; color:#e8e6df; border:1px solid #3d3d4b; border-radius:5px;
+           padding:5px 14px; cursor:pointer; font-size:13px; }
+  button:hover { background:#353542; border-color:#c9a227; }
+  button.on { background:#3a3320; border-color:#c9a227; color:#f0d98c; }
+  #bgmstate { display:inline-block; margin-left:10px; color:#7ee787; font-size:13px; }
+  .bpm { color:#c9a227; font-family:Consolas,monospace; }
+  .warn { color:#f0a35e; font-size:12px; }
+</style>
+</head>
+<body>
+<h1>音频层试听 · 精选 8-bit 音效 + 情境芯片 BGM（2026-10-15 落地）</h1>
+<p class="note">本页直接加载游戏里那两个真实文件 <code>js/sfx.js</code> 与 <code>js/bgm.js</code>，听到的就是游戏里那一层——全部 WebAudio 程序化合成，<b>零音频素材</b>。三件事：① <b>九个新音效</b>（回合/敌方/开箱/钓鱼/委托等，含补上 <code>unlock</code> 旧静音漏洞）；② <b>情境 BGM</b>：菜单/地图/战斗/首领四首芯片音乐，方波主旋律＋三角贝斯＋噪声鼓点循环，随视图与战况自动切换；③ <b>独立「🎵 BGM」开关，默认关</b>（设置面板 → 画面与音效）。</p>
+
+<div class="legend">
+<strong>怎么听：</strong>浏览器自动播放策略要求先有一次点击——点本页任何按钮即解锁，之后的试听都与游戏内一致。<br>
+§A 每个新音效一键试听（同类 40ms 内连点会被节流，慢点点）；§B 四首 BGM 循环播放，换曲即切、同一首重复点不重启；§C 看开关契约。<br>
+<strong>游戏内触发点：</strong>你的回合/敌方回合/敌人读条/开战被拒 → 对应提示音；进战斗按场上有无王子/公主/王切战斗曲或首领曲，收束回地图切探索曲；序章/剧情视图起菜单曲，进地图切地图曲；钓鱼咬钩、开宝箱、神社歇脚、委托复命各有其声。
+</div>
+
+<h2>§A · 九个新音效（逐个试听）</h2>
+<table id="sfxgrid">
+  <tr><th>音效</th><th class="c">试听</th><th>设计意图</th><th>游戏内触发点</th></tr>
+</table>
+
+<h2>§B · 四首情境 BGM（循环芯片音乐）</h2>
+<p class="warn">BGM 比音效压低一档（音乐增益 0.5），压在底下不抢；试听时请把系统音量放小些，对比「压在其下」的实际听感。</p>
+<table id="bgmgrid">
+  <tr><th>主题</th><th class="c">播放</th><th>速度</th><th>编制与情境</th></tr>
+</table>
+<p><button id="bgmstop">⏹ 停止 BGM</button><span id="bgmstate"></span></p>
+
+<h2>§C · 开关契约（与设置面板一致）</h2>
+<div class="legend">
+<ul style="margin:6px 0 6px 18px; padding:0;">
+  <li><code>GameBgm.isEnabled()</code> 当前 = <b id="enow">false</b>（页面加载即默认关，与 <code>uiOpts.bgm=false</code> 同源）。</li>
+  <li>开启时按当下情境自动起曲：战斗中 → 战斗曲；地图已开 → 探索曲；否则（序章/剧情）→ 菜单曲。</li>
+  <li>首个用户手势前浏览器不给建 AudioContext：此时开启只记下情境，等第一次点击/按键由 kick 监听自动续起——不会永远哑掉。</li>
+  <li>标签页隐藏自动停表省电，回来对轴续播，不补播挂起那一段。</li>
+  <li>node 测试环境（无 AudioContext）全链路静默 no-op，绝不抛错——<code>tests/audio.test.cjs</code> 用子进程钉死这条。</li>
+</ul>
+</div>
+
+<script src="js/sfx.js"></script>
+<script src="js/bgm.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SFX = [
+    ["turn",       "你的回合：一声短上行，清脆不抢戏", "enablePlayerTurn——每轮轮到玩家"],
+    ["enemyTurn",  "敌方回合：低一头的双音，沉、带点压迫", "enemyTurn()——每轮轮到敌方"],
+    ["enemyCast",  "敌人读条施法：蓄力上滑尖音＋释放那一记", "executeEnemySkill——敌人出手前摇"],
+    ["deny",       "无效操作：两声下坠闷响，明确不刺耳", "战斗进行中/结算窗口内再点开战"],
+    ["chest",      "开箱：金属锁舌咔哒＋上扬的开盖惊喜", "地图上打开宝箱"],
+    ["rest",       "篝火歇脚：木质啪＋火苗腾起的缓慢上扬", "神社/篝火点消耗"],
+    ["fish",       "钓到鱼：水面啵一声＋小小的得手二重音", "站埂边不动三秒，鱼咬钩"],
+    ["quest",      "委托复命：五声清亮上行，办成事的仪式感", "NPC 委托完成/得铜生肖钥"],
+    ["unlock",     "解锁：两声干脆的金属上扣（补旧漏：以前调了没声）", "地图上用钥匙开门"]
+  ];
+  var THEMES = [
+    ["menu",   74,  "标题/序章：五声音阶慢板，E 小调怅然钩子", "序章与剧情视图（boot 态）"],
+    ["map",    96,  "探索：五声音阶（宫商角徵羽）璃月味，中快板", "地图视图（GameMap.show）"],
+    ["battle", 132, "战斗：A 小调紧节奏，连续 16 分音符推着走", "开战（场上无王子/公主/王）"],
+    ["boss",   150, "首领：D 小调更快更重，双底鼓密击", "开战（场上有王子/公主/王，如龙王）"]
+  ];
+  function row(tbl, cells) {
+    var tr = document.createElement("tr");
+    cells.forEach(function (c) {
+      var td = document.createElement("td");
+      if (c && c.node) td.appendChild(c.node); else { td.innerHTML = c == null ? "" : String(c); if (c && c.cls) td.className = c.cls; }
+      tr.appendChild(td);
+    });
+    document.getElementById(tbl).appendChild(tr);
+  }
+  SFX.forEach(function (s) {
+    var b = document.createElement("button");
+    b.textContent = "▶ " + s[0];
+    b.onclick = function () { window.GameSfx.play(s[0]); };
+    row("sfxgrid", ['<span class="nm">' + s[0] + "</span>", { node: b, cls: "c" }, '<span class="say">' + s[1] + "</span>", '<span class="fire">' + s[2] + "</span>"]);
+  });
+  var state = document.getElementById("bgmstate");
+  var enow = document.getElementById("enow");
+  function syncEn() { enow.textContent = String(window.GameBgm.isEnabled()); }
+  THEMES.forEach(function (t) {
+    var b = document.createElement("button");
+    b.textContent = "▶ " + t[0];
+    b.onclick = function () {
+      window.GameBgm.setEnabled(true);
+      window.GameBgm.play(t[0]);
+      state.textContent = "♪ 正在播放：" + t[0] + "（" + t[2].split("：")[0] + "）";
+      syncEn();
+    };
+    row("bgmgrid", ['<span class="nm">' + t[0] + "</span>", { node: b, cls: "c" }, '<span class="bpm">' + t[1] + " BPM</span>", '<span class="say">' + t[2] + '<br><span class="fire">触发：' + t[3] + "</span></span>"]);
+  });
+  document.getElementById("bgmstop").onclick = function () {
+    window.GameBgm.setEnabled(false);
+    state.textContent = "已停止";
+    syncEn();
+  };
+  syncEn();
+})();
+</script>
+</body>
+</html>

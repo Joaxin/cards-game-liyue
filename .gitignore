@@ -1,0 +1,40 @@
+# 系统与同步盘垃圾
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+*.crdownload
+*.part
+~$*
+
+# 本地工具状态（AI 记忆日志、编辑器个人设置，不进库）
+.workbuddy/
+.workbuddy-ai/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 运行时产物
+node_modules/
+__pycache__/
+*.py[cod]
+coverage/
+.nyc_output/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
+
+# 本地环境变量（密钥不进库）
+.env
+.env.*
+!.env.example
+
+# 部署产物
+.vercel/

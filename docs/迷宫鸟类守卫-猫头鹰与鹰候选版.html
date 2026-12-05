@@ -1,0 +1,288 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>迷宫鸟类守卫 · 猫头鹰与鹰 候选版</title>
+<style>
+body{font-family:system-ui,'Microsoft YaHei',sans-serif;background:#fafafa;color:#333;margin:0;padding:24px}
+h1{font-size:17px;margin:0 0 4px}
+.sub{font-size:12px;color:#777;margin:0 0 20px}
+h2{font-size:15px;margin:26px 0 10px;font-weight:600;border-left:4px solid #94a3b8;padding-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.cell{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;width:134px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cell svg{width:112px;height:112px;display:block;margin:0 auto}
+.cap{font-size:12.5px;margin-top:6px;font-weight:500}
+.tag{font-size:11px;color:#888;margin-top:2px}
+.dark{background:#1e2330;padding:14px;border-radius:12px;margin-top:10px}
+.drow{display:flex;gap:12px;flex-wrap:wrap}
+.dcell{width:60px;height:60px;background:#11151f;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.dcell svg{width:50px;height:50px}
+.pick{border:2px solid #16a34a;background:#f0fdf4}
+</style></head><body>
+<h1>词族迷宫 · 鸟类守卫候选稿</h1>
+<p class="sub">沿用 Downloads 里那版画风：淡填充＋深描边 2.8 · 统一橙爪 · 眼 (39,55) · 桌沿 y=84 · 100×100</p>
+
+<h2>已定稿的 4 只（不动，仅作对照）</h2>
+<div class="row">
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 31 q-11 -7 -8 -21 q9 6 12 17 Z" fill="#34d399" stroke="#047857" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M50 31 q11 -7 8 -21 q-9 6 -12 17 Z" fill="#34d399" stroke="#047857" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M50 29 q-3 -12 0 -19 q3 8 0 15 Z" fill="#6ee7b7" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="29" ry="26" fill="#a7f3d0" stroke="#047857" stroke-width="2.8"/>
+      <path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#6ee7b7" stroke="#047857" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#ecfdf5"/>
+      <path d="M45 60 q5 -4 10 0 q0 6 -5 7.5 q-5 -1.5 -5 -7.5 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 67.5 q3.5 2 2.5 6" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#064e3b"/><circle cx="61" cy="55" r="3.4" fill="#064e3b"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">短语守卫 · 鹦鹉</div><div class="tag">normal｜保留</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M41 35 v-13" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="41" cy="20" r="2.8" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.6"/>
+      <path d="M50 33 v-17" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="50" cy="13" r="3" fill="#f472b6" stroke="#be185d" stroke-width="1.6"/>
+      <path d="M59 35 v-13" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="59" cy="20" r="2.8" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.6"/>
+      <ellipse cx="50" cy="58" rx="29" ry="26" fill="#99f6e4" stroke="#0f766e" stroke-width="2.8"/>
+      <circle cx="30" cy="67" r="4.5" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.8"/><circle cx="30" cy="67" r="1.6" fill="#0f766e"/>
+      <circle cx="70" cy="67" r="4.5" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.8"/><circle cx="70" cy="67" r="1.6" fill="#0f766e"/>
+      <ellipse cx="50" cy="66" rx="14" ry="9" fill="#ccfbf1"/>
+      <path d="M47 61 h6 l-3 5.5 Z" fill="#fdba74" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#134e4a"/><circle cx="61" cy="55" r="3.4" fill="#134e4a"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">衍生词王子 · 孔雀</div><div class="tag">deriv｜保留</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="58" rx="29" ry="26" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.8"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#f0fdfa"/>
+      <path d="M44 71 l-7 -3.5 v7 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M56 71 l7 -3.5 v7 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="50" cy="71.5" r="2.2" fill="#f43f5e" stroke="#be123c" stroke-width="1.4"/>
+      <path d="M46 60 h8 l-4 6.5 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#083344"/><circle cx="61" cy="55" r="3.4" fill="#083344"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="34" cy="81" rx="7.5" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="66" cy="81" rx="7.5" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">专业词汇敌人 · 企鹅</div><div class="tag">pro｜保留</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 33 q-4 -11 2 -17 q4 9 2 15 Z" fill="#52525b" stroke="#3f3f46" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="58" rx="29" ry="26" fill="#71717a" stroke="#3f3f46" stroke-width="2.8"/>
+      <path d="M70 56 q10 7 4 18 q-10 1 -11 -10 Z" fill="#fafafa" stroke="#3f3f46" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="66" rx="14" ry="10" fill="#fafafa"/>
+      <path d="M47 61 h6 l-3 5.5 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#18181b"/><circle cx="61" cy="55" r="3.4" fill="#18181b"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">多语言敌人 · 八哥</div><div class="tag">multi｜保留</div>
+  </div>
+</div>
+
+<h2>原版（就是现在文件里那两只，等你替换）</h2>
+<div class="row">
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M35 31 l-5 -13 l13 4 Z" fill="#fde8c8" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M65 31 l5 -13 l-13 4 Z" fill="#fde8c8" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="58" rx="29" ry="26" fill="#fde8c8" stroke="#92400e" stroke-width="2.8"/>
+      <ellipse cx="50" cy="67" rx="15" ry="10" fill="#fffbeb"/>
+      <path d="M41 72 q3 3 6 0 M53 72 q3 3 6 0" fill="none" stroke="#92400e" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+      <circle cx="39" cy="55" r="9" fill="#fffbeb" stroke="#92400e" stroke-width="2"/>
+      <circle cx="61" cy="55" r="9" fill="#fffbeb" stroke="#92400e" stroke-width="2"/>
+      <path d="M46 60 h8 l-4 6 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#451a03"/><circle cx="61" cy="55" r="3.4" fill="#451a03"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">习语守卫 · 猫头鹰（原）</div><div class="tag">idiom｜与桌宠咕咕撞脸</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 46 q-16 -4 -19 10 q11 9 21 4 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M76 46 q16 -4 19 10 q-11 9 -21 4 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="30" ry="27" fill="#fbbf24" stroke="#b45309" stroke-width="3.2"/>
+      <ellipse cx="50" cy="66" rx="16" ry="10" fill="#fef3c7"/>
+      <path d="M32 45 l11 4" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M68 45 l-11 4" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M44 60 q6 -6 12 0 q0 8 -6 9.5 q-6 -1.5 -6 -9.5 Z" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 69.5 q4 3 3 7" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39" cy="54" r="3.6" fill="#451a03"/><circle cx="61" cy="54" r="3.6" fill="#451a03"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="34" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <ellipse cx="66" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <path d="M28 85 l-3 5 M34 86 v6 M40 85 l3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 85 l3 5 M66 86 v6 M72 85 l-3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="cap">出口 BOSS · 鹰（原）</div><div class="tag">boss｜原样</div>
+  </div>
+</div>
+
+<h2>习语守卫 idiom · 4 个候选（避开桌宠咕咕）</h2>
+<div class="row">
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M37 34 q13 -11 26 0 q-3 -9 -13 -9 q-10 0 -13 9 Z" fill="#f87171" stroke="#b91c1c" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="29" ry="26" fill="#fecaca" stroke="#dc2626" stroke-width="2.8"/>
+      <path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#fff1f2"/>
+      <path d="M46 58 h8 l-4 16 Z" fill="#1f2937" stroke="#111827" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="54" r="3.4" fill="#1f2937"/><circle cx="61" cy="54" r="3.4" fill="#1f2937"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">A · 啄木鸟</div><div class="tag">红冠＋长凿嘴，往下啄</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 33 q-4 -10 2 -15 q4 8 2 14 Z" fill="#475569" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="29" ry="26" fill="#64748b" stroke="#334155" stroke-width="2.8"/>
+      <path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#475569" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#94a3b8"/>
+      <path d="M46 60 h8 l-4 6 Z" fill="#1f2937" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="54" r="3.4" fill="#0f172a"/><circle cx="61" cy="54" r="3.4" fill="#0f172a"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">B · 乌鸦</div><div class="tag">石板灰＋黑嘴，机灵</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 33 q-3 -9 1 -13 q3 7 1 12 Z" fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="56" rx="29" ry="25" fill="#f1f5f9" stroke="#334155" stroke-width="2.8"/>
+      <path d="M22 52 q-14 6 -12 20 q10 8 18 2 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M78 52 q14 6 12 20 q-10 8 -18 2 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M68 74 q20 10 28 -2 q-8 8 -20 8 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="64" rx="13" ry="9" fill="#ffffff"/>
+      <path d="M46 59 h8 l-4 6 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="54" r="3.4" fill="#0f172a"/><circle cx="61" cy="54" r="3.4" fill="#0f172a"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">C · 喜鹊</div><div class="tag">白身＋黑翅＋长尾</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 33 q-3 -9 1 -13 q3 7 1 12 Z" fill="#a16207" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="29" ry="26" fill="#fde68a" stroke="#b45309" stroke-width="2.8"/>
+      <path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#fffbeb"/>
+      <path d="M46 60 h8 l-4 6 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="55" r="3.4" fill="#451a03"/><circle cx="61" cy="55" r="3.4" fill="#451a03"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">D · 麻雀</div><div class="tag">暖黄小圆鸟，最朴素</div>
+  </div>
+</div>
+
+<h2>出口 BOSS boss · 4 个候选</h2>
+<div class="row">
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 44 q-18 -6 -22 8 q10 12 22 6 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M80 44 q18 -6 22 8 q-10 12 -22 6 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M42 33 l3 -12 l6 8 l5 -10 l5 10 l6 -8 l3 12 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="30" ry="27" fill="#fb923c" stroke="#9a3412" stroke-width="3.2"/>
+      <ellipse cx="50" cy="66" rx="16" ry="10" fill="#fed7aa"/>
+      <path d="M30 44 l12 5" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M70 44 l-12 5" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M43 59 q7 -7 14 0 q0 9 -7 10.5 q-7 -1.5 -7 -10.5 Z" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 69.5 q4.5 3 3.5 7.5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39" cy="54" r="3.8" fill="#451a03"/><circle cx="61" cy="54" r="3.8" fill="#451a03"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="34" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <ellipse cx="66" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <path d="M28 85 l-3 5 M34 86 v6 M40 85 l3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 85 l3 5 M66 86 v6 M72 85 l-3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="cap">A · 鹰（强化）</div><div class="tag">冠羽＋更宽展翼＋利爪</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 40 q-14 -8 -18 4 q8 12 18 8 Z" fill="#94a3b8" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M78 40 q14 -8 18 4 q-8 12 -18 8 Z" fill="#94a3b8" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="29" ry="26" fill="#cbd5e1" stroke="#475569" stroke-width="2.8"/>
+      <ellipse cx="50" cy="66" rx="15" ry="10" fill="#f1f5f9"/>
+      <path d="M33 60 l10 3" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M67 60 l-10 3" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M46 59 q4 -5 8 0 l-4 6 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="39" cy="54" r="3.6" fill="#0f172a"/><circle cx="61" cy="54" r="3.6" fill="#0f172a"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+    </svg>
+    <div class="cap">B · 隼</div><div class="tag">尖翼＋脸颊泪痕纹</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 42 q-16 -8 -20 6 q10 14 22 8 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M82 42 q16 -8 20 6 q-10 14 -22 8 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M50 30 l-4 -14 l6 8 l4 -12 l4 12 l6 -8 l-4 14 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="30" ry="27" fill="#fdba74" stroke="#c2410c" stroke-width="3.2"/>
+      <ellipse cx="50" cy="66" rx="16" ry="10" fill="#ffedd5"/>
+      <path d="M70 74 q20 12 30 0 q-6 10 -20 10 Z" fill="#f97316" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M44 60 q6 -6 12 0 q0 8 -6 9.5 q-6 -1.5 -6 -9.5 Z" fill="#fbbf24" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="39" cy="54" r="3.8" fill="#7c2d12"/><circle cx="61" cy="54" r="3.8" fill="#7c2d12"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="34" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <ellipse cx="66" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+      <path d="M28 85 l-3 5 M34 86 v6 M40 85 l3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 85 l3 5 M66 86 v6 M72 85 l-3 5" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="cap">C · 凤凰</div><div class="tag">火焰冠＋焰尾，最抢眼</div>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 46 q-18 -4 -20 10 q11 11 22 6 Z" fill="#57534e" stroke="#292524" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M80 46 q18 -4 20 10 q-11 11 -22 6 Z" fill="#57534e" stroke="#292524" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="57" rx="30" ry="27" fill="#a8a29e" stroke="#44403c" stroke-width="3.2"/>
+      <ellipse cx="50" cy="66" rx="16" ry="10" fill="#e7e5e4"/>
+      <path d="M32 45 l11 4" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M68 45 l-11 4" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M44 60 q6 -6 12 0 q0 8 -6 9.5 q-6 -1.5 -6 -9.5 Z" fill="#e7e5e4" stroke="#57534e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 69.5 q4 3 3 7" fill="none" stroke="#57534e" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39" cy="54" r="3.8" fill="#1c1917"/><circle cx="61" cy="54" r="3.8" fill="#1c1917"/>
+      <line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="34" cy="81" rx="7" ry="5" fill="#a8a29e" stroke="#44403c" stroke-width="2.2"/>
+      <ellipse cx="66" cy="81" rx="7" ry="5" fill="#a8a29e" stroke="#44403c" stroke-width="2.2"/>
+      <path d="M28 85 l-3 5 M34 86 v6 M40 85 l3 5" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 85 l3 5 M66 86 v6 M72 85 l-3 5" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="cap">D · 鹫（秃鹫）</div><div class="tag">灰褐大翼，阴沉压迫感</div>
+  </div>
+</div>
+
+<h2>剪影自检 · 深底缩到 ~50px（idiom 4 候选）</h2>
+<div class="dark"><div class="drow">
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M37 34 q13 -11 26 0 q-3 -9 -13 -9 q-10 0 -13 9 Z" fill="#f87171" stroke="#b91c1c" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="29" ry="26" fill="#fecaca" stroke="#dc2626" stroke-width="2.8"/><path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="66" rx="15" ry="10" fill="#fff1f2"/><path d="M46 58 h8 l-4 16 Z" fill="#1f2937" stroke="#111827" stroke-width="1.8" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.4" fill="#1f2937"/><circle cx="61" cy="54" r="3.4" fill="#1f2937"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 33 q-4 -10 2 -15 q4 8 2 14 Z" fill="#475569" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="29" ry="26" fill="#64748b" stroke="#334155" stroke-width="2.8"/><path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#475569" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="66" rx="15" ry="10" fill="#94a3b8"/><path d="M46 60 h8 l-4 6 Z" fill="#1f2937" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.4" fill="#0f172a"/><circle cx="61" cy="54" r="3.4" fill="#0f172a"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 33 q-3 -9 1 -13 q3 7 1 12 Z" fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="56" rx="29" ry="25" fill="#f1f5f9" stroke="#334155" stroke-width="2.8"/><path d="M22 52 q-14 6 -12 20 q10 8 18 2 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/><path d="M78 52 q14 6 12 20 q-10 8 -18 2 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/><path d="M68 74 q20 10 28 -2 q-8 8 -20 8 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/><ellipse cx="50" cy="64" rx="13" ry="9" fill="#ffffff"/><path d="M46 59 h8 l-4 6 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.4" fill="#0f172a"/><circle cx="61" cy="54" r="3.4" fill="#0f172a"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 33 q-3 -9 1 -13 q3 7 1 12 Z" fill="#a16207" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="29" ry="26" fill="#fde68a" stroke="#b45309" stroke-width="2.8"/><path d="M69 58 q12 8 6 22 q-12 2 -14 -12 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="66" rx="15" ry="10" fill="#fffbeb"/><path d="M46 60 h8 l-4 6 Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="39" cy="55" r="3.4" fill="#451a03"/><circle cx="61" cy="55" r="3.4" fill="#451a03"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/></svg></div>
+</div></div>
+
+<h2>剪影自检 · 深底缩到 ~50px（boss 4 候选）</h2>
+<div class="dark"><div class="drow">
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 44 q-18 -6 -22 8 q10 12 22 6 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.6" stroke-linejoin="round"/><path d="M80 44 q18 -6 22 8 q-10 12 -22 6 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 33 l3 -12 l6 8 l5 -10 l5 10 l6 -8 l3 12 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="30" ry="27" fill="#fb923c" stroke="#9a3412" stroke-width="3.2"/><ellipse cx="50" cy="66" rx="16" ry="10" fill="#fed7aa"/><path d="M30 44 l12 5" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/><path d="M70 44 l-12 5" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/><path d="M43 59 q7 -7 14 0 q0 9 -7 10.5 q-7 -1.5 -7 -10.5 Z" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.8" fill="#451a03"/><circle cx="61" cy="54" r="3.8" fill="#451a03"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="34" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/><ellipse cx="66" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 40 q-14 -8 -18 4 q8 12 18 8 Z" fill="#94a3b8" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/><path d="M78 40 q14 -8 18 4 q-8 12 -18 8 Z" fill="#94a3b8" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="29" ry="26" fill="#cbd5e1" stroke="#475569" stroke-width="2.8"/><ellipse cx="50" cy="66" rx="15" ry="10" fill="#f1f5f9"/><path d="M33 60 l10 3" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M67 60 l-10 3" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M46 59 q4 -5 8 0 l-4 6 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.6" fill="#0f172a"/><circle cx="61" cy="54" r="3.6" fill="#0f172a"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><ellipse cx="65" cy="81" rx="6" ry="4.5" fill="#fb923c" stroke="#c2410c" stroke-width="2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M18 42 q-16 -8 -20 6 q10 14 22 8 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/><path d="M82 42 q16 -8 20 6 q-10 14 -22 8 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/><path d="M50 30 l-4 -14 l6 8 l4 -12 l4 12 l6 -8 l-4 14 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="30" ry="27" fill="#fdba74" stroke="#c2410c" stroke-width="3.2"/><ellipse cx="50" cy="66" rx="16" ry="10" fill="#ffedd5"/><path d="M70 74 q20 12 30 0 q-6 10 -20 10 Z" fill="#f97316" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/><path d="M44 60 q6 -6 12 0 q0 8 -6 9.5 q-6 -1.5 -6 -9.5 Z" fill="#fbbf24" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.8" fill="#7c2d12"/><circle cx="61" cy="54" r="3.8" fill="#7c2d12"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="34" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/><ellipse cx="66" cy="81" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="2.2"/></svg></div>
+  <div class="dcell"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 46 q-18 -4 -20 10 q11 11 22 6 Z" fill="#57534e" stroke="#292524" stroke-width="2.6" stroke-linejoin="round"/><path d="M80 46 q18 -4 20 10 q-11 11 -22 6 Z" fill="#57534e" stroke="#292524" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="30" ry="27" fill="#a8a29e" stroke="#44403c" stroke-width="3.2"/><ellipse cx="50" cy="66" rx="16" ry="10" fill="#e7e5e4"/><path d="M32 45 l11 4" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/><path d="M68 45 l-11 4" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/><path d="M44 60 q6 -6 12 0 q0 8 -6 9.5 q-6 -1.5 -6 -9.5 Z" fill="#e7e5e4" stroke="#57534e" stroke-width="2" stroke-linejoin="round"/><circle cx="39" cy="54" r="3.8" fill="#1c1917"/><circle cx="61" cy="54" r="3.8" fill="#1c1917"/><line x1="6" y1="84" x2="94" y2="84" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><ellipse cx="34" cy="81" rx="7" ry="5" fill="#a8a29e" stroke="#44403c" stroke-width="2.2"/><ellipse cx="66" cy="81" rx="7" ry="5" fill="#a8a29e" stroke="#44403c" stroke-width="2.2"/></svg></div>
+</div></div>
+
+</body></html>

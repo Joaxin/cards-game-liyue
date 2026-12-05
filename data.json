@@ -1,0 +1,4871 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "expNeeded": 50,
+      "hpMax": 140,
+      "mpMax": 20,
+      "atk": 15,
+      "def": 10,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "unlocks": [
+        "white1",
+        "white2",
+        "white3",
+        "white4",
+        "white5"
+      ],
+      "res": 0
+    },
+    {
+      "level": 2,
+      "expNeeded": 100,
+      "hpMax": 250,
+      "mpMax": 30,
+      "atk": 30,
+      "def": 20,
+      "crit": 0.06,
+      "dodge": 0.06,
+      "unlocks": [
+        "white6",
+        "white7",
+        "white8",
+        "white9",
+        "white10"
+      ],
+      "res": 3
+    },
+    {
+      "level": 3,
+      "expNeeded": 200,
+      "hpMax": 400,
+      "mpMax": 40,
+      "atk": 45,
+      "def": 30,
+      "crit": 0.07,
+      "dodge": 0.07,
+      "unlocks": [
+        "white11",
+        "white12",
+        "white13",
+        "white14",
+        "white15",
+        "turn_page"
+      ],
+      "res": 6
+    },
+    {
+      "level": 4,
+      "expNeeded": 350,
+      "hpMax": 550,
+      "mpMax": 50,
+      "atk": 60,
+      "def": 40,
+      "crit": 0.08,
+      "dodge": 0.08,
+      "unlocks": [
+        "white16",
+        "white17",
+        "white18",
+        "white19",
+        "white20"
+      ],
+      "res": 10
+    },
+    {
+      "level": 5,
+      "expNeeded": 500,
+      "hpMax": 700,
+      "mpMax": 60,
+      "atk": 75,
+      "def": 50,
+      "crit": 0.09,
+      "dodge": 0.09,
+      "unlocks": [
+        "white21",
+        "white22",
+        "white23",
+        "white24",
+        "white25"
+      ],
+      "res": 13
+    },
+    {
+      "level": 6,
+      "expNeeded": 700,
+      "hpMax": 850,
+      "mpMax": 70,
+      "atk": 90,
+      "def": 60,
+      "crit": 0.1,
+      "dodge": 0.1,
+      "unlocks": [
+        "white26",
+        "white27",
+        "white28",
+        "white29",
+        "white30",
+        "blue1"
+      ],
+      "res": 16
+    },
+    {
+      "level": 7,
+      "expNeeded": 900,
+      "hpMax": 1000,
+      "mpMax": 80,
+      "atk": 105,
+      "def": 70,
+      "crit": 0.11,
+      "dodge": 0.11,
+      "unlocks": [
+        "blue2",
+        "blue3",
+        "blue4",
+        "blue5",
+        "blue6"
+      ],
+      "res": 19
+    },
+    {
+      "level": 8,
+      "expNeeded": 1200,
+      "hpMax": 1150,
+      "mpMax": 90,
+      "atk": 120,
+      "def": 80,
+      "crit": 0.12,
+      "dodge": 0.12,
+      "unlocks": [
+        "blue7",
+        "blue8",
+        "blue9",
+        "blue10",
+        "blue11",
+        "fresh_start"
+      ],
+      "res": 22
+    },
+    {
+      "level": 9,
+      "expNeeded": 1500,
+      "hpMax": 1300,
+      "mpMax": 100,
+      "atk": 135,
+      "def": 90,
+      "crit": 0.13,
+      "dodge": 0.13,
+      "unlocks": [
+        "blue12",
+        "blue13",
+        "blue14",
+        "blue15",
+        "blue16"
+      ],
+      "res": 26
+    },
+    {
+      "level": 10,
+      "expNeeded": 2000,
+      "hpMax": 1450,
+      "mpMax": 110,
+      "atk": 150,
+      "def": 100,
+      "crit": 0.14,
+      "dodge": 0.14,
+      "unlocks": [
+        "blue17",
+        "blue18",
+        "blue19",
+        "blue20",
+        "blue21",
+        "purple1",
+        "turn_of_fortune"
+      ],
+      "res": 29
+    },
+    {
+      "level": 11,
+      "expNeeded": 2500,
+      "hpMax": 1600,
+      "mpMax": 120,
+      "atk": 165,
+      "def": 110,
+      "crit": 0.15,
+      "dodge": 0.15,
+      "unlocks": [
+        "blue22",
+        "blue23",
+        "blue24",
+        "blue25",
+        "blue26"
+      ],
+      "res": 32
+    },
+    {
+      "level": 12,
+      "expNeeded": 3000,
+      "hpMax": 1750,
+      "mpMax": 130,
+      "atk": 180,
+      "def": 120,
+      "crit": 0.16,
+      "dodge": 0.16,
+      "unlocks": [
+        "blue27",
+        "blue28",
+        "blue29",
+        "blue30",
+        "purple2"
+      ],
+      "res": 35
+    },
+    {
+      "level": 13,
+      "expNeeded": 4000,
+      "hpMax": 1900,
+      "mpMax": 140,
+      "atk": 195,
+      "def": 130,
+      "crit": 0.17,
+      "dodge": 0.17,
+      "unlocks": [
+        "purple3",
+        "purple4",
+        "purple5",
+        "purple6",
+        "purple7"
+      ],
+      "res": 38
+    },
+    {
+      "level": 14,
+      "expNeeded": 5000,
+      "hpMax": 2050,
+      "mpMax": 150,
+      "atk": 210,
+      "def": 140,
+      "crit": 0.18,
+      "dodge": 0.18,
+      "unlocks": [
+        "purple8",
+        "purple9",
+        "purple10",
+        "purple11",
+        "purple12"
+      ],
+      "res": 42
+    },
+    {
+      "level": 15,
+      "expNeeded": 6000,
+      "hpMax": 2200,
+      "mpMax": 160,
+      "atk": 225,
+      "def": 150,
+      "crit": 0.19,
+      "dodge": 0.19,
+      "unlocks": [
+        "purple13",
+        "purple14",
+        "purple15",
+        "purple16",
+        "purple17"
+      ],
+      "res": 45
+    },
+    {
+      "level": 16,
+      "expNeeded": 7500,
+      "hpMax": 2350,
+      "mpMax": 170,
+      "atk": 240,
+      "def": 160,
+      "crit": 0.2,
+      "dodge": 0.2,
+      "unlocks": [],
+      "res": 48
+    },
+    {
+      "level": 17,
+      "expNeeded": 9000,
+      "hpMax": 2500,
+      "mpMax": 180,
+      "atk": 255,
+      "def": 170,
+      "crit": 0.21,
+      "dodge": 0.21,
+      "unlocks": [],
+      "res": 51
+    },
+    {
+      "level": 18,
+      "expNeeded": 11000,
+      "hpMax": 2650,
+      "mpMax": 190,
+      "atk": 270,
+      "def": 180,
+      "crit": 0.22,
+      "dodge": 0.22,
+      "unlocks": [],
+      "res": 54
+    },
+    {
+      "level": 19,
+      "expNeeded": 14000,
+      "hpMax": 2800,
+      "mpMax": 200,
+      "atk": 285,
+      "def": 190,
+      "crit": 0.23,
+      "dodge": 0.23,
+      "unlocks": [],
+      "res": 58
+    },
+    {
+      "level": 20,
+      "expNeeded": 20000,
+      "hpMax": 2950,
+      "mpMax": 210,
+      "atk": 300,
+      "def": 200,
+      "crit": 0.24,
+      "dodge": 0.24,
+      "unlocks": [],
+      "res": 61
+    }
+  ],
+  "chapterUnlocks": {
+    "8": ["purple18", "purple19", "purple20", "purple21", "purple22"],
+    "9": ["purple23", "purple24", "purple25", "purple26", "purple27"],
+    "10": ["purple28", "purple29", "purple30", "orange1", "orange2"],
+    "11": ["orange3", "orange4", "orange5", "orange6", "orange7"],
+    "12": ["orange8", "orange9", "liyue_bless"]
+  },
+  "zodiacs": [
+    "鼠",
+    "牛",
+    "虎",
+    "兔",
+    "龙",
+    "蛇",
+    "马",
+    "羊",
+    "猴",
+    "鸡",
+    "狗",
+    "猪"
+  ],
+  "enemies": [
+    {
+      "id": "rat_normal",
+      "zodiac": "鼠",
+      "name": "普通老鼠",
+      "emoji": "🐭",
+      "maxHp": 30,
+      "hp": 30,
+      "mp": 0,
+      "atk": 20,
+      "def": 0,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 20,
+      "unique": false,
+      "skills": [
+        {
+          "name": "吱吱乱咬",
+          "mpCost": 0,
+          "damagePercent": 130,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "无技能，数量极多，容易逃跑。",
+      "lore": "总在灶灰里钻来钻去，鼻尖沾着糠。听见脚步声就挤成一团，又舍不得放下嘴里的饼。",
+      "fleeThreat": 0.8,
+      "res": 0
+    },
+    {
+      "id": "rat_demon",
+      "zodiac": "鼠",
+      "name": "普通鼠妖",
+      "emoji": "🐭",
+      "maxHp": 100,
+      "hp": 100,
+      "mp": 0,
+      "atk": 42,
+      "def": 2,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 45,
+      "unique": false,
+      "skills": [
+        {
+          "name": "钻地突袭",
+          "mpCost": 0,
+          "damagePercent": 150,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "未化形鼠妖，行动敏捷。",
+      "lore": "两条后腿站不太稳，走路一摇一晃。看见亮晃晃的刀，先蹲一下，转身就溜。",
+      "fleeThreat": 0.6,
+      "res": 8
+    },
+    {
+      "id": "rat_captain",
+      "zodiac": "鼠",
+      "name": "鼠队长",
+      "emoji": "🐭",
+      "maxHp": 140,
+      "hp": 140,
+      "mp": 20,
+      "atk": 44,
+      "def": 6,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 195,
+      "unique": false,
+      "skills": [
+        {
+          "name": "疯狂撕咬",
+          "mpCost": 10,
+          "damagePercent": 200,
+          "chance": 0.6,
+          "condition": "always"
+        },
+        {
+          "name": "鼠粮回甘",
+          "mpCost": 10,
+          "effect": "self_heal_percent_and_attack_up",
+          "healPercent": 0.22,
+          "atkUpPercent": 0.2,
+          "dur": 2,
+          "chance": 1,
+          "condition": "hpBelow30"
+        }
+      ],
+      "desc": "领导鼠群的队长。",
+      "lore": "门牙发黄，嘴边还挂着偷来的线头。它把鼠群藏在袖口，谁靠近就吱一声。",
+      "fleeThreat": 0.3,
+      "res": 15
+    },
+    {
+      "id": "rat_princess",
+      "zodiac": "鼠",
+      "name": "鼠公主",
+      "emoji": "🐭👸",
+      "maxHp": 800,
+      "hp": 800,
+      "mp": 60,
+      "atk": 127,
+      "def": 15,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 500,
+      "unique": true,
+      "skills": [
+        {
+          "name": "疯狂撕咬",
+          "mpCost": 15,
+          "damagePercent": 200,
+          "chance": 0.5,
+          "condition": "always"
+        },
+        {
+          "name": "鼠魅",
+          "mpCost": 30,
+          "effect": "charm",
+          "chance": 0.5,
+          "condition": "playerHighHp"
+        }
+      ],
+      "desc": "狡黠可爱的鼠公主。",
+      "lore": "耳朵上系着红绳，见人就歪头。爪子拉着你的衣角，另一只手已经摸向腰间。",
+      "fleeThreat": 0.35,
+      "res": 25
+    },
+    {
+      "id": "rat_prince",
+      "zodiac": "鼠",
+      "name": "鼠王子",
+      "emoji": "🐭🤴",
+      "maxHp": 1200,
+      "hp": 1200,
+      "mp": 80,
+      "atk": 155,
+      "def": 22,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 1200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "疯狂撕咬",
+          "mpCost": 15,
+          "damagePercent": 200,
+          "chance": 0.6,
+          "condition": "always"
+        },
+        {
+          "name": "群鼠召唤",
+          "mpCost": 40,
+          "damagePercent": 100,
+          "effect": "summon",
+          "summon": "rat_captain",
+          "summonCount": 2,
+          "chance": 1,
+          "condition": "hpBelow50"
+        }
+      ],
+      "desc": "已化形的俊俏王子。",
+      "lore": "袖口一抖，几只老鼠顺着裤脚爬上来。他笑着说别怕，手指却催它们咬。",
+      "fleeThreat": 0.3,
+      "res": 25
+    },
+    {
+      "id": "rat_king",
+      "zodiac": "鼠",
+      "name": "鼠王",
+      "emoji": "🐭👑",
+      "maxHp": 1925,
+      "hp": 1925,
+      "mp": 200,
+      "atk": 200,
+      "def": 41,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 12,
+      "appearMax": 20,
+      "expReward": 2700,
+      "unique": true,
+      "skills": [
+        {
+          "name": "疯狂撕咬",
+          "mpCost": 15,
+          "damagePercent": 200,
+          "chance": 1,
+          "condition": "always"
+        },
+        {
+          "name": "鼠之呼吸",
+          "mpCost": 30,
+          "damagePercentMin": 400,
+          "damagePercentMax": 600,
+          "chance": 0.6,
+          "condition": "playerHighHp",
+          "damageType": "arts"
+        }
+      ],
+      "desc": "威严鼠面人形，战力强大。",
+      "lore": "黑披风下露出半截鼠尾。它吸气时，洞里的灰烬打着旋往鼻孔里钻。",
+      "fleeThreat": 0,
+      "res": 40
+    },
+    {
+      "id": "ox_normal",
+      "zodiac": "牛",
+      "name": "普通黄牛",
+      "emoji": "🐂",
+      "maxHp": 50,
+      "hp": 50,
+      "mp": 0,
+      "atk": 38,
+      "def": 6,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 24,
+      "unique": false,
+      "skills": [
+        {
+          "name": "牛角顶撞",
+          "mpCost": 0,
+          "damagePercent": 155,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "皮糙肉厚的黄牛。",
+      "lore": "低着头在田埂上蹭痒，谁挡路就用角轻轻顶。顶不动，就仰脖子叫一声。",
+      "fleeThreat": 0.7,
+      "res": 0
+    },
+    {
+      "id": "ox_demon",
+      "zodiac": "牛",
+      "name": "普通牛妖",
+      "emoji": "🐂",
+      "maxHp": 180,
+      "hp": 180,
+      "mp": 0,
+      "atk": 63,
+      "def": 15,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 68,
+      "unique": false,
+      "skills": [
+        {
+          "name": "反击本能",
+          "mpCost": 0,
+          "effect": "counter_on_hit",
+          "chance": 1
+        }
+      ],
+      "desc": "被攻击时会反击。",
+      "lore": "肩上沾着泥块，牛角磨得发亮。挨一拳不吭声，站稳了再把蹄子踩下去。",
+      "fleeThreat": 0.5,
+      "res": 0
+    },
+    {
+      "id": "ox_captain",
+      "zodiac": "牛",
+      "name": "牛力士",
+      "emoji": "🐂💪",
+      "maxHp": 500,
+      "hp": 500,
+      "mp": 40,
+      "atk": 106,
+      "def": 31,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 325,
+      "unique": false,
+      "skills": [
+        {
+          "name": "重蹄踏击",
+          "mpCost": 20,
+          "damagePercent": 150,
+          "ignoreDef": true,
+          "proc": {
+            "status": "stun",
+            "chance": 0.3,
+            "dur": 1
+          }
+        },
+        {
+          "name": "硬皮接刃",
+          "mpCost": 20,
+          "effect": "get_temp_def_percent_on_hit",
+          "percent": 0.5,
+          "dur": 2,
+          "condition": "hpBelow50",
+          "cooldown": 3
+        }
+      ],
+      "desc": "体型庞大，攻击无视部分防御。",
+      "lore": "铁掌套磨出了毛边，它拿蹄子刨地，犁出一道深沟。见人靠近，又把沟刨深些。",
+      "fleeThreat": 0.2,
+      "res": 5
+    },
+    {
+      "id": "ox_princess",
+      "zodiac": "牛",
+      "name": "牛公主",
+      "emoji": "🐂👸",
+      "maxHp": 1200,
+      "hp": 1200,
+      "mp": 100,
+      "atk": 162,
+      "def": 44,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 800,
+      "unique": true,
+      "skills": [
+        {
+          "name": "重蹄踏击",
+          "mpCost": 30,
+          "damagePercent": 150,
+          "ignoreDef": true,
+          "proc": {
+            "status": "stun",
+            "chance": 0.3,
+            "dur": 1
+          }
+        },
+        {
+          "name": "生命光环",
+          "mpCost": 40,
+          "effect": "self_heal_percent_per_turn",
+          "healPercentPerTurn": 0.15,
+          "dur": 3
+        }
+      ],
+      "desc": "健壮的牛族公主。",
+      "lore": "辫子编在角后，袖子卷得老高。她替同伴挡下攻击，回头只说一句：别碰我的牛。",
+      "fleeThreat": 0.35,
+      "res": 15
+    },
+    {
+      "id": "ox_prince",
+      "zodiac": "牛",
+      "name": "牛王子",
+      "emoji": "🐂🤴",
+      "maxHp": 1700,
+      "hp": 1700,
+      "mp": 150,
+      "atk": 199,
+      "def": 54,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2000,
+      "unique": true,
+      "skills": [
+        {
+          "name": "狂牛冲撞",
+          "mpCost": 50,
+          "damagePercent": 250,
+          "ignoreDefPercent": 0.5,
+          "effect": "self_def_up_and_shield_and_heal",
+          "shieldPercent": 0.2
+        }
+      ],
+      "desc": "狂暴的牛王子。",
+      "lore": "缰绳缠在手腕上，蹄铁只钉了两枚。它低着头往前冲，撞开挡路的东西才肯停。",
+      "fleeThreat": 0.3,
+      "res": 15
+    },
+    {
+      "id": "ox_king",
+      "zodiac": "牛",
+      "name": "牛魔王",
+      "emoji": "🐂👑",
+      "maxHp": 2750,
+      "hp": 2750,
+      "mp": 400,
+      "atk": 331,
+      "def": 77,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "裂地猛击",
+          "mpCost": 80,
+          "damagePercent": 300,
+          "effect": "debuff_player_crit_down",
+          "effectAmount": 0.5
+        },
+        {
+          "name": "牛气护体",
+          "mpCost": 100,
+          "effect": "self_def_up_and_shield_and_heal",
+          "defUpPercent": 0.5,
+          "shieldPercent": 0.3,
+          "healPercent": 0.3
+        },
+        {
+          "name": "徒手接刃",
+          "mpCost": 120,
+          "effect": "reflect_aura",
+          "reflectPercent": 0.3,
+          "dur": 3
+        }
+      ],
+      "desc": "披甲牛首，拥有极强的护体技能。",
+      "lore": "面具像整块牛骨，肩上压着旧铠甲。刀刃砍上去，他只把胸口挺得更直。",
+      "fleeThreat": 0,
+      "res": 30
+    },
+    {
+      "id": "rabbit_normal",
+      "zodiac": "兔",
+      "name": "普通野兔",
+      "emoji": "🐇",
+      "maxHp": 25,
+      "hp": 25,
+      "mp": 0,
+      "atk": 39,
+      "def": 3,
+      "crit": 0.05,
+      "dodge": 0.2,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 20,
+      "unique": false,
+      "skills": [
+        {
+          "name": "三连蹬腿",
+          "mpCost": 0,
+          "hits": 2,
+          "damagePercentEach": 70,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "速度快的小野兔。",
+      "lore": "长耳朵总比脑袋先转过去。它在草里伏着，等你的鞋尖靠近，后腿一蹬就跑。",
+      "fleeThreat": 0.85,
+      "res": 5
+    },
+    {
+      "id": "rabbit_demon",
+      "zodiac": "兔",
+      "name": "普通兔妖",
+      "emoji": "🐇",
+      "maxHp": 90,
+      "hp": 90,
+      "mp": 10,
+      "atk": 55,
+      "def": 11,
+      "crit": 0.1,
+      "dodge": 0.3,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 53,
+      "unique": false,
+      "skills": [
+        {
+          "name": "疾影连踏",
+          "mpCost": 0,
+          "hits": 2,
+          "damagePercentEach": 80,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "敏捷的兔妖。",
+      "lore": "耳朵尖染着月霜，落地没多少声音。绕着人跑一圈，再从背后轻轻挠一下。",
+      "fleeThreat": 0.6,
+      "res": 13
+    },
+    {
+      "id": "rabbit_captain",
+      "zodiac": "兔",
+      "name": "兔队长",
+      "emoji": "🐇",
+      "maxHp": 250,
+      "hp": 250,
+      "mp": 40,
+      "atk": 87,
+      "def": 23,
+      "crit": 0.15,
+      "dodge": 0.35,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 260,
+      "unique": false,
+      "skills": [
+        {
+          "name": "迅捷突袭",
+          "mpCost": 20,
+          "hits": 2,
+          "damagePercentEach": 120,
+          "applyStatus": {
+            "dodgeUp": 0.2,
+            "dur": 2
+          }
+        },
+        {
+          "name": "踏月连影",
+          "mpCost": 20,
+          "damagePercentMin": 110,
+          "damagePercentMax": 150,
+          "effect": "double_attack_next_two_turns",
+          "chance": 0.6,
+          "cooldown": 3
+        }
+      ],
+      "desc": "迅捷突袭的队长。",
+      "lore": "耳朵上绑着白布，跑起来布条翻飞。它每次停下，都站在你伸手够不着的地方。",
+      "fleeThreat": 0.25,
+      "res": 20
+    },
+    {
+      "id": "rabbit_princess",
+      "zodiac": "兔",
+      "name": "兔公主",
+      "emoji": "🐇👸",
+      "maxHp": 700,
+      "hp": 700,
+      "mp": 80,
+      "atk": 156,
+      "def": 39,
+      "crit": 0.2,
+      "dodge": 0.4,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 700,
+      "unique": true,
+      "skills": [
+        {
+          "name": "迅捷突袭",
+          "mpCost": 30,
+          "hits": 2,
+          "damagePercentEach": 120
+        },
+        {
+          "name": "兔魅",
+          "mpCost": 50,
+          "effect": "charm",
+          "chance": 0.5
+        }
+      ],
+      "desc": "兔族公主，魅惑力强。",
+      "lore": "怀里抱着白萝卜，脸藏在萝卜后。偷偷看你一眼，又把手里的萝卜举高了些。",
+      "fleeThreat": 0.35,
+      "res": 30
+    },
+    {
+      "id": "rabbit_prince",
+      "zodiac": "兔",
+      "name": "兔王子",
+      "emoji": "🐇🤴",
+      "maxHp": 1100,
+      "hp": 1100,
+      "mp": 120,
+      "atk": 179,
+      "def": 48,
+      "crit": 0.25,
+      "dodge": 0.45,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 1500,
+      "unique": true,
+      "skills": [
+        {
+          "name": "月光治愈",
+          "mpCost": 60,
+          "effect": "self_heal_percent_and_cure_one_status",
+          "healPercent": 0.4,
+          "condition": "lowHp"
+        }
+      ],
+      "desc": "俊朗王子，具备自我回复能力。",
+      "lore": "坐在月牙形的石头上，掌心拢着一小片月光。抬手时，身上的伤慢慢合上。",
+      "fleeThreat": 0.3,
+      "res": 30
+    },
+    {
+      "id": "rabbit_king",
+      "zodiac": "兔",
+      "name": "兔王",
+      "emoji": "🐇👑",
+      "maxHp": 1650,
+      "hp": 1650,
+      "mp": 300,
+      "atk": 274,
+      "def": 72,
+      "crit": 0.3,
+      "dodge": 0.6,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "月兔狂舞",
+          "mpCost": 100,
+          "hits": 4,
+          "damagePercentEach": 185,
+          "damageType": "arts"
+        },
+        {
+          "name": "醉月步",
+          "mpCost": 120,
+          "effect": "double_attack_next_two_turns",
+          "damagePercentMin": 130,
+          "damagePercentMax": 170,
+          "chance": 0.5,
+          "cooldown": 3
+        }
+      ],
+      "desc": "拥有极高闪避与多段攻击能力。",
+      "lore": "白毛拖过草尖，脚步轻得听不见。它绕着你转，月光里一时分不清哪道影子是真的。",
+      "fleeThreat": 0,
+      "res": 45
+    },
+    {
+      "id": "snake_normal",
+      "zodiac": "蛇",
+      "name": "普通青蛇",
+      "emoji": "🐍",
+      "maxHp": 40,
+      "hp": 40,
+      "mp": 0,
+      "atk": 53,
+      "def": 7,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 30,
+      "unique": false,
+      "skills": [
+        {
+          "name": "毒牙噬咬",
+          "mpCost": 0,
+          "effect": "poison",
+          "chance": 0.2
+        }
+      ],
+      "desc": "隐蔽性强，攻击带毒。",
+      "lore": "只有信子从草叶间伸出来。等虫子靠近，它才把脑袋探出半寸，咬完又缩回去。",
+      "fleeThreat": 0.7,
+      "res": 12
+    },
+    {
+      "id": "snake_demon",
+      "zodiac": "蛇",
+      "name": "普通蛇妖",
+      "emoji": "🐍",
+      "maxHp": 150,
+      "hp": 150,
+      "mp": 20,
+      "atk": 73,
+      "def": 19,
+      "crit": 0.1,
+      "dodge": 0.08,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 90,
+      "unique": false,
+      "skills": [
+        {
+          "name": "毒牙噬咬",
+          "mpCost": 0,
+          "effect": "poison",
+          "chance": 0.4
+        }
+      ],
+      "desc": "鳞片带光泽的蛇妖。",
+      "lore": "鳞片沿脊背泛青，站直了还左右晃。张嘴时，舌尖滴下一点腥绿水珠。",
+      "fleeThreat": 0.55,
+      "res": 20
+    },
+    {
+      "id": "snake_captain",
+      "zodiac": "蛇",
+      "name": "蛇鳞卫",
+      "emoji": "🐍🛡️",
+      "maxHp": 450,
+      "hp": 450,
+      "mp": 60,
+      "atk": 114,
+      "def": 44,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 455,
+      "unique": false,
+      "skills": [
+        {
+          "name": "毒牙噬咬",
+          "mpCost": 30,
+          "damagePercent": 189,
+          "effect": "poison",
+          "chance": 0.8
+        },
+        {
+          "name": "断尾重生",
+          "mpCost": 0,
+          "effect": "full_heal_once_when_below_20pct",
+          "chance": 1,
+          "condition": "hpBelow20",
+          "cooldown": 3
+        }
+      ],
+      "desc": "鳞甲坚硬的大蛇。",
+      "lore": "尾巴在石盘上绕了三圈，头枕在最上面。你举刀，它就把下巴抬得更高。",
+      "fleeThreat": 0.2,
+      "res": 27
+    },
+    {
+      "id": "snake_princess",
+      "zodiac": "蛇",
+      "name": "蛇公主",
+      "emoji": "🐍👸",
+      "maxHp": 1000,
+      "hp": 1000,
+      "mp": 120,
+      "atk": 189,
+      "def": 61,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1000,
+      "unique": true,
+      "skills": [
+        {
+          "name": "蛇舞迷魂",
+          "mpCost": 50,
+          "effect": "charm",
+          "chance": 0.6,
+          "proc": {
+            "reducePlayerMpPercent": 0.3,
+            "reducePlayerHpPercent": 0.2
+          }
+        }
+      ],
+      "desc": "半人半蛇的蛇族公主。",
+      "lore": "头发里盘着一条小青蛇。她笑着伸手，袖口却已经悄悄垂到了地上。",
+      "fleeThreat": 0.35,
+      "res": 37
+    },
+    {
+      "id": "snake_prince",
+      "zodiac": "蛇",
+      "name": "蛇王子",
+      "emoji": "🐍🤴",
+      "maxHp": 1600,
+      "hp": 1600,
+      "mp": 180,
+      "atk": 205,
+      "def": 74,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "毒雾喷射",
+          "mpCost": 80,
+          "damagePercent": 200,
+          "effect": "poison",
+          "chance": 1,
+          "damageType": "arts"
+        }
+      ],
+      "desc": "蛇首人身，毒雾致命。",
+      "lore": "斗篷遮住下半身，露出的鳞片像湿瓦。他向前吹气，毒雾贴着地面散开。",
+      "fleeThreat": 0.3,
+      "res": 37
+    },
+    {
+      "id": "snake_king",
+      "zodiac": "蛇",
+      "name": "蛇王",
+      "emoji": "🐍👑",
+      "maxHp": 2475,
+      "hp": 2475,
+      "mp": 500,
+      "atk": 300,
+      "def": 99,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "万蛇噬心",
+          "mpCost": 150,
+          "damagePercentMin": 400,
+          "damagePercentMax": 600,
+          "effect": "poison",
+          "chance": 1,
+          "damageType": "arts"
+        },
+        {
+          "name": "蛇蜕重生",
+          "mpCost": 0,
+          "effect": "full_heal_once_when_below_20pct",
+          "chance": 1,
+          "condition": "hpBelow20"
+        }
+      ],
+      "desc": "九头蛇形态，拥有重生与全场毒性技能。",
+      "lore": "一排蛇头同时抬头，蜕皮挂在王座背后。旧皮裂开时，新鳞从里面一点点顶出来。",
+      "fleeThreat": 0,
+      "res": 46
+    },
+    {
+      "id": "horse_normal",
+      "zodiac": "马",
+      "name": "普通野马",
+      "emoji": "🐎",
+      "maxHp": 45,
+      "hp": 45,
+      "mp": 0,
+      "atk": 63,
+      "def": 12,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 30,
+      "unique": false,
+      "skills": [
+        {
+          "name": "铁蹄践踏",
+          "mpCost": 0,
+          "damagePercent": 150,
+          "ignoreDef": 10,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "普通野马，速度快。",
+      "lore": "鬃毛被风吹得贴在脖子上，浑身没一件马具。它沿着坡顶跑，蹄下扬起细灰。",
+      "fleeThreat": 0.75,
+      "res": 0
+    },
+    {
+      "id": "horse_demon",
+      "zodiac": "马",
+      "name": "普通马妖",
+      "emoji": "🐎",
+      "maxHp": 160,
+      "hp": 160,
+      "mp": 20,
+      "atk": 82,
+      "def": 30,
+      "crit": 0.1,
+      "dodge": 0.08,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 90,
+      "unique": false,
+      "skills": [
+        {
+          "name": "蹄火",
+          "mpCost": 0,
+          "effect": "burn",
+          "chance": 0.3
+        }
+      ],
+      "desc": "四蹄带火的马妖。",
+      "lore": "蹄缝里夹着火星，走到哪儿都留下一道黑印。它低头啃草，草尖立刻焦卷。",
+      "fleeThreat": 0.55,
+      "res": 8
+    },
+    {
+      "id": "horse_captain",
+      "zodiac": "马",
+      "name": "马先锋",
+      "emoji": "🐎⚔️",
+      "maxHp": 550,
+      "hp": 550,
+      "mp": 80,
+      "atk": 126,
+      "def": 62,
+      "crit": 0.15,
+      "dodge": 0.1,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 520,
+      "unique": false,
+      "skills": [
+        {
+          "name": "踏火冲锋",
+          "mpCost": 40,
+          "damagePercent": 150,
+          "ignoreDef": true,
+          "effect": "burn",
+          "damageType": "arts"
+        },
+        {
+          "name": "燎原焦土",
+          "mpCost": 40,
+          "effect": "field_burn",
+          "playerHpPercentLossPerTurn": 0.05,
+          "dur": 2,
+          "cooldown": 4
+        }
+      ],
+      "desc": "带鞍的战马妖。",
+      "lore": "旧鞍绳勒进胸毛，嘴里咬着半截缰绳。它刨开蹄下的灰，径直朝你冲来。",
+      "fleeThreat": 0.2,
+      "res": 15
+    },
+    {
+      "id": "horse_princess",
+      "zodiac": "马",
+      "name": "马公主",
+      "emoji": "🐎👸",
+      "maxHp": 1300,
+      "hp": 1300,
+      "mp": 150,
+      "atk": 207,
+      "def": 86,
+      "crit": 0.2,
+      "dodge": 0.12,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1500,
+      "unique": true,
+      "skills": [
+        {
+          "name": "马魅",
+          "mpCost": 60,
+          "effect": "charm_and_burn",
+          "chance": 0.6
+        }
+      ],
+      "desc": "赛马娘风格的马公主。",
+      "lore": "袖口扎得利落，发梢随着奔跑扬起。她从不回头，笑声却总比你先到。",
+      "fleeThreat": 0.35,
+      "res": 25
+    },
+    {
+      "id": "horse_prince",
+      "zodiac": "马",
+      "name": "马王子",
+      "emoji": "🐎🤴",
+      "maxHp": 2200,
+      "hp": 2200,
+      "mp": 250,
+      "atk": 230,
+      "def": 91,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "流星赶月",
+          "mpCost": 90,
+          "hits": 3,
+          "damagePercentEach": 120
+        }
+      ],
+      "desc": "银甲骑士风格王子。",
+      "lore": "银甲上全是马蹄踩出的凹痕。他挺枪催马，月亮在枪尖晃了一下就落在身后。",
+      "fleeThreat": 0.3,
+      "res": 25
+    },
+    {
+      "id": "horse_king",
+      "zodiac": "马",
+      "name": "马王",
+      "emoji": "🐎👑",
+      "maxHp": 3300,
+      "hp": 3300,
+      "mp": 600,
+      "atk": 348,
+      "def": 132,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "千里奔袭",
+          "mpCost": 150,
+          "damagePercentMin": 300,
+          "damagePercentMax": 500,
+          "effect": "double_attack_next_two_turns"
+        },
+        {
+          "name": "火焰领域",
+          "mpCost": 120,
+          "effect": "field_burn",
+          "playerHpPercentLossPerTurn": 0.1,
+          "dur": 3
+        }
+      ],
+      "desc": "金甲神驹，能制造火焰领域。",
+      "lore": "金甲边缘烧得发红，鬃毛里夹着火星。它站定的时候，脚下的草还在冒烟。",
+      "fleeThreat": 0,
+      "res": 40
+    },
+    {
+      "id": "sheep_normal",
+      "zodiac": "羊",
+      "name": "普通绵羊",
+      "emoji": "🐑",
+      "maxHp": 40,
+      "hp": 40,
+      "mp": 0,
+      "atk": 68,
+      "def": 18,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 24,
+      "unique": false,
+      "skills": [
+        {
+          "name": "顶角冲撞",
+          "mpCost": 0,
+          "damagePercent": 150,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "温顺的绵羊。",
+      "lore": "毛上挂着草籽，嘴里一直嚼。有人靠近就咩一声，让开半步，又低头找草。",
+      "fleeThreat": 0.8,
+      "res": 8
+    },
+    {
+      "id": "sheep_demon",
+      "zodiac": "羊",
+      "name": "普通羊妖",
+      "emoji": "🐑",
+      "maxHp": 140,
+      "hp": 140,
+      "mp": 20,
+      "atk": 80,
+      "def": 42,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 75,
+      "unique": false,
+      "skills": [
+        {
+          "name": "自然恢复",
+          "mpCost": 0,
+          "effect": "self_regen_percent_per_turn",
+          "healPercent": 0.05,
+          "chance": 0.35,
+          "cooldown": 3
+        }
+      ],
+      "desc": "带藤蔓的羊妖。",
+      "lore": "藤蔓从肩胛骨旁钻出来，在它背后编成软垫。它卧下，藤蔓便沿着伤口爬。",
+      "fleeThreat": 0.5,
+      "res": 16
+    },
+    {
+      "id": "sheep_captain",
+      "zodiac": "羊",
+      "name": "羊队长",
+      "emoji": "🐑🪓",
+      "maxHp": 400,
+      "hp": 400,
+      "mp": 60,
+      "atk": 110,
+      "def": 74,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 390,
+      "unique": false,
+      "skills": [
+        {
+          "name": "藤蔓缠绕",
+          "mpCost": 30,
+          "damagePercent": 80,
+          "effect": "stun_and_summon",
+          "stunDur": 1,
+          "summon": "sheep_demon",
+          "summonCount": 2
+        },
+        {
+          "name": "庇护羊群",
+          "mpCost": 30,
+          "effect": "ally_shield_all",
+          "shieldPercentOfMax": 0.3,
+          "cooldown": 4
+        }
+      ],
+      "desc": "带羊群的羊队长。",
+      "lore": "脖子上挂着铜铃，身后跟着几只羊。铃一响，藤蔓从羊蹄间冒出来。",
+      "fleeThreat": 0.25,
+      "res": 23
+    },
+    {
+      "id": "sheep_princess",
+      "zodiac": "羊",
+      "name": "羊公主",
+      "emoji": "🐑👸",
+      "maxHp": 900,
+      "hp": 900,
+      "mp": 120,
+      "atk": 209,
+      "def": 95,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 900,
+      "unique": true,
+      "skills": [
+        {
+          "name": "羊魅",
+          "mpCost": 60,
+          "effect": "charm_and_self_immunity",
+          "chance": 0.6,
+          "dur": 2,
+          "immunityTurns": 3
+        }
+      ],
+      "desc": "白衣花环的羊公主。",
+      "lore": "花环压住额前羊毛，白裙下摆沾着泥。她抬起手，身旁的羊便挤到她身前。",
+      "fleeThreat": 0.35,
+      "res": 33
+    },
+    {
+      "id": "sheep_prince",
+      "zodiac": "羊",
+      "name": "羊王子",
+      "emoji": "🐑🤴",
+      "maxHp": 1500,
+      "hp": 1500,
+      "mp": 180,
+      "atk": 234,
+      "def": 112,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "自然庇护",
+          "mpCost": 80,
+          "effect": "ally_shield_all",
+          "shieldPercentOfMax": 0.3
+        },
+        {
+          "name": "棘绒披风",
+          "mpCost": 60,
+          "effect": "reflect_aura",
+          "reflectPercent": 0.2,
+          "dur": 3
+        }
+      ],
+      "desc": "牧杖王子，能为全体友方生成护盾。",
+      "lore": "牧杖上缠着新藤，杖头系着旧布条。他把杖往地上一顿，附近的羊都抬起头。",
+      "fleeThreat": 0.3,
+      "res": 33
+    },
+    {
+      "id": "sheep_king",
+      "zodiac": "羊",
+      "name": "羊王",
+      "emoji": "🐑👑",
+      "maxHp": 2200,
+      "hp": 2200,
+      "mp": 400,
+      "atk": 292,
+      "def": 149,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "万物复苏",
+          "mpCost": 150,
+          "effect": "revive_and_heal_allsheep",
+          "healPercent": 0.5
+        },
+        {
+          "name": "羊毛结界",
+          "mpCost": 80,
+          "effect": "damage_reduce_and_reflect",
+          "reducePercent": 0.3,
+          "reflectPercent": 0.3,
+          "dur": 3
+        }
+      ],
+      "desc": "披绿叶披风的羊王。",
+      "lore": "绿披风上长着嫩叶，走过的地方草尖会抬起来。他伸手接住一片落叶，叶脉慢慢变绿。",
+      "fleeThreat": 0,
+      "res": 48
+    },
+    {
+      "id": "monkey_normal",
+      "zodiac": "猴",
+      "name": "普通猕猴",
+      "emoji": "🐒",
+      "maxHp": 35,
+      "hp": 35,
+      "mp": 0,
+      "atk": 69,
+      "def": 13,
+      "crit": 0.05,
+      "dodge": 0.08,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 30,
+      "unique": false,
+      "skills": [
+        {
+          "name": "偷取法力",
+          "mpCost": 0,
+          "effect": "steal_mp",
+          "chance": 0.3,
+          "percent": 0.1
+        }
+      ],
+      "desc": "灵活，会偷窃玩家MP。",
+      "lore": "蹲在树枝上翻你的口袋，摸到铜钱就吹一下。听见你咳，它立刻窜上更高的枝。",
+      "fleeThreat": 0.7,
+      "res": 0
+    },
+    {
+      "id": "monkey_demon",
+      "zodiac": "猴",
+      "name": "普通猴妖",
+      "emoji": "🐒",
+      "maxHp": 130,
+      "hp": 130,
+      "mp": 20,
+      "atk": 85,
+      "def": 33,
+      "crit": 0.1,
+      "dodge": 0.1,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 90,
+      "unique": false,
+      "skills": [
+        {
+          "name": "强力偷取",
+          "mpCost": 0,
+          "effect": "steal_mp",
+          "chance": 0.5,
+          "percent": 0.2
+        }
+      ],
+      "desc": "会偷窃MP并投掷石块。",
+      "lore": "尾巴卷着两块石头，歪头看你。趁你抬手，它已经把石头扔了出去。",
+      "fleeThreat": 0.5,
+      "res": 8
+    },
+    {
+      "id": "monkey_captain",
+      "zodiac": "猴",
+      "name": "猴队长",
+      "emoji": "🐒⚔️",
+      "maxHp": 400,
+      "hp": 400,
+      "mp": 80,
+      "atk": 116,
+      "def": 72,
+      "crit": 0.15,
+      "dodge": 0.11,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 455,
+      "unique": false,
+      "skills": [
+        {
+          "name": "灵猴偷桃",
+          "mpCost": 40,
+          "effect": "steal_mp_to_hp_and_damage",
+          "stealPercent": 0.2,
+          "damagePercent": 142
+        },
+        {
+          "name": "身外身法",
+          "mpCost": 40,
+          "damagePercent": 100,
+          "effect": "spawn_clones_and_steal_card",
+          "clones": 2,
+          "stealCard": true,
+          "cooldown": 3
+        }
+      ],
+      "desc": "灵巧的猴队长。",
+      "lore": "怀里抱着一只桃，另一只手往袖子里藏东西。你问它拿什么，它先把桃咬一口。",
+      "fleeThreat": 0.2,
+      "res": 15
+    },
+    {
+      "id": "monkey_princess",
+      "zodiac": "猴",
+      "name": "猴公主",
+      "emoji": "🐒👸",
+      "maxHp": 1000,
+      "hp": 1000,
+      "mp": 150,
+      "atk": 225,
+      "def": 103,
+      "crit": 0.2,
+      "dodge": 0.12,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "分身戏法",
+          "mpCost": 80,
+          "damagePercent": 100,
+          "effect": "spawn_clones_and_steal_card",
+          "clones": 2,
+          "stealCard": true
+        }
+      ],
+      "desc": "红衣机敏的猴公主。",
+      "lore": "红衣上缝满小口袋，每一个都鼓鼓囊囊。她拍手喊在这儿，人却到了你背后。",
+      "fleeThreat": 0.35,
+      "res": 25
+    },
+    {
+      "id": "monkey_prince",
+      "zodiac": "猴",
+      "name": "猴王子",
+      "emoji": "🐒🤴",
+      "maxHp": 1500,
+      "hp": 1500,
+      "mp": 250,
+      "atk": 241,
+      "def": 126,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "棒打乾坤",
+          "mpCost": 100,
+          "hits": 3,
+          "damagePercentEach": 120,
+          "proc": {
+            "status": "stun",
+            "chance": 0.4
+          }
+        }
+      ],
+      "desc": "持金箍棒的王子。",
+      "lore": "金箍棒斜靠在肩上，棒头缺了一角。他拿棒尖敲敲你的剑，催你换一件结实兵器。",
+      "fleeThreat": 0.3,
+      "res": 25
+    },
+    {
+      "id": "monkey_king",
+      "zodiac": "猴",
+      "name": "美猴王",
+      "emoji": "🐒👑",
+      "maxHp": 2750,
+      "hp": 2750,
+      "mp": 600,
+      "atk": 335,
+      "def": 165,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "七十二变",
+          "mpCost": 150,
+          "damagePercent": 120,
+          "effect": "spawn_3_clones",
+          "clones": 2
+        },
+        {
+          "name": "如意金箍棒",
+          "mpCost": 200,
+          "damagePercentMin": 417,
+          "damagePercentMax": 637
+        }
+      ],
+      "desc": "美猴王，拥有分身与超高爆发技能。",
+      "lore": "毛发像被火燎过，金箍棒在掌心转得嗡嗡响。它眨眼变作你的模样，又先一步出手。",
+      "fleeThreat": 0,
+      "res": 40
+    },
+    {
+      "id": "chicken_normal",
+      "zodiac": "鸡",
+      "name": "普通公鸡",
+      "emoji": "🐓",
+      "maxHp": 30,
+      "hp": 30,
+      "mp": 0,
+      "atk": 74,
+      "def": 16,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 24,
+      "unique": false,
+      "skills": [
+        {
+          "name": "扑翅抓挠",
+          "mpCost": 0,
+          "damagePercent": 145,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "普通公鸡。",
+      "lore": "鸡冠红得发亮，走两步就啄一下地。天不亮它先叫，听见回应又叫一遍。",
+      "fleeThreat": 0.8,
+      "res": 10
+    },
+    {
+      "id": "chicken_demon",
+      "zodiac": "鸡",
+      "name": "普通鸡妖",
+      "emoji": "🐓",
+      "maxHp": 110,
+      "hp": 110,
+      "mp": 15,
+      "atk": 85,
+      "def": 30,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 75,
+      "unique": false,
+      "skills": [
+        {
+          "name": "雷爪",
+          "mpCost": 0,
+          "effect": "bleed",
+          "chance": 0.2
+        }
+      ],
+      "desc": "羽翼带雷光。",
+      "lore": "羽毛边缘噼啪作响，落下来的细羽带着焦味。它抖抖翅膀，爪下亮起一弧雷光。",
+      "fleeThreat": 0.6,
+      "res": 18
+    },
+    {
+      "id": "chicken_captain",
+      "zodiac": "鸡",
+      "name": "鸡队长",
+      "emoji": "🐓⚡",
+      "maxHp": 350,
+      "hp": 350,
+      "mp": 60,
+      "atk": 111,
+      "def": 71,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 390,
+      "unique": false,
+      "skills": [
+        {
+          "name": "雷羽飞射",
+          "mpCost": 30,
+          "hits": 3,
+          "damagePercentEach": 80,
+          "ignoreDef": true,
+          "proc": {
+            "status": "bleed",
+            "chance": 0.3
+          }
+        },
+        {
+          "name": "抖羽护巢",
+          "mpCost": 30,
+          "effect": "self_def_up_and_shield_and_heal",
+          "defUpPercent": 0.4,
+          "shieldPercent": 0.25,
+          "healPercent": 0.15,
+          "dur": 2,
+          "cooldown": 3
+        }
+      ],
+      "desc": "发射雷羽的鸡队长。",
+      "lore": "尾羽又长又硬，根根竖着。它把翅尖一抖，几片雷羽先你一步飞到眼前。",
+      "fleeThreat": 0.25,
+      "res": 25
+    },
+    {
+      "id": "chicken_princess",
+      "zodiac": "鸡",
+      "name": "鸡公主",
+      "emoji": "🐓👸",
+      "maxHp": 950,
+      "hp": 950,
+      "mp": 120,
+      "atk": 234,
+      "def": 99,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 900,
+      "unique": true,
+      "skills": [
+        {
+          "name": "金铃清鸣",
+          "mpCost": 50,
+          "effect": "cleanse_player_and_permanent",
+          "permRarity": "blue",
+          "atkUpPercent": 0.05,
+          "defUpPercent": 0.05
+        }
+      ],
+      "desc": "羽衣少女。",
+      "lore": "羽衣上挂着金铃，走路却一声不响。她停在你面前，铃舌忽然自己晃了一下。",
+      "fleeThreat": 0.35,
+      "res": 35
+    },
+    {
+      "id": "chicken_prince",
+      "zodiac": "鸡",
+      "name": "鸡王子",
+      "emoji": "🐓🤴",
+      "maxHp": 1300,
+      "hp": 1300,
+      "mp": 180,
+      "atk": 263,
+      "def": 125,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "天雷召唤",
+          "mpCost": 80,
+          "damagePercent": 230,
+          "proc": {
+            "status": "bleed",
+            "chance": 0.5
+          },
+          "damageType": "arts"
+        }
+      ],
+      "desc": "戴鸡冠的战士。",
+      "lore": "冠子压得很低，剑刃上缠着一圈红线。他抬手时，远处的云里先滚过一声雷。",
+      "fleeThreat": 0.3,
+      "res": 35
+    },
+    {
+      "id": "chicken_king",
+      "zodiac": "鸡",
+      "name": "鸡王",
+      "emoji": "🐓👑",
+      "maxHp": 2200,
+      "hp": 2200,
+      "mp": 400,
+      "atk": 319,
+      "def": 168,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "凤鸣九天",
+          "mpCost": 150,
+          "damagePercent": 400,
+          "proc": {
+            "status": "bleed",
+            "chance": 1
+          },
+          "damageType": "arts"
+        },
+        {
+          "name": "旭日东升",
+          "mpCost": 100,
+          "effect": "self_heal_percent_per_turn",
+          "healPercentPerTurn": 0.15,
+          "dur": 3
+        }
+      ],
+      "desc": "凤凰化形王者。",
+      "lore": "翎毛从肩头一路铺到脚边，每根尖上都沾着金光。它清清嗓子，窗上的露珠跟着颤。",
+      "fleeThreat": 0,
+      "res": 44
+    },
+    {
+      "id": "dog_normal",
+      "zodiac": "狗",
+      "name": "普通土狗",
+      "emoji": "🐕",
+      "maxHp": 40,
+      "hp": 40,
+      "mp": 0,
+      "atk": 80,
+      "def": 23,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 30,
+      "unique": false,
+      "skills": [
+        {
+          "name": "狂咬不放",
+          "mpCost": 0,
+          "damagePercent": 155,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "嗅觉灵敏的土狗。",
+      "lore": "鼻子贴着地一路小跑，路过你的鞋还嗅了两下。听见熟人的脚步，尾巴先摇起来。",
+      "fleeThreat": 0.75,
+      "res": 0
+    },
+    {
+      "id": "dog_demon",
+      "zodiac": "狗",
+      "name": "普通狗妖",
+      "emoji": "🐕",
+      "maxHp": 140,
+      "hp": 140,
+      "mp": 20,
+      "atk": 93,
+      "def": 53,
+      "crit": 0.1,
+      "dodge": 0.08,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 90,
+      "unique": false,
+      "skills": [
+        {
+          "name": "利爪撕裂",
+          "mpCost": 0,
+          "effect": "bleed",
+          "chance": 0.2
+        }
+      ],
+      "desc": "毛发带暗光的狗妖。",
+      "lore": "黑毛里夹着银灰，爪子按住你的影子和手臂。它低低呜一声，牙齿仍没有松开。",
+      "fleeThreat": 0.55,
+      "res": 4
+    },
+    {
+      "id": "dog_captain",
+      "zodiac": "狗",
+      "name": "狗队长",
+      "emoji": "🐕🔊",
+      "maxHp": 450,
+      "hp": 450,
+      "mp": 80,
+      "atk": 123,
+      "def": 105,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 520,
+      "unique": false,
+      "skills": [
+        {
+          "name": "狂吠震慑",
+          "mpCost": 40,
+          "damagePercent": 159,
+          "effect": "debuff_player_atk_down",
+          "debuffPercent": 0.2,
+          "dur": 2
+        },
+        {
+          "name": "撕影见血",
+          "mpCost": 40,
+          "damagePercent": 240,
+          "damageType": "arts",
+          "proc": {
+            "status": "bleed",
+            "chance": 0.6,
+            "dur": 5
+          },
+          "cooldown": 3
+        }
+      ],
+      "desc": "戴项圈的狼形队长。",
+      "lore": "项圈上钉着旧铁片，跑一步响一下。它朝你狂吠，身后的狗也跟着压低身子。",
+      "fleeThreat": 0.25,
+      "res": 11
+    },
+    {
+      "id": "dog_princess",
+      "zodiac": "狗",
+      "name": "狗公主",
+      "emoji": "🐕👸",
+      "maxHp": 1350,
+      "hp": 1350,
+      "mp": 150,
+      "atk": 258,
+      "def": 141,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1200,
+      "unique": true,
+      "skills": [
+        {
+          "name": "忠诚守护",
+          "mpCost": 60,
+          "effect": "cleanse_player_and_permanent_buff_player",
+          "permRarity": "blue",
+          "atkUpPercent": 0.1,
+          "defUpPercent": 0.1
+        }
+      ],
+      "desc": "飒爽女将。",
+      "lore": "甲片擦得发亮，腰间的短剑没有出鞘。她站到你前面，说这里她守着。",
+      "fleeThreat": 0.35,
+      "res": 21
+    },
+    {
+      "id": "dog_prince",
+      "zodiac": "狗",
+      "name": "狗王子",
+      "emoji": "🐕🤴",
+      "maxHp": 1600,
+      "hp": 1600,
+      "mp": 250,
+      "atk": 275,
+      "def": 168,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "暗影突袭",
+          "mpCost": 100,
+          "damagePercent": 270,
+          "effect": "apply_bleed",
+          "chance": 1,
+          "damageType": "arts"
+        }
+      ],
+      "desc": "玄甲骑士王子。",
+      "lore": "玄甲上蒙着薄雾，只看得见枪尖的一点亮。他从你影子里迈出来，枪已经递到胸前。",
+      "fleeThreat": 0.3,
+      "res": 21
+    },
+    {
+      "id": "dog_king",
+      "zodiac": "狗",
+      "name": "狗王",
+      "emoji": "🐕👑",
+      "maxHp": 2750,
+      "hp": 2750,
+      "mp": 600,
+      "atk": 345,
+      "def": 209,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "天狗食月",
+          "mpCost": 150,
+          "effect": "eat_player_hp_to_shield_and_damage",
+          "shieldPercentOfPlayerHp": 0.2,
+          "damagePercentMin": 289,
+          "damagePercentMax": 404
+        },
+        {
+          "name": "群狗冲锋",
+          "mpCost": 200,
+          "damagePercent": 100,
+          "effect": "summon",
+          "summon": "dog_captain",
+          "summonCount": 3
+        }
+      ],
+      "desc": "哮天犬化形王者。",
+      "lore": "白毛被月光照得发冷，张口时天边像缺了一角。群犬的脚步声从它身后一齐逼近。",
+      "fleeThreat": 0,
+      "res": 36
+    },
+    {
+      "id": "pig_normal",
+      "zodiac": "猪",
+      "name": "普通家猪",
+      "emoji": "🐖",
+      "maxHp": 60,
+      "hp": 60,
+      "mp": 0,
+      "atk": 80,
+      "def": 34,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 36,
+      "unique": false,
+      "skills": [
+        {
+          "name": "拱土冲撞",
+          "mpCost": 0,
+          "damagePercent": 150,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "体型臃肿。",
+      "lore": "在食槽边拱来拱去，困得眼皮直往下掉。闻到香味，它又勉强把眼睛睁开。",
+      "fleeThreat": 0.65,
+      "res": 0
+    },
+    {
+      "id": "pig_demon",
+      "zodiac": "猪",
+      "name": "普通猪妖",
+      "emoji": "🐖",
+      "maxHp": 200,
+      "hp": 200,
+      "mp": 30,
+      "atk": 95,
+      "def": 80,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 120,
+      "unique": false,
+      "skills": [
+        {
+          "name": "泥土滋养",
+          "mpCost": 0,
+          "effect": "self_heal_percent_per_turn",
+          "healPercent": 0.1
+        }
+      ],
+      "desc": "泥土滋养，能自愈。",
+      "lore": "背上有几道浅疤，泥巴糊住一半。它滚进泥坑，出来时精神明显好了。",
+      "fleeThreat": 0.4,
+      "res": 3
+    },
+    {
+      "id": "pig_captain",
+      "zodiac": "猪",
+      "name": "猪队长",
+      "emoji": "🐖⚔️",
+      "maxHp": 600,
+      "hp": 600,
+      "mp": 100,
+      "atk": 128,
+      "def": 132,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 780,
+      "unique": false,
+      "skills": [
+        {
+          "name": "蛮力冲撞",
+          "mpCost": 50,
+          "damagePercent": 189,
+          "proc": {
+            "status": "stun",
+            "chance": 0.4,
+            "dur": 1
+          }
+        },
+        {
+          "name": "滚泥浊身",
+          "mpCost": 50,
+          "effect": "enter_chaos_state",
+          "reduceDamagePercent": 0.5,
+          "perTurnDamagePercent": 4,
+          "dur": 2,
+          "condition": "hpBelow30",
+          "cooldown": 4
+        }
+      ],
+      "desc": "巨猪锁链战士。",
+      "lore": "锁链拖在身后，每走一步都砸起泥。它把肩一耸，链子便绷得笔直。",
+      "fleeThreat": 0.2,
+      "res": 10
+    },
+    {
+      "id": "pig_princess",
+      "zodiac": "猪",
+      "name": "猪公主",
+      "emoji": "🐖👸",
+      "maxHp": 1800,
+      "hp": 1800,
+      "mp": 200,
+      "atk": 277,
+      "def": 171,
+      "crit": 0.2,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1800,
+      "unique": true,
+      "skills": [
+        {
+          "name": "暴食之欲",
+          "mpCost": 60,
+          "effect": "self_heal_percent_and_attack_up",
+          "healPercent": 0.3,
+          "atkUpPercent": 0.2,
+          "dur": 2
+        }
+      ],
+      "desc": "丰腴的猪公主。",
+      "lore": "裙摆下露出沾泥的蹄尖，手里还捏着半块糕。她吃完最后一口，才抬起头看你。",
+      "fleeThreat": 0.35,
+      "res": 20
+    },
+    {
+      "id": "pig_prince",
+      "zodiac": "猪",
+      "name": "猪王子",
+      "emoji": "🐖🤴",
+      "maxHp": 2200,
+      "hp": 2200,
+      "mp": 300,
+      "atk": 293,
+      "def": 193,
+      "crit": 0.25,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2600,
+      "unique": true,
+      "skills": [
+        {
+          "name": "地动山摇",
+          "mpCost": 120,
+          "effect": "three_times_aoe_ignore_def",
+          "damagePercentEach": 120
+        }
+      ],
+      "desc": "胖硕王子。",
+      "lore": "肚子把腰带顶得老高，跺一下脚，泥水就往外冒。他站稳，又跺了第二下。",
+      "fleeThreat": 0.3,
+      "res": 20
+    },
+    {
+      "id": "pig_king",
+      "zodiac": "猪",
+      "name": "猪王",
+      "emoji": "🐖👑",
+      "maxHp": 3300,
+      "hp": 3300,
+      "mp": 800,
+      "atk": 376,
+      "def": 231,
+      "crit": 0.3,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "钉耙碎岳",
+          "mpCost": 200,
+          "damagePercentMin": 500,
+          "damagePercentMax": 800,
+          "ignoreDefPercent": 0.5
+        },
+        {
+          "name": "混沌之躯",
+          "mpCost": 150,
+          "effect": "enter_chaos_state",
+          "dur": 2,
+          "reduceDamagePercent": 0.3,
+          "perTurnDamagePercent": 3
+        }
+      ],
+      "desc": "天蓬元帅造型的猪王。",
+      "lore": "九根耙齿都磨得发亮，肩上披着旧战袍。它把钉耙横过来，示意你换一边站。",
+      "fleeThreat": 0,
+      "res": 35
+    },
+    {
+      "id": "tiger_normal",
+      "zodiac": "虎",
+      "name": "普通猛虎",
+      "emoji": "🐯",
+      "maxHp": 70,
+      "hp": 70,
+      "mp": 0,
+      "atk": 86,
+      "def": 39,
+      "crit": 0.2,
+      "dodge": 0.05,
+      "appearMin": 1,
+      "appearMax": 5,
+      "expReward": 50,
+      "unique": false,
+      "skills": [
+        {
+          "name": "受伤愤怒",
+          "mpCost": 0,
+          "effect": "atk_up_on_get_hit",
+          "percent": 0.05
+        }
+      ],
+      "desc": "山林霸主。",
+      "lore": "肩胛一鼓一鼓，尾巴慢慢扫过草叶。伤口还没好，它已经又压低了身子。",
+      "fleeThreat": 0.5,
+      "res": 0
+    },
+    {
+      "id": "tiger_demon",
+      "zodiac": "虎",
+      "name": "普通虎妖",
+      "emoji": "🐯",
+      "maxHp": 250,
+      "hp": 250,
+      "mp": 40,
+      "atk": 103,
+      "def": 90,
+      "crit": 0.3,
+      "dodge": 0.07,
+      "appearMin": 2,
+      "appearMax": 8,
+      "expReward": 180,
+      "unique": false,
+      "skills": [
+        {
+          "name": "烈焰爪痕",
+          "mpCost": 0,
+          "damagePercent": 170,
+          "chance": 0.3,
+          "cooldown": 2
+        }
+      ],
+      "desc": "皮毛带烈焰纹路。",
+      "lore": "虎纹像烧红的铁，呼出的气带着焦味。它伏在石头上，肚皮下的草早已枯黄。",
+      "fleeThreat": 0.3,
+      "res": 0
+    },
+    {
+      "id": "tiger_captain",
+      "zodiac": "虎",
+      "name": "虎先锋",
+      "emoji": "🐯⚔️",
+      "maxHp": 700,
+      "hp": 700,
+      "mp": 120,
+      "atk": 138,
+      "def": 156,
+      "crit": 0.35,
+      "dodge": 0.09,
+      "appearMin": 4,
+      "appearMax": 12,
+      "expReward": 1040,
+      "unique": false,
+      "skills": [
+        {
+          "name": "虎啸山林",
+          "mpCost": 60,
+          "damagePercent": 175,
+          "effect": "debuff_player_crit_down",
+          "debuffPercent": 0.3,
+          "dur": 2,
+          "damageType": "arts"
+        },
+        {
+          "name": "啸谷身燃",
+          "mpCost": 0,
+          "effect": "atk_double_when_hp_below_30pct",
+          "chance": 1,
+          "condition": "hpBelow30",
+          "cooldown": 3
+        }
+      ],
+      "desc": "带战纹的猛虎。",
+      "lore": "额上的纹路被颜料描过，喉咙里滚着低响。它一开口，林子里的鸟声就断了。",
+      "fleeThreat": 0.1,
+      "res": 7
+    },
+    {
+      "id": "tiger_princess",
+      "zodiac": "虎",
+      "name": "虎公主",
+      "emoji": "🐯👸",
+      "maxHp": 2150,
+      "hp": 2150,
+      "mp": 250,
+      "atk": 283,
+      "def": 156,
+      "crit": 0.4,
+      "dodge": 0.11,
+      "appearMin": 6,
+      "appearMax": 15,
+      "expReward": 1600,
+      "unique": true,
+      "skills": [
+        {
+          "name": "烈焰爪击",
+          "mpCost": 100,
+          "hits": 3,
+          "damagePercentEach": 120,
+          "ignoreDef": true
+        }
+      ],
+      "desc": "英气虎公主。",
+      "lore": "裙摆剪开方便奔跑，靴跟沾满红土。她猫腰躲过你的剑，反手就是一爪。",
+      "fleeThreat": 0.35,
+      "res": 17
+    },
+    {
+      "id": "tiger_prince",
+      "zodiac": "虎",
+      "name": "虎王子",
+      "emoji": "🐯🤴",
+      "maxHp": 2600,
+      "hp": 2600,
+      "mp": 400,
+      "atk": 301,
+      "def": 180,
+      "crit": 0.45,
+      "dodge": 0.13,
+      "appearMin": 8,
+      "appearMax": 18,
+      "expReward": 2500,
+      "unique": true,
+      "skills": [
+        {
+          "name": "猛虎下山",
+          "mpCost": 120,
+          "damagePercent": 250,
+          "ignoreDef": true
+        }
+      ],
+      "desc": "金甲虎首战士。",
+      "lore": "金甲撞得叮当响，步子却轻。他从石阶上一步步走下来，逼你往后退。",
+      "fleeThreat": 0.3,
+      "res": 17
+    },
+    {
+      "id": "tiger_king",
+      "zodiac": "虎",
+      "name": "虎王",
+      "emoji": "🐯👑",
+      "maxHp": 3850,
+      "hp": 3850,
+      "mp": 1000,
+      "atk": 383,
+      "def": 231,
+      "crit": 0.5,
+      "dodge": 0.15,
+      "appearMin": 15,
+      "appearMax": 20,
+      "expReward": 5400,
+      "unique": true,
+      "skills": [
+        {
+          "name": "万兽臣服",
+          "mpCost": 200,
+          "damagePercentMin": 365,
+          "damagePercentMax": 549,
+          "effect": "heavy_debuff_player_atk_down",
+          "debuffPercent": 0.3,
+          "dur": 3
+        },
+        {
+          "name": "虎皮倒刺",
+          "mpCost": 240,
+          "effect": "reflect_aura",
+          "reflectPercent": 0.3,
+          "dur": 3
+        },
+        {
+          "name": "虎魄觉醒",
+          "mpCost": 0,
+          "effect": "atk_double_when_hp_below_30pct",
+          "condition": "hpBelow30"
+        }
+      ],
+      "desc": "斑斓巨虎人形。",
+      "lore": "斑斓皮毛一直垂到肩下，走动时像整片山林在晃。它低头舔了舔爪子，又朝你抬起眼。",
+      "fleeThreat": 0,
+      "res": 32
+    },
+    {
+      "id": "dragon_normal",
+      "zodiac": "龙",
+      "name": "蛟龙",
+      "emoji": "🐉",
+      "maxHp": 100,
+      "hp": 100,
+      "mp": 50,
+      "atk": 92,
+      "def": 94,
+      "crit": 0.05,
+      "dodge": 0.05,
+      "appearMin": 4,
+      "appearMax": 10,
+      "expReward": 200,
+      "unique": false,
+      "skills": [
+        {
+          "name": "水息",
+          "mpCost": 0,
+          "effect": "water",
+          "chance": 0.2
+        }
+      ],
+      "desc": "幼体蛟龙。",
+      "lore": "角还没冒出来，鼻孔里喷着水汽。它趴在浅水里，尾尖一下一下拍着泥。",
+      "fleeThreat": 0.1,
+      "res": 8
+    },
+    {
+      "id": "dragon_demon",
+      "zodiac": "龙",
+      "name": "普通龙妖",
+      "emoji": "🐉",
+      "maxHp": 350,
+      "hp": 350,
+      "mp": 100,
+      "atk": 108,
+      "def": 147,
+      "crit": 0.1,
+      "dodge": 0.07,
+      "appearMin": 6,
+      "appearMax": 14,
+      "expReward": 450,
+      "unique": false,
+      "skills": [
+        {
+          "name": "水息",
+          "mpCost": 0,
+          "effect": "water",
+          "chance": 0.3
+        }
+      ],
+      "desc": "带角蛟龙。",
+      "lore": "小角弯向后脑，嘴里含着一团水雾。它吸气时，岸边的雾也跟着往喉咙里走。",
+      "fleeThreat": 0,
+      "res": 16
+    },
+    {
+      "id": "dragon_captain",
+      "zodiac": "龙",
+      "name": "龙卫",
+      "emoji": "🐉🛡️",
+      "maxHp": 800,
+      "hp": 800,
+      "mp": 200,
+      "atk": 130,
+      "def": 180,
+      "crit": 0.15,
+      "dodge": 0.09,
+      "appearMin": 8,
+      "appearMax": 16,
+      "expReward": 800,
+      "unique": false,
+      "skills": [
+        {
+          "name": "龙息喷射",
+          "mpCost": 80,
+          "damagePercent": 250,
+          "effect": "water",
+          "chance": 0.4,
+          "damageType": "arts"
+        },
+        {
+          "name": "龙威压魄",
+          "mpCost": 80,
+          "effect": "mp_zero_on_player",
+          "chance": 0.5,
+          "cooldown": 3
+        }
+      ],
+      "desc": "打造鳞甲的龙卫。",
+      "lore": "鳞甲一片压着一片，胸前留着旧爪痕。它把龙首探进殿门，先闻到生人的气味。",
+      "fleeThreat": 0,
+      "res": 23
+    },
+    {
+      "id": "dragon_prince",
+      "zodiac": "龙",
+      "name": "龙王子",
+      "emoji": "🐉🤴",
+      "maxHp": 2500,
+      "hp": 2500,
+      "mp": 500,
+      "atk": 308,
+      "def": 220,
+      "crit": 0.25,
+      "dodge": 0.11,
+      "appearMin": 12,
+      "appearMax": 18,
+      "expReward": 3500,
+      "unique": true,
+      "skills": [
+        {
+          "name": "龙腾万里",
+          "mpCost": 150,
+          "damagePercent": 350,
+          "effect": "water",
+          "chance": 0.6,
+          "damageType": "arts"
+        }
+      ],
+      "desc": "银甲太子。",
+      "lore": "璃月的兄长穿着银甲，手里没拿兵器。他伸出两根手指，一条水龙便缠上你的脚踝。",
+      "fleeThreat": 0.3,
+      "res": 33
+    },
+    {
+      "id": "dragon_king",
+      "zodiac": "龙",
+      "name": "龙王",
+      "emoji": "🐉👑",
+      "maxHp": 6600,
+      "hp": 6600,
+      "mp": 2000,
+      "atk": 414,
+      "def": 231,
+      "crit": 0.4,
+      "dodge": 0.2,
+      "appearMin": 20,
+      "appearMax": 20,
+      "expReward": 12000,
+      "unique": true,
+      "skills": [
+        {
+          "name": "呼风唤雨",
+          "mpCost": 300,
+          "damagePercentMin": 380,
+          "damagePercentMax": 520,
+          "effect": "water",
+          "chance": 0.8,
+          "damageType": "arts"
+        },
+        {
+          "name": "龙威震慑",
+          "mpCost": 200,
+          "effect": "mp_zero_on_player",
+          "chance": 0.5
+        },
+        {
+          "name": "逆鳞",
+          "mpCost": 260,
+          "effect": "reflect_aura",
+          "reflectPercent": 0.3,
+          "dur": 3,
+          "condition": "hpBelow50"
+        },
+        {
+          "name": "真龙形态",
+          "mpCost": 0,
+          "effect": "transform_to_true_dragon",
+          "condition": "hpBelow10"
+        }
+      ],
+      "desc": "五爪金龙人形，最终Boss。",
+      "lore": "五爪按在王座扶手上，袖口还沾着璃月衣上的金线。他站起时，殿外的雨忽然停了。",
+      "fleeThreat": 0,
+      "res": 48
+    }
+  ],
+  "cards": [
+    {
+      "id": "white1",
+      "name": "基础刺击",
+      "emoji": "⚔️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人进行普通攻击150%的伤害。",
+      "damage": 0,
+      "extraDamagePercent": 1.5,
+      "mpCost": 0
+    },
+    {
+      "id": "white2",
+      "name": "迅捷打击",
+      "emoji": "🗡️",
+      "type": "attack",
+      "targetType": "random",
+      "rarity": "white",
+      "desc": "对随机1名敌人造成25点伤害。",
+      "damage": 25,
+      "mpCost": 0
+    },
+    {
+      "id": "white3",
+      "name": "破甲刺",
+      "emoji": "🔪",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成15点伤害，无视目标防御。",
+      "damage": 15,
+      "ignoreDef": true,
+      "mpCost": 0
+    },
+    {
+      "id": "white4",
+      "name": "横扫",
+      "emoji": "🗡️",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "white",
+      "desc": "对所有敌人造成15点群体伤害。",
+      "damage": 15,
+      "area": true,
+      "mpCost": 0
+    },
+    {
+      "id": "white5",
+      "name": "重拳",
+      "emoji": "👊",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成25点伤害，若目标位于负面状态，则附加攻击力100%的伤害。",
+      "damage": 25,
+      "conditionalExtraDamage": {
+        "percent": 1,
+        "condition": "targetHasDebuff"
+      },
+      "mpCost": 5
+    },
+    {
+      "id": "white6",
+      "name": "突刺",
+      "emoji": "🏹",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成20点伤害，若为单体目标则额外+20点。",
+      "damage": 20,
+      "bonusIfSingle": 20,
+      "mpCost": 0
+    },
+    {
+      "id": "white7",
+      "name": "精准击",
+      "emoji": "🎯",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成普通攻击50%的伤害，命中降低目标10%闪避三回合。",
+      "damage": 0,
+      "extraDamagePercent": 0.5,
+      "applyStatus": {
+        "dodgeDown": 0.1,
+        "dur": 3
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "white8",
+      "name": "撕裂",
+      "emoji": "🪓",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成15点伤害，有50%概率造成流血，持续5回合。",
+      "damage": 15,
+      "proc": {
+        "status": "bleed",
+        "chance": 0.5,
+        "dur": 5
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "white9",
+      "name": "低吼打击",
+      "emoji": "🦾",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成12点伤害, 并额外附加普通攻击80%的伤害。",
+      "damage": 12,
+      "extraDamagePercent": 0.8,
+      "mpCost": 0
+    },
+    {
+      "id": "white10",
+      "name": "破阵击",
+      "emoji": "🗡️",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "white",
+      "desc": "对所有敌人造成100%攻击力伤害，并降低其20%防御，持续2回合。",
+      "percent": 100,
+      "area": true,
+      "applyStatus": {
+        "defDown": 0.2,
+        "dur": 2
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "white11",
+      "name": "基础防御",
+      "emoji": "🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得55点护盾，吸收伤害。",
+      "shield": 55,
+      "mpCost": 0,
+      "dur": 2
+    },
+    {
+      "id": "white12",
+      "name": "弱点洞察",
+      "emoji": "👁️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "0费。标记1名敌人，使其受到的伤害增加50%，持续2回合。",
+      "applyStatusEnemy": {
+        "mark": 0.5,
+        "dur": 2
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "white13",
+      "name": "快速防守",
+      "emoji": "🤺",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得40点护盾并增加10%闪避三回合。",
+      "shield": 40,
+      "applyStatus": {
+        "dodgeUp": 0.1,
+        "dur": 3
+      },
+      "mpCost": 0,
+      "dur": 2
+    },
+    {
+      "id": "white14",
+      "name": "坚守阵地",
+      "emoji": "⛨",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得60点护盾。",
+      "shield": 60,
+      "mpCost": 2,
+      "dur": 2
+    },
+    {
+      "id": "white15",
+      "name": "反击准备",
+      "emoji": "↩️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得40点护盾，并在被攻击时有50%概率反击普通攻击。",
+      "shield": 40,
+      "proc": {
+        "onHit": "counter",
+        "chance": 0.5,
+        "damagePercentOfAtk": 0.8
+      },
+      "mpCost": 0,
+      "dur": 2
+    },
+    {
+      "id": "white16",
+      "name": "荆棘甲",
+      "emoji": "🌵",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得40点护盾，并反弹50%所受伤害给攻击者，持续2回合。",
+      "shield": 40,
+      "reflect": 0.5,
+      "dur": 2,
+      "mpCost": 0
+    },
+    {
+      "id": "white17",
+      "name": "缩地防护",
+      "emoji": "🏰",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得50点护盾并免疫1次负面状态。",
+      "shield": 50,
+      "applyStatus": {
+        "immune": {
+          "count": 1
+        },
+        "dur": 1
+      },
+      "mpCost": 2,
+      "dur": 2
+    },
+    {
+      "id": "white18",
+      "name": "治愈护盾",
+      "emoji": "💚🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得60点护盾，并回复50点HP。",
+      "shield": 60,
+      "heal": 50,
+      "mpCost": 3,
+      "dur": 2
+    },
+    {
+      "id": "white19",
+      "name": "短暂壁垒",
+      "emoji": "🧱",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得40点护盾并增加100%防御一回合。",
+      "shield": 40,
+      "applyStatus": {
+        "defUp": 1,
+        "dur": 1
+      },
+      "mpCost": 0,
+      "dur": 2
+    },
+    {
+      "id": "white20",
+      "name": "稳固站位",
+      "emoji": "🚣",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "获得55点护盾，持续3回合。",
+      "shield": 55,
+      "dur": 3,
+      "mpCost": 2
+    },
+    {
+      "id": "white21",
+      "name": "小幅治疗",
+      "emoji": "💚",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "恢复300点HP。",
+      "heal": 300,
+      "mpCost": 2
+    },
+    {
+      "id": "white22",
+      "name": "急救包扎",
+      "emoji": "🩹",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "恢复自身35%最大生命值。",
+      "healPercent": 0.35,
+      "mpCost": 3
+    },
+    {
+      "id": "white23",
+      "name": "小型法力药",
+      "emoji": "🔵",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "恢复30点MP。",
+      "mpRecover": 30,
+      "mpCost": 0
+    },
+    {
+      "id": "white24",
+      "name": "净化",
+      "emoji": "✨",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "移除一个自身负面状态。",
+      "cleanse": 1,
+      "mpCost": 2
+    },
+    {
+      "id": "white25",
+      "name": "敏捷训练",
+      "emoji": "🏃",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "提升50%闪避三回合。",
+      "applyStatus": {
+        "dodgeUp": 0.5,
+        "dur": 3
+      },
+      "mpCost": 2
+    },
+    {
+      "id": "white26",
+      "name": "鼓舞",
+      "emoji": "📣",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "提升40%暴击三回合。",
+      "applyStatus": {
+        "critUp": 0.4,
+        "dur": 3
+      },
+      "mpCost": 2
+    },
+    {
+      "id": "white27",
+      "name": "小型护盾术",
+      "emoji": "🌀",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "生成60点护盾并恢复80点HP。",
+      "shield": 60,
+      "heal": 80,
+      "mpCost": 3
+    },
+    {
+      "id": "white28",
+      "name": "解除燃烧",
+      "emoji": "🔥✖️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "移除身上的燃烧/水蚀状态。",
+      "cleanse": [
+        "burn",
+        "water"
+      ],
+      "mpCost": 3
+    },
+    {
+      "id": "white29",
+      "name": "短促冥想",
+      "emoji": "🧘",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "恢复80点MP。",
+      "mpRecover": 80,
+      "mpCost": 2
+    },
+    {
+      "id": "white30",
+      "name": "试探性法术",
+      "emoji": "🔍",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成30点法术伤害，并有50%概率施加眩晕。",
+      "damage": 30,
+      "damageType": "arts",
+      "proc": {
+        "status": "stun",
+        "chance": 0.5,
+        "dur": 1
+      },
+      "mpCost": 3
+    },
+    {
+      "id": "blue1",
+      "name": "火焰斩",
+      "emoji": "🔥",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成120%攻击力的伤害，附加燃烧3回合。",
+      "percent": 120,
+      "applyStatus": {
+        "burn": true,
+        "dur": 3
+      },
+      "mpCost": 5
+    },
+    {
+      "id": "blue2",
+      "name": "毒刺",
+      "emoji": "☠️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成90%攻击力伤害，有40%概率中毒5回合。",
+      "percent": 90,
+      "proc": {
+        "status": "poison",
+        "chance": 0.4,
+        "dur": 5
+      },
+      "mpCost": 5
+    },
+    {
+      "id": "blue3",
+      "name": "穿甲斩",
+      "emoji": "⚔️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成150%攻击力的穿刺伤害，无视防御。",
+      "percent": 150,
+      "ignoreDef": true,
+      "mpCost": 6
+    },
+    {
+      "id": "blue4",
+      "name": "旋风斩",
+      "emoji": "🌪️",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "对所有敌人造成120%攻击力伤害。",
+      "percent": 120,
+      "area": true,
+      "mpCost": 8
+    },
+    {
+      "id": "blue5",
+      "name": "雷击",
+      "emoji": "⚡",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成150%攻击力伤害，有30%概率造成眩晕。",
+      "percent": 150,
+      "proc": {
+        "status": "stun",
+        "chance": 0.3,
+        "dur": 1
+      },
+      "mpCost": 8
+    },
+    {
+      "id": "blue6",
+      "name": "反弹护盾",
+      "emoji": "🔄🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得140点护盾，并反弹20%所受伤害给敌人，持续2回合。",
+      "shield": 140,
+      "reflect": 0.2,
+      "dur": 2,
+      "mpCost": 6
+    },
+    {
+      "id": "blue7",
+      "name": "顶住",
+      "emoji": "🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得140点护盾，并使接下来1回合内受到的所有伤害减少40%。",
+      "shield": 140,
+      "applyStatus": {
+        "damageReduce": 0.4,
+        "dur": 1
+      },
+      "mpCost": 5,
+      "dur": 2
+    },
+    {
+      "id": "blue8",
+      "name": "防御阵法",
+      "emoji": "🧿",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得25%临时防御提升，持续3回合。",
+      "applyStatus": {
+        "defUpPercent": 0.25,
+        "dur": 3
+      },
+      "mpCost": 7
+    },
+    {
+      "id": "blue9",
+      "name": "反击壁垒",
+      "emoji": "⚔️🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得160点护盾，受到攻击时有40%概率反击。",
+      "shield": 160,
+      "proc": {
+        "onHit": "counter",
+        "chance": 0.4,
+        "damagePercentOfAtk": 0.3
+      },
+      "mpCost": 8,
+      "dur": 2
+    },
+    {
+      "id": "blue10",
+      "name": "冰霜铠甲",
+      "emoji": "❄️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得220点护盾，并散发寒气使所有敌人攻击力降低20%，持续2回合。",
+      "shield": 220,
+      "applyStatusEnemy": {
+        "atkDown": 0.2,
+        "dur": 2
+      },
+      "mpCost": 8,
+      "dur": 2
+    },
+    {
+      "id": "blue11",
+      "name": "能量守护",
+      "emoji": "🔵🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "生成200点护盾。",
+      "shield": 200,
+      "mpCost": 6,
+      "dur": 2
+    },
+    {
+      "id": "blue12",
+      "name": "烈焰结界",
+      "emoji": "🔥🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得240点护盾，吸收伤害。",
+      "shield": 240,
+      "mpCost": 10,
+      "dur": 2
+    },
+    {
+      "id": "blue13",
+      "name": "再生护体",
+      "emoji": "🌿🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得最大生命50%的护盾，并在接下来2回合每回合回复最大生命的3%。",
+      "shieldPercentOfMax": 0.5,
+      "applyStatus": {
+        "regenPercent": 0.03,
+        "dur": 2
+      },
+      "mpCost": 10,
+      "dur": 2
+    },
+    {
+      "id": "blue14",
+      "name": "狂战士之血",
+      "emoji": "🩸",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得180点护盾，并提升40%攻击力，但防御力降低20%，持续2回合。",
+      "shield": 180,
+      "applyStatus": {
+        "atkUpPercent": 0.4,
+        "defDownPercent": 0.2,
+        "dur": 2
+      },
+      "mpCost": 10,
+      "dur": 2
+    },
+    {
+      "id": "blue15",
+      "name": "反震立场",
+      "emoji": "⚡🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得200点护盾，并在2回合内反弹40%所受伤害。",
+      "shield": 200,
+      "reflectPercent": 0.4,
+      "dur": 2,
+      "mpCost": 12
+    },
+    {
+      "id": "blue16",
+      "name": "燃烧连弩",
+      "emoji": "🔥🏹",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成80%攻击力的火系伤害并附加燃烧3回合。",
+      "percent": 80,
+      "applyStatus": {
+        "burn": true,
+        "dur": 3
+      },
+      "mpCost": 8
+    },
+    {
+      "id": "blue17",
+      "name": "毒雾弹",
+      "emoji": "☠️💨",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "对所有敌人造成40%攻击力毒性伤害并使其中毒3回合。",
+      "percent": 40,
+      "area": true,
+      "applyStatus": {
+        "poison": true,
+        "dur": 3
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "blue18",
+      "name": "寒霜之触",
+      "emoji": "❄️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成100%攻击力的水系伤害，并有50%概率造成水蚀。",
+      "percent": 100,
+      "proc": {
+        "status": "water",
+        "chance": 0.5,
+        "dur": 3
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "blue19",
+      "name": "群体净化",
+      "emoji": "✨🌐",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "移除所有负面状态并回复50点HP。",
+      "cleanseAll": true,
+      "heal": 50,
+      "mpCost": 12
+    },
+    {
+      "id": "blue20",
+      "name": "激励之歌",
+      "emoji": "🎵",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "提升攻击和防御20%，持续5回合。",
+      "applyStatus": {
+        "atkUpPercent": 0.2,
+        "defUpPercent": 0.2,
+        "dur": 5
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "blue21",
+      "name": "回能阵",
+      "emoji": "🔋",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "恢复200点MP。本场战斗只能使用一次。",
+      "mpRecover": 200,
+      "exhaustSelf": true,
+      "mpCost": 10
+    },
+    {
+      "id": "blue22",
+      "name": "返生术",
+      "emoji": "🌿✨",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "回复自身最大生命的60%。本场战斗只能使用一次。",
+      "healPercent": 0.6,
+      "exhaustSelf": true,
+      "mpCost": 12
+    },
+    {
+      "id": "blue23",
+      "name": "狂暴姿态",
+      "emoji": "🔥💪",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "提升攻击力200%持续1回合。",
+      "applyStatus": {
+        "atkUpPercent": 2,
+        "dur": 1
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "blue24",
+      "name": "斗转星移",
+      "emoji": "🔄",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "清除自身所有负面状态，获得170点护盾，并提升20%攻击力，持续2回合。",
+      "cleanseAll": true,
+      "shield": 170,
+      "applyStatus": {
+        "atkUpPercent": 0.2,
+        "dur": 2
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "blue25",
+      "name": "元素风暴",
+      "emoji": "🌪️🔥",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "对所有敌人造成170%攻击力的混合元素伤害。",
+      "percent": 170,
+      "area": true,
+      "mpCost": 12
+    },
+    {
+      "id": "blue26",
+      "name": "坚韧号令",
+      "emoji": "🛡️📯",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "永久提升自身防御5%，整局最多叠到 等级×3 点防御。",
+      "applyPermanent": {
+        "defUpPercent": 0.05
+      },
+      "mpCost": 8
+    },
+    {
+      "id": "blue27",
+      "name": "回春符",
+      "emoji": "🌸",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "每回合回复最大生命的15%，持续3回合。",
+      "applyStatus": {
+        "regenPercent": 0.15,
+        "dur": 3
+      },
+      "mpCost": 12
+    },
+    {
+      "id": "blue28",
+      "name": "偷心一击",
+      "emoji": "💘",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成120%攻击力伤害，并有30%概率魅惑目标1回合。",
+      "percent": 120,
+      "proc": {
+        "status": "charm",
+        "chance": 0.3,
+        "dur": 1
+      },
+      "mpCost": 12
+    },
+    {
+      "id": "blue29",
+      "name": "能量转移",
+      "emoji": "🔄🔵",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "消耗自身20%当前HP，转换为等量MP并恢复少量HP。",
+      "convertHPtoMPPercent": 0.2,
+      "healPercentAfter": 0.05,
+      "mpCost": 0
+    },
+    {
+      "id": "blue30",
+      "name": "集火命令",
+      "emoji": "🎯⚔️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "标记1名敌人，使其在1回合内受到的所有伤害提高30%。",
+      "applyStatusEnemy": {
+        "mark": {
+          "percent": 0.3
+        },
+        "dur": 1
+      },
+      "mpCost": 10
+    },
+    {
+      "id": "purple1",
+      "name": "穿云破甲",
+      "emoji": "🗡️💥",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成200%攻击力穿刺伤害并减少其防御20%，持续2回合。",
+      "percent": 200,
+      "ignoreDef": true,
+      "applyStatus": {
+        "defDown": 0.2,
+        "dur": 2
+      },
+      "mpCost": 18
+    },
+    {
+      "id": "purple2",
+      "name": "洪荒之击",
+      "emoji": "🌊💥",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成150%攻击力伤害，并对处于负面状态的敌人额外造成50%伤害。",
+      "percent": 150,
+      "conditionalExtraDamage": {
+        "percent": 0.5,
+        "condition": "targetHasDebuff"
+      },
+      "area": true,
+      "mpCost": 22
+    },
+    {
+      "id": "purple3",
+      "name": "致命连斩",
+      "emoji": "⚔️⚔️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "连续对1名敌人攻击3次，每次造成150%攻击力伤害。",
+      "percent": 150,
+      "hits": 3,
+      "mpCost": 20
+    },
+    {
+      "id": "purple4",
+      "name": "破碎领域",
+      "emoji": "🔨",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "无视目标50%防御，造成250%攻击力伤害。",
+      "percent": 250,
+      "ignoreDefPercent": 0.5,
+      "mpCost": 25
+    },
+    {
+      "id": "purple5",
+      "name": "暗影刺杀",
+      "emoji": "🖤🔪",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成300%攻击力伤害，若目标处于负面状态则伤害再×1.5。",
+      "percent": 300,
+      "conditional": {
+        "targetHasStatusMultiplier": 1.5
+      },
+      "mpCost": 28
+    },
+    {
+      "id": "purple6",
+      "name": "时空折跃",
+      "emoji": "⏳",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得300点护盾，并进入【虚幻】状态，闪避率提升60%，持续2回合。",
+      "shield": 300,
+      "applyStatus": {
+        "dodgeUp": 0.6,
+        "dur": 2
+      },
+      "mpCost": 22,
+      "dur": 2
+    },
+    {
+      "id": "purple7",
+      "name": "守护圣域",
+      "emoji": "🏰✨",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "生成320点护盾，并在2回合内使所有伤害减少30%。",
+      "shield": 320,
+      "damageReducePercent": 0.3,
+      "dur": 2,
+      "mpCost": 30
+    },
+    {
+      "id": "purple8",
+      "name": "反噬结界",
+      "emoji": "🔄🔱",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得360点护盾，并反弹50%所受伤害。",
+      "shield": 360,
+      "reflectPercent": 0.5,
+      "mpCost": 28,
+      "dur": 2
+    },
+    {
+      "id": "purple9",
+      "name": "不屈意志",
+      "emoji": "🔥",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得等同于自身30%最大生命值的护盾，并获得20%减伤，持续2回合。",
+      "shieldPercentOfMax": 0.3,
+      "applyStatus": {
+        "damageReduce": 0.2,
+        "dur": 2
+      },
+      "mpCost": 25,
+      "dur": 2
+    },
+    {
+      "id": "purple10",
+      "name": "神圣庇护",
+      "emoji": "✨",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得340点护盾，并在1回合内免疫所有伤害（护盾之外的一刀也不掉血）。",
+      "shield": 340,
+      "applyStatus": {
+        "invincible": true,
+        "dur": 1
+      },
+      "mpCost": 30,
+      "dur": 2
+    },
+    {
+      "id": "purple11",
+      "name": "烈焰风暴",
+      "emoji": "🔥🌪️",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成160%攻击力火系伤害并附带燃烧3回合。",
+      "percent": 160,
+      "area": true,
+      "applyStatus": {
+        "burn": true,
+        "dur": 3
+      },
+      "mpCost": 28
+    },
+    {
+      "id": "purple12",
+      "name": "万毒侵体",
+      "emoji": "☠️🌫️",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人施加中毒，每回合损失最大生命的5%，持续5回合。",
+      "applyStatusEnemy": {
+        "poison": true,
+        "dur": 5
+      },
+      "mpCost": 32
+    },
+    {
+      "id": "purple13",
+      "name": "圣光洗礼",
+      "emoji": "✨🌟",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "清除所有负面状态并回复40%最大生命。",
+      "cleanseAll": true,
+      "healPercent": 0.4,
+      "mpCost": 35
+    },
+    {
+      "id": "purple14",
+      "name": "暴怒之心",
+      "emoji": "💥❤️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "攻击力提升100%，防御提升100%，持续3回合。",
+      "applyStatus": {
+        "atkUpPercent": 1,
+        "defUpPercent": 1,
+        "dur": 3
+      },
+      "mpCost": 40
+    },
+    {
+      "id": "purple15",
+      "name": "时空斩",
+      "emoji": "⏳⚔️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成500%攻击力伤害，并使其眩晕1回合。",
+      "percent": 500,
+      "proc": {
+        "status": "stun",
+        "chance": 1,
+        "dur": 1
+      },
+      "mpCost": 50
+    },
+    {
+      "id": "purple16",
+      "name": "绝对防御",
+      "emoji": "🛡️🔒",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得380点护盾，并提升15%闪避，持续2回合。",
+      "shield": 380,
+      "applyStatus": {
+        "dodgeUpPercent": 0.15,
+        "dur": 2
+      },
+      "mpCost": 35
+    },
+    {
+      "id": "purple17",
+      "name": "群体觉醒",
+      "emoji": "⚡🔥",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "1回合内攻击力翻倍，同时降低10%防御。",
+      "applyStatus": {
+        "atkUpPercent": 1,
+        "defDownPercent": 0.1,
+        "dur": 1
+      },
+      "mpCost": 45
+    },
+    {
+      "id": "purple18",
+      "name": "噬魂术",
+      "emoji": "🖤",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "吸取敌人30%当前HP，其中80%转化为自身生命。",
+      "percentOfTargetCurrentHp": 0.3,
+      "convertToHealPercent": 0.8,
+      "mpCost": 45
+    },
+    {
+      "id": "purple19",
+      "name": "星辰坠落",
+      "emoji": "🌠",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成200%攻击力的真实伤害。",
+      "percent": 200,
+      "trueDamage": true,
+      "area": true,
+      "mpCost": 50
+    },
+    {
+      "id": "purple20",
+      "name": "回天诀",
+      "emoji": "🔄✨",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "立即回复自身30%最大生命，并清除所有负面状态。",
+      "healPercent": 0.3,
+      "cleanseAll": true,
+      "mpCost": 25
+    },
+    {
+      "id": "purple21",
+      "name": "无尽连击",
+      "emoji": "⚔️⚔️⚔️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "连续攻击单体8次，每次伤害为攻击力的40%；每一段都独立判定20%流血，中了持续3回合。",
+      "percent": 40,
+      "hits": 8,
+      "proc": { "status": "bleed", "chance": 0.2, "dur": 3 },
+      "mpCost": 60
+    },
+    {
+      "id": "purple22",
+      "name": "时间静滞",
+      "emoji": "⏱️",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "敌方全体进入眩晕1回合。",
+      "applyStatusEnemy": {
+        "stun": true,
+        "dur": 1
+      },
+      "mpCost": 70
+    },
+    {
+      "id": "purple23",
+      "name": "灵魂镌刻",
+      "emoji": "🔺",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "永久提升10%暴击率，整局最多叠到30%暴击率。第 2 次要 Lv.10、第 3 次要 Lv.16 才刻得进；铭刻刻不进时这一发改作锋芒：本场战斗暴击率提升30%，战斗结束消散。",
+      "applyPermanent": {
+        "critUpPercent": 0.1
+      },
+      "permUseLevels": [1, 10, 16],
+      "battleFallback": {
+        "critUp": {
+          "percent": 0.3,
+          "permanent": true
+        },
+        "dur": 3
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "purple24",
+      "name": "群体净魂",
+      "emoji": "🕯️",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "清除全场所有负面状态，并对敌人造成60%攻击力伤害。",
+      "cleanseAll": true,
+      "percent": 60,
+      "area": true,
+      "mpCost": 40
+    },
+    {
+      "id": "purple25",
+      "name": "引力崩塌",
+      "emoji": "🌌",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对目标造成其最大生命的30%真实伤害。",
+      "percentOfTargetMaxHp": 0.3,
+      "trueDamage": true,
+      "mpCost": 60
+    },
+    {
+      "id": "purple26",
+      "name": "元素操控",
+      "emoji": "🌐",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对目标施加燃烧、中毒、水蚀三种元素状态，持续2回合。",
+      "applyStatusEnemy": [
+        {
+          "key": "burn",
+          "dur": 2
+        },
+        {
+          "key": "poison",
+          "dur": 2
+        },
+        {
+          "key": "water",
+          "dur": 2
+        }
+      ],
+      "mpCost": 55
+    },
+    {
+      "id": "purple27",
+      "name": "终极回蓝",
+      "emoji": "🔵✨",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "立刻恢复50%最大MP，并在接下来的3回合每回合恢复最大MP的10%。",
+      "mpRecoverPercent": 0.5,
+      "applyStatus": {
+        "mpRegenPercent": 0.1,
+        "dur": 3
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "purple28",
+      "name": "灵体幻影",
+      "emoji": "👻",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得400点护盾，并反弹30%所受伤害，持续2回合。",
+      "shield": 400,
+      "reflectPercent": 0.3,
+      "dur": 2,
+      "mpCost": 45
+    },
+    {
+      "id": "purple29",
+      "name": "毁灭之源",
+      "emoji": "💣",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成400%攻击力的极大量伤害。",
+      "percent": 400,
+      "area": true,
+      "mpCost": 80
+    },
+    {
+      "id": "purple30",
+      "name": "命运之链",
+      "emoji": "🔗",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成300%攻击力伤害，并使其防御降低30%，持续2回合。",
+      "percent": 300,
+      "applyStatusEnemy": {
+        "defDownPercent": 0.3,
+        "dur": 2
+      },
+      "mpCost": 75
+    },
+    {
+      "id": "orange1",
+      "name": "天罚斩",
+      "emoji": "🌩️⚔️",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "orange",
+      "desc": "对所有敌人造成250%攻击力伤害，并附带燃烧与中毒各2回合。",
+      "percent": 250,
+      "area": true,
+      "applyStatus": [
+        {
+          "key": "burn",
+          "dur": 2
+        },
+        {
+          "key": "poison",
+          "dur": 2
+        }
+      ],
+      "mpCost": 45
+    },
+    {
+      "id": "orange2",
+      "name": "神授贯日",
+      "emoji": "☀️🔱",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "对1名敌人造成800%攻击力的高额穿刺伤害，无视防御。",
+      "percent": 800,
+      "ignoreDef": true,
+      "mpCost": 60
+    },
+    {
+      "id": "orange3",
+      "name": "裂世斩",
+      "emoji": "💥🗡️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "对单体造成400%攻击力伤害并有100%几率流血5回合。",
+      "percent": 400,
+      "proc": {
+        "status": "bleed",
+        "chance": 1,
+        "dur": 5
+      },
+      "mpCost": 50
+    },
+    {
+      "id": "orange4",
+      "name": "九天震怒",
+      "emoji": "🔥🌊⚡",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "orange",
+      "desc": "随机对所有敌人造成3-6次冲击，每次造成150%攻击力伤害。",
+      "percent": 150,
+      "hitsRandom": [
+        3,
+        6
+      ],
+      "area": true,
+      "mpCost": 70
+    },
+    {
+      "id": "orange5",
+      "name": "天穹裁决",
+      "emoji": "🔱💫",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "对敌方单体造成1000%攻击力伤害。",
+      "percent": 1000,
+      "mpCost": 80
+    },
+    {
+      "id": "orange6",
+      "name": "天命护佑",
+      "emoji": "🛡️🌟",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "orange",
+      "desc": "永久提高自身防御40%，并提升30%最大生命值。整局只生效1次。",
+      "applyPermanent": {
+        "defUpPercent": 0.4,
+        "hpMaxMultiplier": 1.3
+      },
+      "maxUses": 1,
+      "mpCost": 0
+    },
+    {
+      "id": "orange7",
+      "name": "无尽怒涛",
+      "emoji": "🌊🔥",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "orange",
+      "desc": "对所有敌人造成600%攻击力的混合伤害，并附带燃烧、中毒、流血。",
+      "percent": 600,
+      "area": true,
+      "applyStatus": [
+        {
+          "key": "burn",
+          "dur": 3
+        },
+        {
+          "key": "poison",
+          "dur": 5
+        },
+        {
+          "key": "bleed",
+          "dur": 5
+        }
+      ],
+      "mpCost": 100
+    },
+    {
+      "id": "orange8",
+      "name": "诸神裁定",
+      "emoji": "⚖️💥",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "对单体造成1500%攻击力的真实伤害。",
+      "percent": 1500,
+      "trueDamage": true,
+      "mpCost": 60
+    },
+    {
+      "id": "orange9",
+      "name": "天地复苏",
+      "emoji": "🌍✨",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "orange",
+      "desc": "强力治疗效果，恢复自身50%生命。",
+      "revive": {
+        "healPercent": 0.5
+      },
+      "mpCost": 80
+    },
+    {
+      "id": "liyue_bless",
+      "name": "璃月的龙族祝福",
+      "emoji": "🐉💖",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "orange",
+      "desc": "璃月的祝福：永久提升攻击力50%，防御力40%，最大HP/MP翻倍并立即回复至满值，暴击率与闪避率永久提升50%。整局唯一，只生效1次。",
+      "permanent": true,
+      "effects": {
+        "atkUpPercent": 0.5,
+        "defUpPercent": 0.4,
+        "hpMaxMultiplier": 2,
+        "mpMaxMultiplier": 2,
+        "critUpPercent": 0.5,
+        "dodgeUpPercent": 0.5
+      },
+      "maxUses": 1,
+      "restoreOnApply": true,
+      "mpCost": 0
+    },
+    {
+      "id": "suiya",
+      "name": "碎牙",
+      "emoji": "🦷",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成120%攻击力的物理伤害，并降低其15%防御，持续2回合。",
+      "percent": 120,
+      "applyStatus": {
+        "defDown": 0.15,
+        "dur": 2
+      },
+      "mpCost": 0
+    },
+    {
+      "id": "pierce_armor",
+      "name": "穿甲击",
+      "emoji": "🔩",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成140%攻击力的物理伤害，无视敌方40%防御。",
+      "percent": 140,
+      "ignoreDefPercent": 0.4,
+      "mpCost": 6
+    },
+    {
+      "id": "starfall",
+      "name": "星陨术",
+      "emoji": "🌠",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成240%攻击力的法术伤害：仅受法抗减免，无视防御且无法被闪避。",
+      "percent": 240,
+      "damageType": "arts",
+      "mpCost": 22
+    },
+    {
+      "id": "resbreak",
+      "name": "破法咒",
+      "emoji": "🔮",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "对1名敌人造成220%攻击力的法术伤害（无视防御与闪避），并使其法抗降低25点，持续2回合。",
+      "percent": 220,
+      "damageType": "arts",
+      "applyStatus": {
+        "resDown": {
+          "points": 25
+        },
+        "dur": 2
+      },
+      "mpCost": 42
+    },
+    {
+      "id": "holy_shield",
+      "name": "圣光庇佑",
+      "emoji": "🛡️",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "获得160点护盾，并提升18点法抗，持续2回合（受到法术伤害按百分比减免）。",
+      "shield": 160,
+      "applyStatus": {
+        "mresUp": {
+          "points": 18
+        },
+        "dur": 2
+      },
+      "mpCost": 8
+    },
+    {
+      "id": "prayer",
+      "name": "祈福",
+      "emoji": "🙏",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "诵念祷言，提升12点法抗，持续3回合（受到法术伤害按百分比减免）。",
+      "applyStatus": {
+        "mresUp": {
+          "points": 12
+        },
+        "dur": 3
+      },
+      "mpCost": 2
+    },
+    {
+      "id": "spirit_bolt",
+      "name": "灵光弹",
+      "emoji": "🔷",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成85%攻击力的法术伤害：无视防御与闪避，仅受法抗减免。",
+      "percent": 85,
+      "damageType": "arts",
+      "mpCost": 3
+    },
+    {
+      "id": "tide_chant",
+      "name": "潮汐咏唱",
+      "emoji": "🌊",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成140%攻击力的法术伤害（无视防御与闪避），并有35%概率使其水蚀：受到伤害+20%、闪避降低，持续3回合。",
+      "percent": 140,
+      "damageType": "arts",
+      "proc": {
+        "status": "water",
+        "chance": 0.35,
+        "dur": 3
+      },
+      "mpCost": 9
+    },
+    {
+      "id": "star_rain",
+      "name": "星雨咒",
+      "emoji": "💫",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成135%攻击力的法术伤害：无视防御与闪避，仅受法抗减免。",
+      "percent": 135,
+      "damageType": "arts",
+      "area": true,
+      "mpCost": 20
+    },
+    {
+      "id": "follow_up",
+      "name": "追击令",
+      "emoji": "📯",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成110%攻击力伤害；若目标已处于负面状态，追加90%攻击力的伤害。",
+      "percent": 110,
+      "conditionalExtraDamage": {
+        "percent": 0.9,
+        "condition": "targetHasDebuff"
+      },
+      "mpCost": 8
+    },
+    {
+      "id": "hex_mark",
+      "name": "咒蚀印",
+      "emoji": "⭕",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成220%攻击力伤害，并刻下咒印：使其受到的所有伤害增加35%，持续2回合。",
+      "percent": 220,
+      "applyStatusEnemy": {
+        "mark": 0.35,
+        "dur": 2
+      },
+      "mpCost": 22
+    },
+    {
+      "id": "ward_break",
+      "name": "万法归墟",
+      "emoji": "🕳️",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "orange",
+      "desc": "对所有敌人造成300%攻击力的法术伤害（无视防御与闪避）；处于负面状态的敌人受到的该伤害再×1.4。",
+      "percent": 300,
+      "damageType": "arts",
+      "area": true,
+      "conditional": {
+        "targetHasStatusMultiplier": 1.4
+      },
+      "mpCost": 50
+    },
+    {
+      "id": "recycle_forge",
+      "name": "回炉重炼",
+      "emoji": "⚗️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "从弃牌堆取回最早弃掉的1张牌加入手牌（刚打出的这张不算）。",
+      "recover": 1,
+      "mpCost": 2
+    },
+    {
+      "id": "pickpocket",
+      "name": "妙手空空",
+      "emoji": "🤫",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "抽2张牌。",
+      "draw": 2,
+      "mpCost": 8
+    },
+    {
+      "id": "strike_iron",
+      "name": "趁热打铁",
+      "emoji": "🎴",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "本回合你的出牌次数上限+1，并抽1张牌。",
+      "extraPlays": 1,
+      "draw": 1,
+      "mpCost": 12
+    },
+    {
+      "id": "seal_for_draw",
+      "name": "封牌换抽",
+      "emoji": "🈹",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "封印牌库中随机1张牌（本场再也抽不到它），抽2张牌，并在本场战斗内每回合额外抽1张牌；每封1张，本周目攻击 +1（至多 +10）。",
+      "banish": 1,
+      "draw": 2,
+      "drawPerTurnAdd": 1,
+      "mpCost": 10
+    },
+    {
+      "id": "silence_hex",
+      "name": "封口咒",
+      "emoji": "🤐",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "吸取1名敌人40%当前MP，并使其全部技能冷却延长1回合。",
+      "drainMpPercent": 0.4,
+      "skillCdAdd": 1,
+      "mpCost": 8
+    },
+    {
+      "id": "feint_drag",
+      "name": "声东击西",
+      "emoji": "🎭",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "使所有敌人的技能冷却延长2回合：这一回合它们只能普攻。",
+      "skillCdAdd": 2,
+      "area": true,
+      "mpCost": 12
+    },
+    {
+      "id": "spirit_quell",
+      "name": "镇灵咒",
+      "emoji": "🐲",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "orange",
+      "desc": "抽干所有敌人的全部MP（本回合放不出大招），并对它们造成130%攻击力的法术伤害。",
+      "drainMpPercent": 1,
+      "percent": 130,
+      "damageType": "arts",
+      "area": true,
+      "mpCost": 35
+    },
+    {
+      "id": "majesty",
+      "name": "威压山河",
+      "emoji": "🏔️",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "purple",
+      "desc": "对所有敌人造成150%攻击力的法术伤害，并使其恐惧2回合（攻击与防御各降低30%）。",
+      "percent": 150,
+      "damageType": "arts",
+      "applyStatusEnemy": {
+        "fear": 0.3
+      },
+      "dur": 2,
+      "area": true,
+      "mpCost": 20
+    },
+    {
+      "id": "quake_confuse",
+      "name": "裂地乱心",
+      "emoji": "💢",
+      "type": "attack",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "对所有敌人造成100%攻击力伤害，并使其暴击率降低50%，持续2回合。",
+      "percent": 100,
+      "applyStatus": {
+        "critDown": 0.5
+      },
+      "dur": 2,
+      "area": true,
+      "mpCost": 10
+    },
+    {
+      "id": "fleece_ward",
+      "name": "卷绒结界",
+      "emoji": "🧶",
+      "type": "defense",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "获得280点护盾，并在3回合内受到的伤害降低30%、反弹15%所受伤害。",
+      "shield": 280,
+      "damageReducePercent": 0.3,
+      "reflectPercent": 0.15,
+      "dur": 3,
+      "mpCost": 30
+    },
+    {
+      "id": "burn_life",
+      "name": "燃命",
+      "emoji": "🕯️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "orange",
+      "desc": "消耗自身25%最大生命（不会把你点燃至倒下），对1名敌人造成400%攻击力的真实伤害；目标带有负面状态时该伤害再×1.5。",
+      "hpCostPercent": 0.25,
+      "percent": 400,
+      "trueDamage": true,
+      "conditional": {
+        "targetHasStatusMultiplier": 1.5
+      },
+      "mpCost": 45
+    },
+    {
+      "id": "moonlight_molt",
+      "name": "月华蜕",
+      "emoji": "🌙",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "驱散自身全部负面状态，并在1回合内免疫所有伤害。",
+      "cleanseAll": true,
+      "applyStatus": {
+        "invincible": true
+      },
+      "dur": 1,
+      "mpCost": 14
+    },
+    {
+      "id": "hearth_ember",
+      "name": "火塘余温",
+      "emoji": "🔥",
+      "type": "skill",
+      "targetType": "all",
+      "rarity": "blue",
+      "desc": "把所有敌人脚下铺开火焰领域：每回合损失其最大生命的6%，持续3回合。",
+      "applyStatusEnemy": {
+        "flameField": {
+          "percent": 0.06
+        }
+      },
+      "dur": 3,
+      "mpCost": 11
+    },
+    {
+      "id": "gag_sigil",
+      "name": "噤声印",
+      "emoji": "🔇",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "吸取1名敌人25%当前灵力，并使其全部技能冷却延长2回合。",
+      "drainMpPercent": 0.25,
+      "skillCdAdd": 2,
+      "mpCost": 7
+    },
+    {
+      "id": "bag_flip",
+      "name": "翻囊",
+      "emoji": "🎒",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "封印牌库中随机1张牌（本场再也抽不到它），然后抽1张牌；每封1张，本周目攻击 +1（至多 +10）。",
+      "banish": 1,
+      "draw": 1,
+      "mpCost": 1
+    },
+    {
+      "id": "fresh_hand",
+      "name": "换一手",
+      "emoji": "🃏",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "从弃牌堆捞回2张牌，并让本回合可再多打1张牌。",
+      "recover": 2,
+      "extraPlays": 1,
+      "mpCost": 18
+    },
+    {
+      "id": "vulture_rip",
+      "name": "趁火打劫",
+      "emoji": "🧲",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成18点伤害；若目标带有负面状态，则附加攻击力130%的伤害。",
+      "damage": 18,
+      "conditionalExtraDamage": {
+        "percent": 1.3,
+        "condition": "targetHasDebuff"
+      },
+      "mpCost": 3
+    },
+    {
+      "id": "open_wound",
+      "name": "标记伤口",
+      "emoji": "🩸",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成100%攻击力的伤害，并给它挂上标记：它受到的伤害+30%，持续2回合；若它已带有负面状态，这一击再+25%。",
+      "percent": 100,
+      "applyStatusEnemy": {
+        "mark": 0.3
+      },
+      "dur": 2,
+      "conditional": {
+        "targetHasStatusMultiplier": 1.25
+      },
+      "mpCost": 7
+    },
+    {
+      "id": "armor_thrust",
+      "name": "穿甲一刺",
+      "emoji": "🗡️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成105%攻击力的真实伤害（防御、法抗、闪避与护盾都挡不住）；场上只有它一个目标时另加25点。",
+      "percent": 105,
+      "trueDamage": true,
+      "bonusIfSingle": 25,
+      "mpCost": 7
+    },
+    {
+      "id": "bray_call",
+      "name": "蛮力号令",
+      "emoji": "🎖️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "3回合内自身攻击+10点，与攻击百分比增益先后叠算。",
+      "applyStatus": {
+        "atkUpFlat": {
+          "flat": 10
+        }
+      },
+      "dur": 3,
+      "mpCost": 3
+    },
+    {
+      "id": "ash_tread",
+      "name": "踏灰",
+      "emoji": "👣",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "对1名敌人造成180%攻击力的伤害，并使其全部技能冷却延长2回合；本界每烧掉6格地段草，附加攻击力10%的伤害，最多附加40%。",
+      "percent": 180,
+      "skillCdAdd": 2,
+      "ashPer": 6,
+      "ashGainPercent": 0.1,
+      "ashCapPercent": 0.4,
+      "mpCost": 26
+    },
+    {
+      "id": "dark_sight",
+      "name": "暗处习眼",
+      "emoji": "🌑",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人造成110%攻击力的真实伤害；本界的照妖灯每少亮2盏（背包满10盏为明），附加攻击力6%的伤害，最多附加30%。",
+      "percent": 110,
+      "trueDamage": true,
+      "darkUnder": 10,
+      "darkPer": 2,
+      "darkGainPercent": 0.06,
+      "darkCapPercent": 0.3,
+      "mpCost": 8
+    },
+    {
+      "id": "cave_echo",
+      "name": "洞中回响",
+      "emoji": "🕳️",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "吸取1名敌人15%当前灵力，并使其全部技能冷却延长1回合；这一战的对手是镇洞妖时，再延长2回合。",
+      "drainMpPercent": 0.15,
+      "skillCdAdd": 1,
+      "doorEchoCd": 2,
+      "mpCost": 9
+    },
+    {
+      "id": "twin_bite",
+      "name": "双牙咬",
+      "emoji": "🐍",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "连咬两口，每口造成70%攻击力的伤害；每一口都独立判定35%流血，中了持续3回合。",
+      "percent": 70,
+      "hits": 2,
+      "proc": { "status": "bleed", "chance": 0.35, "dur": 3 },
+      "mpCost": 3
+    },
+    {
+      "id": "spiral_cuts",
+      "name": "三段旋刃",
+      "emoji": "🌀",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "blue",
+      "desc": "对1名敌人连削三段，每段造成65%攻击力的伤害；每一段都独立判定30%中毒，中了持续4回合。",
+      "percent": 65,
+      "hits": 3,
+      "proc": { "status": "poison", "chance": 0.3, "dur": 4 },
+      "mpCost": 11
+    },
+    {
+      "id": "shower_steps",
+      "name": "骤雨连打",
+      "emoji": "🌧️",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "purple",
+      "desc": "四段连打，每段造成60%攻击力的伤害；每一段都独立判定15%眩晕，中了眩晕1回合。",
+      "percent": 60,
+      "hits": 4,
+      "proc": { "status": "stun", "chance": 0.15, "dur": 1 },
+      "mpCost": 24
+    },
+    {
+      "id": "edge_focus",
+      "name": "凝锋",
+      "emoji": "👁️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "屏息：两回合内自身暴击率提升55%，比鼓舞更陡也更短——正好罩住手里那张多段卡。",
+      "applyStatus": { "critUp": 0.55, "dur": 2 },
+      "mpCost": 9
+    },
+    {
+      "id": "sovereign_aim",
+      "name": "君临",
+      "emoji": "👑",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "两回合内自身暴击率提升70%，抬得越高越贴近面板的暴击上限，溢出那一截不生效。",
+      "applyStatus": { "critUp": 0.7, "dur": 2 },
+      "mpCost": 26
+    },
+    {
+      "id": "turn_page",
+      "name": "翻篇",
+      "emoji": "📄",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "white",
+      "desc": "弃掉其余手牌，抽回等量的牌；牌库不够时，弃牌堆会洗回牌库。打出后封入牌底，本场战斗只生效一次。手里只剩它自己时打不出去。",
+      "refreshHand": "equal",
+      "exhaustSelf": true,
+      "mpCost": 0
+    },
+    {
+      "id": "fresh_start",
+      "name": "另起炉灶",
+      "emoji": "♻️",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "blue",
+      "desc": "弃牌堆洗回牌库，弃掉手牌，然后抽满手牌。打出后封入牌底，本场战斗只生效一次。",
+      "refreshHand": "full",
+      "shuffleDiscardFirst": true,
+      "exhaustSelf": true,
+      "mpCost": 0
+    },
+    {
+      "id": "turn_of_fortune",
+      "name": "时来运转",
+      "emoji": "🔁",
+      "type": "skill",
+      "targetType": "self",
+      "rarity": "purple",
+      "desc": "弃掉其余手牌，抽回等量的牌，并恢复20%最大MP。打出后封入牌底，本场战斗只生效一次。",
+      "refreshHand": "equal",
+      "mpRecoverPercent": 0.2,
+      "exhaustSelf": true,
+      "mpCost": 0
+    },
+    {
+      "id": "rust_nail",
+      "name": "铁锈钉",
+      "emoji": "📌",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成15点真实伤害：防御、法抗、闪避与护盾一概不挡。",
+      "damage": 15,
+      "trueDamage": true,
+      "mpCost": 0
+    },
+    {
+      "id": "scratch_claw",
+      "name": "挠爪",
+      "emoji": "🩸",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成18点伤害；若目标带有负面状态，则附加攻击力50%的伤害。",
+      "damage": 18,
+      "conditionalExtraDamage": { "percent": 0.5, "condition": "targetHasDebuff" },
+      "mpCost": 0
+    },
+    {
+      "id": "cinder_stub",
+      "name": "火媒",
+      "emoji": "🎋",
+      "type": "attack",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "对1名敌人造成45%攻击力的法术伤害：无视防御与闪避，仅受法抗减免。",
+      "percent": 45,
+      "damageType": "arts",
+      "mpCost": 2
+    },
+    {
+      "id": "muzzle_hex",
+      "name": "封口小咒",
+      "emoji": "🤫",
+      "type": "skill",
+      "targetType": "single",
+      "rarity": "white",
+      "desc": "捂住1名敌人的嘴，使其全部技能冷却延长1回合。",
+      "skillCdAdd": 1,
+      "mpCost": 4
+    }
+  ]
+}

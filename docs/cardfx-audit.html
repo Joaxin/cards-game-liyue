@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>卡牌出牌特效 · Canvas 矢量分档试看（2026-10-15 升档）</title>
+<style>
+  body { background:#15151c; color:#e8e6df; font:14px/1.7 "Microsoft YaHei",sans-serif; margin:0; padding:22px 26px 80px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  p.note { color:#9a978c; max-width:1060px; }
+  .legend { color:#b8b5aa; background:#1e1e26; border:1px solid #2c2c36; border-radius:6px; padding:12px 16px; max-width:1060px; }
+  .legend code { background:#23232c; padding:1px 5px; border-radius:3px; color:#d8c98a; }
+  #stage { position:relative; width:100%; max-width:760px; height:300px; margin:18px 0; border:1px solid #2c2c36; border-radius:10px; background:radial-gradient(circle at 50% 55%, #20202c, #14141c); overflow:hidden; }
+  #stage .hint { position:absolute; left:50%; top:55%; transform:translate(-50%,-50%); color:#4a4a58; font-size:13px; }
+  .grp { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; align-items:center; }
+  .grp .lbl { color:#a8a598; width:84px; }
+  button { background:#2a2a35; color:#e8e6df; border:1px solid #3d3d4b; border-radius:5px; padding:6px 14px; cursor:pointer; font-size:13px; }
+  button:hover { background:#353542; border-color:#c9a227; }
+  button.t { border-color:#ff7a1a; }
+  button.d { border-color:#3b82f6; }
+  button.s { border-color:#a855f7; }
+  .r-white  { color:#cfcfcf; } .r-blue { color:#7dd3fc; } .r-purple { color:#c08bff; } .r-orange { color:#fbbf24; }
+  #now { color:#c9a227; margin-left:10px; }
+</style>
+</head>
+<body>
+<h1>卡牌出牌特效 · Canvas 矢量分档试看（2026-10-15 升档）</h1>
+<p class="note">本页直接加载游戏里那一份 <code>js/fx-canvas.js</code>，所见即游戏内出牌画面那一层的真实实现——零素材、纯 Canvas 2D 绘制。旧版出牌是 emoji 表情包（⚔️🛡️✨🤍🔷🔮🌟），现已升为按「牌型 × 稀有度」分档的矢量动效。</p>
+
+<div class="legend">
+<strong>怎么看：</strong>先选牌型（攻击/防御/技能），再选稀有度（白/蓝/紫/橙），点「放出」即在中间舞台打出对应特效。<br>
+<strong>分档逻辑：</strong>牌型决定形状与配色——攻击=斩击斜划、防御=护盾扩张环、技能=星爆；稀有度决定规模——粒子数 白7 / 蓝11 / 紫17 / 橙26，外加尺寸、辉光、寿命逐级放大。橙档还会抖一下玩家面板（与游戏内一致）。<br>
+<strong>声画同源：</strong>游戏内这层通过 <code>GameFx</code> 总线与 8-bit 音效绑在一起——出牌时音效（card_attack/defense/skill + 稀有度音）与画面同时触发；本预览页只放出画面，不发声。
+</div>
+
+<div id="stage"><div class="hint">点下面的按钮，这里会打出特效</div></div>
+
+<div class="grp">
+  <span class="lbl">牌型</span>
+  <button class="t" data-type="attack">攻击 ⚔️</button>
+  <button class="d" data-type="defense">防御 🛡️</button>
+  <button class="s" data-type="skill">技能 ✨</button>
+</div>
+<div class="grp">
+  <span class="lbl">稀有度</span>
+  <button class="r-white"  data-rar="white">白</button>
+  <button class="r-blue"   data-rar="blue">蓝</button>
+  <button class="r-purple" data-rar="purple">紫</button>
+  <button class="r-orange" data-rar="orange">橙</button>
+  <span id="now"></span>
+</div>
+<div class="grp">
+  <button id="fire" style="border-color:#c9a227;">▶ 放出（当前：攻击 / 白）</button>
+  <button id="fireAll">▶ 四稀有度连放（同牌型）</button>
+</div>
+
+<hr style="border:none;border-top:1px solid #2c2c36;margin:32px 0 18px;">
+
+<h1 style="font-size:17px;">状态特效 · FX_STATUS 28 条 Canvas 化试看（2026-10-15）</h1>
+<p class="note">同样加载游戏里那一份 <code>js/fx-canvas.js</code>。旧的 28 条状态特效（burn/stun/charm/shield/regen/atkUp…）是 emoji 表情 span，现已改为 Canvas 矢量爆发——fire 升腾、buff 上飘、debuff 下坠、护盾自扩张环 + 外圈小亮点。持续的 SVG 光环（charm/stun/burn/invincible 等）仍由 <code>statusAuraInner</code> 另行保留。点下面的按钮或在中间舞台任意处点击即可触发。</p>
+
+<div id="stage2" style="position:relative;width:100%;max-width:760px;height:300px;margin:18px 0;border:1px solid #2c2c36;border-radius:10px;background:radial-gradient(circle at 50% 55%, #20202c, #14141c);overflow:hidden;cursor:crosshair;">
+  <div class="hint">在舞台任意处点击，或点下面的状态名</div>
+</div>
+
+<div class="grp" id="statusGrid" style="max-width:1060px;"></div>
+<div class="grp">
+  <button id="fireAllStatus" style="border-color:#c9a227;">▶ 连放全部 28 条（间隔错开）</button>
+</div>
+
+<hr style="border:none;border-top:1px solid #2c2c36;margin:32px 0 18px;">
+
+<h1 style="font-size:17px;">特殊战斗事件特效 · FX_SPECIAL Canvas 化试看（2026-10-15）</h1>
+<p class="note">旧版 heal/crit/death/dodge/shieldBreak/summon/clone/immuneBlock 是 emoji 表情 span，现已改为 Canvas 矢量爆发（与状态/出牌同一套引擎）。点下面的按钮在舞台打出对应爆发。</p>
+
+<div id="stage3" style="position:relative;width:100%;max-width:760px;height:300px;margin:18px 0;border:1px solid #2c2c36;border-radius:10px;background:radial-gradient(circle at 50% 55%, #20202c, #14141c);overflow:hidden;cursor:crosshair;">
+  <div class="hint">在舞台任意处点击，或点下面的事件名</div>
+</div>
+
+<div class="grp" id="specialGrid" style="max-width:1060px;"></div>
+<div class="grp">
+  <button id="fireAllSpecial" style="border-color:#c9a227;">▶ 连放全部 8 种事件</button>
+</div>
+
+<hr style="border:none;border-top:1px solid #2c2c36;margin:32px 0 18px;">
+
+<h1 style="font-size:17px;">持续光环余烬 · aura-canvas 试看（2026-10-15）</h1>
+<p class="note">为持续的 SVG 状态光环（charm/stun/burn/poison/invincible）叠加一层轻盈的 Canvas 余烬——火苗上飘、爱心慢升、黄星四散、绿泡冒升、金光微动。下面是 5 个常驻演示盒；点「停止全部」清掉所有发射器。</p>
+
+<div class="grp" id="auraGrid" style="max-width:1060px;"></div>
+<div class="grp">
+  <button id="auraStopAll" style="border-color:#94a3b8;">■ 停止全部光环</button>
+</div>
+
+<script src="js/fx-canvas.js"></script>
+<script src="js/aura-canvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var curType = "attack", curRar = "white";
+  var now = document.getElementById("now");
+  function setNow() { now.textContent = "当前： " + curType + " / " + curRar; }
+  setNow();
+  document.querySelectorAll("[data-type]").forEach(function (b) {
+    b.onclick = function () { curType = b.getAttribute("data-type"); setNow(); };
+  });
+  document.querySelectorAll("[data-rar]").forEach(function (b) {
+    b.onclick = function () { curRar = b.getAttribute("data-rar"); setNow(); };
+  });
+  function center() {
+    var s = document.getElementById("stage").getBoundingClientRect();
+    return { x: s.left + s.width / 2, y: s.top + s.height * 0.55 };
+  }
+  function fire(type, rar) {
+    var c = center();
+    window.GameFx.cardBurst(type, rar, c.x, c.y);
+  }
+  document.getElementById("fire").onclick = function () { fire(curType, curRar); };
+  document.getElementById("fireAll").onclick = function () {
+    ["white", "blue", "purple", "orange"].forEach(function (r, i) { setTimeout(function () { fire(curType, r); }, i * 260); });
+  };
+})();
+
+<script>
+(function () {
+  "use strict";
+  var g = window.GameFx;
+  if (!g || !g.STATUS_FX) return;
+  var grid = document.getElementById("statusGrid");
+  var stage2 = document.getElementById("stage2");
+  function stageCenter() {
+    var s = stage2.getBoundingClientRect();
+    return { x: s.left + s.width / 2, y: s.top + s.height * 0.55 };
+  }
+  function fireStatus(name, x, y) {
+    var c = (x != null && y != null) ? { x: x, y: y } : stageCenter();
+    g.statusBurst(name, c.x, c.y);
+  }
+  Object.keys(g.STATUS_FX).forEach(function (name) {
+    var b = document.createElement("button");
+    b.textContent = name;
+    b.style.cssText = "font-size:12px;padding:5px 10px;";
+    b.onclick = function () { fireStatus(name); };
+    grid.appendChild(b);
+  });
+  stage2.addEventListener("click", function (ev) {
+    var keys = Object.keys(g.STATUS_FX);
+    var name = keys[(Math.random() * keys.length) | 0];
+    g.statusBurst(name, ev.clientX, ev.clientY);   /* 点击处即落点（画布全屏固定，用视口坐标） */
+  });
+  document.getElementById("fireAllStatus").onclick = function () {
+    var keys = Object.keys(g.STATUS_FX);
+    keys.forEach(function (name, i) { setTimeout(function () { fireStatus(name); }, i * 130); });
+  };
+})();
+
+<script>
+(function () {
+  "use strict";
+  var g = window.GameFx;
+
+  /* ---------- 特殊战斗事件特效（specialBurst） ---------- */
+  if (g && g.SPECIAL_FX) {
+    var stage3 = document.getElementById("stage3");
+    var sgrid = document.getElementById("specialGrid");
+    function sCenter() {
+      var s = stage3.getBoundingClientRect();
+      return { x: s.left + s.width / 2, y: s.top + s.height * 0.55 };
+    }
+    function fireSpecial(name, x, y) {
+      var c = (x != null && y != null) ? { x: x, y: y } : sCenter();
+      g.specialBurst(name, c.x, c.y);
+    }
+    Object.keys(g.SPECIAL_FX).forEach(function (name) {
+      var b = document.createElement("button");
+      b.textContent = name;
+      b.style.cssText = "font-size:12px;padding:5px 10px;";
+      b.onclick = function () { fireSpecial(name); };
+      sgrid.appendChild(b);
+    });
+    stage3.addEventListener("click", function (ev) {
+      var keys = Object.keys(g.SPECIAL_FX);
+      var name = keys[(Math.random() * keys.length) | 0];
+      g.specialBurst(name, ev.clientX, ev.clientY);
+    });
+    document.getElementById("fireAllSpecial").onclick = function () {
+      var keys = Object.keys(g.SPECIAL_FX);
+      keys.forEach(function (name, i) { setTimeout(function () { fireSpecial(name); }, i * 180); });
+    };
+  }
+
+  /* ---------- 持续光环余烬（auraEmbers） ---------- */
+  if (g && g.auraEmbers) {
+    var agrid = document.getElementById("auraGrid");
+    var KINDS = ["charm", "stun", "burn", "poison", "invincible"];
+    KINDS.forEach(function (k) {
+      var box = document.createElement("div");
+      box.style.cssText = "width:120px;height:120px;border-radius:12px;border:1px solid #2c2c36;" +
+        "background:radial-gradient(circle at 50% 55%, #20202c, #14141c);display:flex;align-items:center;justify-content:center;color:#9a978c;font-size:13px;";
+      box.textContent = k;
+      box.onclick = function () { g.auraEmbers(box, k); };   /* 幂等：重复点只保有一个该 kind 的发射器 */
+      agrid.appendChild(box);
+    });
+    document.getElementById("auraStopAll").onclick = function () {
+      if (g.auraStopAll) g.auraStopAll();
+    };
+  }
+})();
+
+<hr style="border:none;border-top:1px solid #2c2c36;margin:32px 0 18px;">
+
+<h1 style="font-size:17px;">地图实体余烬 · auraEmbersAt 坐标锚试看（2026-10-15）</h1>
+<p class="note">地图层（gamemap.js）的界兽/敌人是画在单块 Canvas 上的、没有 DOM 元素，所以余烬层另开了一条「坐标锚」路径 <code>auraEmbersAt(key,x,y,kind,color)</code>：按实体稳定 id 持有发射器、每帧把屏幕坐标刷新进去，相机移动也不重建发射器。下面模拟几个地图实体（王/王子/妖/界兽）在舞台上漂移，每个实体持续按各自阶位环色吐余烬——证明坐标锚能正确跟随。点「开始」后实体的余烬会跟着它移动。</p>
+
+<div id="stage4" style="position:relative;width:100%;max-width:760px;height:300px;margin:18px 0;border:1px solid #2c2c36;border-radius:10px;background:radial-gradient(circle at 50% 55%, #20202c, #14141c);overflow:hidden;"></div>
+
+<div class="grp">
+  <button id="mapStart" style="border-color:#c9a227;">▶ 开始地图实体漂移</button>
+  <button id="mapStop" style="border-color:#94a3b8;">■ 停止并清掉坐标锚</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var g = window.GameFx;
+  if (!g || !g.auraEmbersAt) return;
+  var stage4 = document.getElementById("stage4");
+  var ents = [
+    { id: "k_king",   color: "#EAB308", label: "王",   x: 120, y: 120, vx: 0.6,  vy: 0.4 },
+    { id: "k_prince", color: "#A855F7", label: "王子", x: 320, y: 90,  vx: -0.5, vy: 0.55 },
+    { id: "k_demon",  color: "#DC2626", label: "妖",   x: 220, y: 200, vx: 0.45, vy: -0.6 },
+    { id: "k_beast",  color: "#22d3ee", label: "界兽", x: 480, y: 160, vx: -0.6, vy: -0.35 }
+  ];
+  var nodes = {};
+  ents.forEach(function (e) {
+    var d = document.createElement("div");
+    d.textContent = e.label;
+    d.style.cssText = "position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;" +
+      "font-size:12px;color:#fff;background:" + e.color + ";box-shadow:0 0 10px " + e.color + ";transform:translate(-50%,-50%);";
+    stage4.appendChild(d);
+    nodes[e.id] = d;
+  });
+  var raf = 0, last = 0;
+  function frame(ts) {
+    var dt = last ? Math.min(50, ts - last) : 16; last = ts;
+    var r = stage4.getBoundingClientRect();
+    ents.forEach(function (e) {
+      e.x += e.vx * dt * 0.12; e.y += e.vy * dt * 0.12;
+      if (e.x < 20 || e.x > r.width - 20) e.vx *= -1;
+      if (e.y < 20 || e.y > r.height - 20) e.vy *= -1;
+      e.x = Math.max(20, Math.min(r.width - 20, e.x));
+      e.y = Math.max(20, Math.min(r.height - 20, e.y));
+      var nd = nodes[e.id];
+      nd.style.left = e.x + "px"; nd.style.top = e.y + "px";
+      /* 实体中心换算成视口坐标（与 gamemap 的 sx/sy 同义），喂给坐标锚 */
+      g.auraEmbersAt("map:" + e.id, r.left + e.x, r.top + e.y, "ember", e.color);
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  document.getElementById("mapStart").onclick = function () { if (raf) return; last = 0; raf = requestAnimationFrame(frame); };
+  document.getElementById("mapStop").onclick = function () {
+    if (raf) cancelAnimationFrame(raf); raf = 0;
+    ents.forEach(function (e) { if (g.auraStopAt) g.auraStopAt("map:" + e.id); });
+  };
+})();
+</script>
+
+<hr style="border:none;border-top:1px solid #2c2c36;margin:32px 0 18px;">
+
+<h1 style="font-size:17px;">DOM 动画收编 · 死亡碎裂 + 全屏闪屏（2026-10-15）</h1>
+<p class="note">原本 death 是克隆整张敌人卡演 CSS <code>.dying</code> 碎裂、crit 白闪是给 <code>#fx-flash</code> 加 CSS class 的全屏白闪、victory/levelup 金闪也是 <code>#fx-flash</code> 的金色 CSS 层——三处 DOM 动画现已收进 Canvas（<code>shardBurst</code> / <code>flashScreen</code>，金闪用金色 <code>#fde047</code>），与上面三层爆发共用同一引擎。点下面按钮试：</p>
+
+<div class="grp">
+  <button id="demoShard" style="border-color:#a855f7;">💀 死亡碎裂（Canvas 碎片）</button>
+  <button id="demoFlash" style="border-color:#fbbf24;">⚡ 暴击全屏白闪（Canvas 闪屏）</button>
+  <button id="demoVictory" style="border-color:#fde047;">🌟 胜利金闪（Canvas 金闪）</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var g = window.GameFx;
+  if (!g) return;
+  function center() {
+    var s = document.getElementById("stage").getBoundingClientRect();
+    return { x: s.left + s.width / 2, y: s.top + s.height * 0.55 };
+  }
+  document.getElementById("demoShard").onclick = function () {
+    var c = center();
+    g.shardBurst(c.x, c.y, ["#a78bfa", "#64748b", "#475569"], 18);
+  };
+  document.getElementById("demoFlash").onclick = function () { g.flashScreen("#ffffff", 220); };
+  document.getElementById("demoVictory").onclick = function () { g.flashScreen("#fde047", 520); };
+})();
+</script>
+</body>
+</html>

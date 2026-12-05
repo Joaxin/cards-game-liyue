@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>璃月与十二生肖</title>
+    <!-- Bootstrap 5 CSS -->
+    <link id="bootstrap-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="window.__bootstrapCssFailed=true">
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="styles.css?v=20261126a">
+    <style>
+        /* =========================================================
+           顶栏 = 宣纸横批：去玻璃拟态，改生宣底 + 墨字 + 朱印品牌。
+           下面那批 --bs-btn-* 覆写是 Bootstrap 5.3 的官方换肤口子，
+           顺带把「浅底 outline 按钮对比度不足」的老问题一起收掉：
+           琥珀 #ffc107 压白底只有 1.63:1，换成赭石 #8a5a12 后约 5.2:1。
+           颜色一律到 styles.css 的 :root 中国色板取，这里不另立色值。
+           ========================================================= */
+        .game-header {
+            background: linear-gradient(180deg, rgba(248, 243, 231, 0.97), rgba(245, 239, 225, 0.93));
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(27, 24, 21, 0.14);
+        }
+        .stat-box {
+            background: var(--cn-card);
+            border: 1px solid rgba(27, 24, 21, 0.09);
+            border-radius: 10px; padding: 15px;
+            box-shadow: 0 3px 12px rgba(27, 24, 21, 0.07);
+        }
+        .progress { height: 20px; background-color: #e4dac4; }
+
+        /* —— 顶栏按钮换肤（全部取自中国色板） —— */
+        .game-header .btn-outline-primary {
+            --bs-btn-color: var(--cn-azurite); --bs-btn-border-color: rgba(46, 107, 138, 0.55);
+            --bs-btn-hover-bg: var(--cn-azurite); --bs-btn-hover-border-color: var(--cn-azurite); --bs-btn-hover-color: #fff;
+            --bs-btn-active-bg: #245671; --bs-btn-active-border-color: #245671; --bs-btn-active-color: #fff;
+        }
+        .game-header .btn-outline-info {
+            --bs-btn-color: #3d7a6a; --bs-btn-border-color: rgba(61, 122, 106, 0.55);
+            --bs-btn-hover-bg: #3d7a6a; --bs-btn-hover-border-color: #3d7a6a; --bs-btn-hover-color: #fff;
+            --bs-btn-active-bg: #326355; --bs-btn-active-border-color: #326355; --bs-btn-active-color: #fff;
+        }
+        .game-header .btn-outline-warning {
+            --bs-btn-color: #8a5a12; --bs-btn-border-color: rgba(138, 90, 18, 0.55);
+            --bs-btn-hover-bg: #8a5a12; --bs-btn-hover-border-color: #8a5a12; --bs-btn-hover-color: #fff;
+            --bs-btn-active-bg: #6f4810; --bs-btn-active-border-color: #6f4810; --bs-btn-active-color: #fff;
+        }
+        .game-header .btn-outline-secondary {
+            --bs-btn-color: var(--cn-ink-soft); --bs-btn-border-color: rgba(27, 24, 21, 0.28);
+            --bs-btn-hover-bg: var(--cn-ink-soft); --bs-btn-hover-border-color: var(--cn-ink-soft); --bs-btn-hover-color: #fff;
+            --bs-btn-active-bg: var(--cn-ink); --bs-btn-active-border-color: var(--cn-ink); --bs-btn-active-color: #fff;
+        }
+        .game-header .btn-primary {
+            --bs-btn-bg: var(--cn-azurite); --bs-btn-border-color: var(--cn-azurite);
+            --bs-btn-hover-bg: #245671; --bs-btn-hover-border-color: #245671;
+            --bs-btn-active-bg: #1d4a63; --bs-btn-active-border-color: #1d4a63;
+        }
+        .game-header .btn-success {
+            --bs-btn-bg: var(--cn-malachite); --bs-btn-border-color: var(--cn-malachite);
+            --bs-btn-hover-bg: #3d6a4b; --bs-btn-hover-border-color: #3d6a4b;
+            --bs-btn-active-bg: #345a40; --bs-btn-active-border-color: #345a40;
+        }
+    </style>
+</head>
+<body>
+
+<div id="dependency-error" role="alert" hidden style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#f5efe1;color:#1b1815;font:16px/1.7 system-ui,sans-serif;">
+    <div style="max-width:640px;">
+        <h1 style="font-size:28px;">游戏未能启动</h1>
+        <p id="dependency-error-text">必要的界面组件没有加载成功，请检查网络后重试。</p>
+        <p>本页需要联网加载 Bootstrap 5.3 的 CSS/JavaScript 与 jQuery 3.6；组件齐全后才会进入游戏。</p>
+        <button type="button" onclick="location.reload()" style="padding:10px 18px;border:0;border-radius:6px;background:#2e6b8a;color:white;font:inherit;cursor:pointer;">重新加载</button>
+    </div>
+</div>
+<div id="storage-warning" role="alert" hidden style="position:fixed;left:16px;right:16px;top:12px;z-index:2000;padding:12px 16px;border:2px solid #c1272d;border-radius:8px;background:#fff3f0;color:#7f1d1d;box-shadow:0 8px 24px rgba(0,0,0,.18);font:14px/1.6 system-ui,sans-serif;"></div>
+<noscript><div style="padding:24px;background:#fff3f0;color:#7f1d1d;">游戏需要启用 JavaScript 才能运行，请在浏览器设置中开启后重新加载。</div></noscript>
+
+<!-- 顶部标题与导航 -->
+<nav class="navbar navbar-expand-lg game-header shadow-sm sticky-top">
+    <div class="container-fluid">
+        <span class="navbar-brand brand-mark" title="璃月与十二生肖">
+            <svg viewBox="0 0 132 34" role="img" aria-label="璃月与十二生肖">
+                <defs>
+                    <linearGradient id="bm-seal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#cf2222"/><stop offset="1" stop-color="#8c1414"/>
+                    </linearGradient>
+                </defs>
+                <rect x="1.5" y="2.5" width="29" height="29" rx="6" fill="url(#bm-seal)"/>
+                <rect x="4.6" y="5.6" width="22.8" height="22.8" rx="3.6" fill="none" stroke="#ffd9c9" stroke-opacity=".62"/>
+                <text class="bm-seal-t" x="16" y="16.2">璃</text>
+                <text class="bm-seal-t" x="16" y="26">月</text>
+                <text class="bm-main" x="38" y="19.5">十二生肖</text>
+                <text class="bm-sub" x="39" y="29">生肖之旅</text>
+            </svg>
+        </span>
+        <div class="d-flex gap-2 flex-wrap">
+            <!-- 🗺️ 这颗只管"地图画不画"（2026-11-05 降级）：它以前叫「探索中 ↔ 纯战斗」，可两边按的是同一个
+                 startBattleAuto、开的是同一份名单——那一半玩法是空的。现在字面只说它真正做的事，玩法那一半交给 📨 那颗。 -->
+            <button class="btn btn-primary btn-sm" id="toggle-map" title="收起或展开地图。收起后只剩战斗与剧情，画面更清净；要打仗仍可用 ▶️／🎲，或用 📨 请战帖点名叫阵。">🗺️ 地图展开</button>
+            <button class="btn btn-outline-warning btn-sm" id="btn-callout" title="花一封 📨 请战帖：从本章会遇到的对手里指名一位开打（领袖与王不在帖上）。不清点位、不计击杀、推不了图。">📨 请战</button>
+            <button class="btn btn-outline-primary btn-sm" id="open-collection">🃏 卡牌管理</button>
+            <button class="btn btn-outline-info btn-sm" id="open-enemies" title="战斗中打开会自动只看正在交手的敌人">👾 图鉴</button>
+            <button class="btn btn-outline-warning btn-sm" id="btn-chapters">📖 章节</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-rules">❔ 规则</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-stats" title="生涯统计">📊 统计</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-settings" title="设置">⚙️</button>
+            <!-- 存档：三枚按钮收成一枚浮层（保存 / 切换槽 / 改名 / 清空都在里面；
+                 「重读存档」只做进 ⚙️ 设置 → ▸ 调试选项，它会丢掉本机未落盘的改动，不放玩家浮层）。
+                 清空是整局清零，代价不可逆，沿用旧「🗑️ 重置」口径——5 秒内连点两次才生效。
+                 data-bs-auto-close="outside" 是这两手的命根子：默认档下点菜单里任何一处都会把整层收起，
+                 于是「清空」的第一次点击（只负责武装）连带按钮一起消失、离焦即解除，永远点不到第二下；
+                 「改名」就地长出来的输入框也会在下拉层收起的那一帧 blur 掉。只有点层外才关。 -->
+            <div class="dropdown">
+                <button class="btn btn-success btn-sm" id="btn-slots" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                        title="存档：保存 / 切换槽位 / 改名 / 清空">💾 存档一 ▾</button>
+                <div class="dropdown-menu dropdown-menu-end slots-menu" id="slots-menu"></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid game-container">
+    <div class="row g-3">
+        <!-- 左侧：玩家状态与日志 -->
+        <div class="col-lg-4">
+            <div class="stat-box mb-3" id="player-stat-box">
+                <h5 class="mb-3">👤 <span id="player-name">勇士</span> <span class="badge bg-primary">Lv. <span id="player-level">1</span></span></h5>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">❤️ HP <span id="player-hp">—</span> / <span id="player-hp-max">—</span> <span id="player-shield" class="text-info"></span></div>
+                    <div class="progress"><div id="hp-bar" class="progress-bar bg-danger"></div></div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">🔵 MP <span id="player-mp">—</span> / <span id="player-mp-max">—</span></div>
+                    <div class="progress"><div id="mp-bar" class="progress-bar bg-info"></div></div>
+                </div>
+                <div class="row text-center small mt-2 stat-pair">
+                    <div class="col-4 sp-atk">⚔️ 攻 <span id="player-atk">—</span></div>
+                    <div class="col-4 sp-def">🛡️ 防 <span id="player-def">—</span></div>
+                    <div class="col-4 sp-crit">💥 暴 <span id="player-crit">5%</span></div>
+                    <div class="col-4 sp-dodge">🌀 闪 <span id="player-dodge">5%</span></div>
+                    <div class="col-4 sp-res">🔮 抗 <span id="player-res">0</span></div>
+                    <div class="col-4 sp-exp">📜 经验： <span id="player-exp">0</span> / <span id="player-exp-max">50</span> <span id="player-starlight" class="text-purple d-none" title=""></span></div>
+                </div>
+                <div class="mt-2 small text-muted">状态：<span id="player-status">正常</span></div>
+            </div>
+
+            <div class="stat-box" id="log-box">
+                <div class="log-filter" id="log-filter" aria-label="日志筛选"></div>
+                <div id="log" class="battle-log"></div>
+            </div>
+        </div>
+
+        <!-- 右侧：故事与战斗舞台 -->
+        <div class="col-lg-8">
+            <div class="story-stage shadow-lg rounded-3 overflow-hidden">
+
+                <!-- 0. 地图探索视图（走向敌人即开战；剧情层与战斗层覆盖在其上） -->
+                <div id="map-view" class="map-view d-none">
+                    <canvas id="map-canvas"></canvas>
+                    <div class="map-hud">
+                        <div class="map-hud-row">
+                            <span id="map-chapter" class="badge bg-primary">🗺️ 加载中…</span>
+                            <span id="map-goal" class="map-goal">—</span>
+                        </div>
+                        <div class="map-hud-row map-counters" title="👾 敌人 / 🎁 宝箱 / 🔥 篝火数的是此刻看得见的：迷雾没揭开的格子上不数。⚔️ 另算——它是本章累计击杀，不吃迷雾，悬浮里自报三档余额">
+                            <span id="map-foes-row">👾 敌人 <b id="map-foes">0</b></span>
+                            <span id="map-chests-row">🎁 宝箱 <b id="map-chests">0</b></span>
+                            <span id="map-shrines-row">🔥 篝火 <b id="map-shrines">0</b></span>
+                            <span id="map-kills-row">⚔️ 本章击杀 <b id="map-kills">0</b></span>
+                            <span id="map-items" class="text-warning"></span>
+                            <!-- 🌿 地形读数：只写脚下这一格与驱瘴倒计时，跟着帧刷新；这一界没有地形档时整条隐藏 -->
+                            <span id="map-terrain" class="text-warning d-none"></span>
+                            <!-- 🎛️ 操作钮这一族：桌面档它们是 display:contents（等于不存在，读数与按钮仍同行混排）；
+                                 窄档把它们整组挪到舞台右下角的拇指区——摇杆在左下，两边不抢位。
+                                 DOM 顺序一个字节没动，所以键鼠端的 Tab 顺序与行内左右关系照旧。 -->
+                            <div class="map-tools">
+                                <button id="map-cave-exit" class="map-help-btn d-none" type="button" title="离开妖洞，回到洞外山野">🚪 回到洞外</button>
+                                <!-- 🔥 放火：这一界有可烧的草才出场；余额烧光置灰（是"没火了"不是"没这功能"） -->
+                                <button id="map-burn" class="map-help-btn d-none" type="button">🔥 放火</button>
+                                <!-- 这一界的 👟 疾风跑鞋上脚后才出现；没鞋的界不该撞见一个按了没反应的按钮 -->
+                                <!-- 🏃 脚力条：一直都在——步行同样费气力，力竭与回气都在这根条上说话；
+                                     它是体力账，不是血账——过路费那 ×1.5 一分钱都不走这里 -->
+                                <span id="map-stam" class="map-stam d-none" style="--stam: 100%">🏃 —</span>
+                                <button id="map-run" class="map-help-btn d-none" type="button">🚶 步行</button>
+                                <!-- 🐾 主动搭话 / 👣 跟走：桌面走 E／G，触屏没有键盘，这两颗是同一手的按钮皮 -->
+                                <button id="map-greet" class="map-help-btn" type="button" title="向附近不躲人的界兽搭话（E）">🐾 搭话</button>
+                                <button id="map-lead" class="map-help-btn" type="button" title="跟着附近一只界兽走（G）；再按一次解除">👣 跟走</button>
+                                <!-- 🎒 行囊（跨章背包）：只在行囊里真有货时出场——空包摆一颗按了没反应的按钮，
+                                     与「没鞋的界不该撞见 🚶 那一颗」是同一条规矩。点一下吃一枚 🍘 行路干粮 -->
+                                <button id="map-bag" class="map-help-btn d-none" type="button">🎒 行囊</button>
+                                <!-- 💎 碎片（整局账）：蓝/紫/橙三档的随机掉落都换成它，只在真有货时出场。
+                                     2026-10-21 起每种卡分别记碎片：HUD 报总枚数/种数/可合张数，明细在卡牌管理 -->
+                                <span id="map-shards" class="map-help-btn shard-chip d-none">💎 —</span>
+                                <button id="map-fullscreen" class="map-help-btn" type="button" title="全屏 / 退出全屏（F）">⛶ 全屏</button>
+                                <!-- 地图缩放：档位是相对"这一模式的默认视野"的倍率，1.0× 就是以前的样子。
+                                     规则入口不再在这里重复——顶栏的 ❔ 规则一直在，全屏时这一行本来就贴着它 -->
+                                <button id="map-zoom-out" class="map-help-btn" type="button" title="缩小地图（滚轮向下 / - 键）">－</button>
+                                <span id="map-zoom-val" class="map-zoom-val" title="地图缩放倍率，范围 0.1~5.0×（0 键或点一下回到 1.00×）">1.00×</span>
+                                <button id="map-zoom-in" class="map-help-btn" type="button" title="放大地图（滚轮向上 / + 键）">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. 剧情模式视图 (核心剧情渲染区 · 小说模式) -->
+    <div id="narrative-view" class="narrative-view d-none">
+        <div class="narrative-bg"></div>
+        <div id="narrative-portrait" class="narrative-portrait">🐉</div>
+        <div class="narrative-box">
+            <div class="narrative-controls">
+                <button id="story-backlog" class="btn btn-sm btn-outline-light" title="回看已读过的剧情原文，奇遇也算在内">📜 剧情回放</button>
+                <button id="story-auto" class="btn btn-sm btn-outline-light" title="自动播放">⏩ 自动:关</button>
+                <button id="story-skip-read" class="btn btn-sm btn-outline-light d-none" title="只跳过你上一周目已经读完的对话；战斗、抉择与结局正文永不跳过">⏭ 跳过已读:关</button>
+            </div>
+            <div id="narrative-speaker" class="narrative-speaker"></div>
+            <div id="narrative-text" class="narrative-text"></div>
+            <div id="narrative-continue" class="narrative-continue">▼ 点击继续</div>
+            <div id="narrative-choices" class="narrative-choices"></div>
+        </div>
+    </div>
+
+                <!-- 2. 战斗模式视图 -->
+                <div id="battle-view" class="battle-view">
+                    <div id="enemy-portrait" class="enemy-area"></div>
+                    <!-- 竖屏 + 触屏时才露出的一枚引导角标（显隐由样式表管）。
+                         它只说"横屏更好摆弄"这一句实话，不替真机手感作保：
+                         窄屏（手机竖持／横持、平板）已经单独排过版，横屏是「操机台」——
+                         把手牌与战场常驻同一屏，所以这句仍是提示，不是保证。 -->
+                    <div class="rotate-hint" aria-hidden="true">↻ 建议横屏 · 竖屏另有排版</div>
+                </div>
+
+            </div>
+
+            <!-- 战斗控制与手牌区 -->
+            <div class="stat-box mt-3" id="hand-box">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <div>
+                        <span class="badge bg-dark">⚔️ 故事与战斗</span>
+                        <span id="turn-indicator" class="badge bg-secondary ms-2">回合：0</span>
+                        <!-- 手机镜像血条：窄屏下属性面板被排到手牌区之后，HP/MP 得在战斗条上就地可见（js 由 ui.js 回填） -->
+                        <span id="m-quick" class="m-quick" aria-hidden="true">❤️ <b class="m-hp">–</b>/<span class="m-hpm">–</span> · 🔵 <b class="m-mp">–</b>/<span class="m-mpm">–</span></span>
+                    </div>
+                    <div id="chapter-hint" class="small fw-bold text-primary" style="flex:1;text-align:center;">📍 当前章节：子鼠</div>
+                    <!-- 🧭 跳章：只服务调试。默认收起，⚙️「🐞 开启作弊」勾上才露脸（ui.js 按 GameCheat.isEnabled() 切），
+                         普通玩家翻不到、也不该翻到。它只是 Cheat.jumpToChapter 的一层按钮皮，title 里先说清能力边界 -->
+                    <button class="btn btn-outline-warning btn-sm d-none" id="btn-jump-chapter" type="button"
+                        title="调试：直接跳到某一界。只改章节位置——委托、妖洞、各界进度不会替你完成">🧭 跳章</button>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm" id="start-battle">▶️ 开始战斗</button>
+                        <button class="btn btn-warning btn-sm" id="btn-end-turn">✅ 结束回合</button>
+                        <button class="btn btn-secondary btn-sm" id="btn-escape">🏃 逃跑</button>
+                        <button class="btn btn-outline-danger btn-sm" id="btn-restart" title="只有战败后才能重整旗鼓；胜利或逃跑后请另寻对手">🔁 重新挑战</button>
+                        <button class="btn btn-outline-secondary btn-sm" id="btn-fs-panels" title="收起：左侧状态区、右侧日志与 🗺️ 小地图一起隐去（字面随状态翻面）">📐 收起状态区</button>
+                    </div>
+                </div>
+                <div class="row text-center small mb-2">
+                    <div class="col">手牌: <span id="hand-count" class="fw-bold text-info">—</span></div>
+                    <div class="col">牌库: <span id="deck-count" class="fw-bold text-primary">0</span></div>
+                    <div class="col">下三张: <span id="next-cards" class="text-muted">—</span></div>
+                    <div class="col">可出牌: <span id="play-limit" class="fw-bold text-success">1</span></div>
+                    <div class="col">连段: <span id="combo-count" class="fw-bold text-warning">—</span></div>
+                    <div class="col">弃牌堆: <span id="deck-remaining" class="text-muted">0</span></div>
+                </div>
+                <h6>🖐️ 手牌区</h6>
+                <div id="hand-cards" class="hand-cards d-flex flex-wrap gap-2 justify-content-center"></div>
+            </div>
+
+            <!-- 全屏专属：大号小地图面板（右下角，日志下方）。
+                 🧭 罗盘未到手时 canvas 让位给 #minimap-locked 那句来路（画图闸见 gamemap 的 compassOwned） -->
+            <div class="stat-box" id="minimap-box">
+                <h6 class="mb-2">🗺️ 小地图</h6>
+                <canvas id="minimap-canvas"></canvas>
+                <div id="minimap-locked" class="small text-muted">🧭 罗盘未到手——路上遇见 🧭 罗盘匠，猜拳三局两胜赢一枚，此后整局带着。</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：卡牌管理 -->
+<div class="modal fade" id="modal-collection" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🃏 卡牌管理</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="school-quick mb-2">
+                    <span class="sq-title">🃏 流派速查</span>
+                    <span class="school-chip school-arts" title="不吃防御、无法被闪避，只按法抗百分比减免">🔮 法术</span>
+                    <span class="school-chip school-pierce" title="无视或部分穿透防御，仍吃法抗与闪避">⚔️ 破防</span>
+                    <span class="school-chip school-truex" title="防御·法抗·闪避·护盾全穿，但仍吃增伤/减伤状态">💥 真伤</span>
+                    <span class="school-chip school-debuff" title="中毒/燃烧/流血/水蚀/眩晕/降防；被负面的一方无法闪避">🧪 上负面</span>
+                    <span class="school-chip school-payoff" title="只有目标已带负面才吃的额外伤害">🩸 集火负面</span>
+                    <span class="school-chip school-guard" title="护盾/减伤/反弹；挡不住真伤">🛡️ 铁壁</span>
+                    <span class="school-chip school-sustain" title="回血/回蓝/净化">❤️ 续航</span>
+                    <span class="school-chip school-perm" title="跨场永久成长">🌟 永久</span>
+                    <span class="school-chip school-hand" title="抽牌/捞回弃牌/本回合多出几张牌">🃏 手牌</span>
+                    <span class="school-chip school-seal" title="抽干敌人灵力、拖延它的技能冷却：按着对面的大招读条">🔇 封技</span>
+                    <span class="school-chip school-atk" title="无机制，只有倍率">🗡️ 直伤</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <h6>已解锁卡池 (<span id="collection-count">0</span>) <span id="collection-rate" class="small text-muted fw-normal"></span><span id="collection-shards" class="small fw-normal ms-2"></span></h6>
+                        <div class="d-flex gap-2 mb-2 flex-wrap">
+                            <select id="filter-type" class="form-select form-select-sm">
+                                <option value="">全部类型</option>
+                                <option value="attack">攻击</option>
+                                <option value="defense">防御</option>
+                                <option value="skill">技能</option>
+                            </select>
+                            <select id="filter-rarity" class="form-select form-select-sm">
+                                <option value="">全部稀有度</option>
+                                <option value="white">普通</option>
+                                <option value="blue">稀有</option>
+                                <option value="purple">史诗</option>
+                                <option value="orange">传说</option>
+                            </select>
+                            <input id="pool-search" class="form-control form-control-sm" type="search" placeholder="🔍 卡名或卡面那句话" aria-label="在卡池里搜索">
+                            <select id="pool-sort" class="form-select form-select-sm" aria-label="卡池排序">
+                                <option value="">排序：默认</option>
+                                <option value="cost">按费用（低 → 高）</option>
+                                <option value="gate">按解锁门槛（早 → 晚）</option>
+                                <option value="rarity">按稀有度（高 → 低）</option>
+                            </select>
+                        </div>
+                        <div id="collection-shard-box" class="mb-2">
+                            <div class="small fw-bold mb-1">💎 碎片 <span class="text-muted fw-normal">每种卡分别记碎片，只合它自己；还没有整卡的也列在这里；攒到 2 本以上的卡可以 🔥 烧掉一本换同档碎片（每界一次）</span></div>
+                            <div id="collection-shard-list" class="shard-stack-grid"></div>
+                        </div>
+                        <div id="collection-list" class="collection-grid"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <h6>部署区 (<span id="deployed-count">0/30</span>) <span class="small text-muted fw-normal">变更自动保存 · 战斗与剧情进行中这一区只读</span></h6>
+                        <div id="deployed-floor" class="small mb-1 text-muted"></div>
+                        <div id="deployed-synergy" class="small mb-1 text-muted"></div>
+                        <div id="deployed-cost" class="small mb-1 text-muted"></div>
+                        <div id="deployed-list" class="deployed-grid mb-2"></div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-success btn-sm" id="save-deck" title="改完 1.2 秒会自动存一次，这枚是现在马上存">💾 立即保存</button>
+                            <button class="btn btn-outline-danger btn-sm" id="reset-deck" title="撤掉部署区里带着的全部卡">🗑️ 清空部署区</button>
+                            <button class="btn btn-warning btn-sm" id="auto-add-epic" title="只用你已有的史诗/传说卡往空格里补，不动你手动摆好的那几张">✨ 补齐史诗卡</button>
+                            <button class="btn btn-purple btn-sm" id="smart-deck" title="撤掉现有部署，按 🎭 流派共鸣的 6 张/10 张两档重排 30 格">🤖 按共鸣配卡</button>
+                            <button class="btn btn-outline-info btn-sm d-none" id="undo-deploy" title="只在这一趟页面上有效：把上一次 🤖 之前那副部署区原样放回来。刷新过页面这张票就没了">↩ 撤销这次重排</button>
+                            <button class="btn btn-outline-primary btn-sm" id="open-ai-import">🧬 AI 导入卡牌</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：AI 导入自定义卡牌 -->
+<div class="modal fade" id="modal-ai-import" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🧬 AI 导入自定义卡牌</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="small text-muted mb-1">不需要 API Key：把提示词粘给你常用的 AI（Claude / ChatGPT / Gemini…），再把它吐出来的整段结果粘回来。</div>
+                <div class="small text-muted mb-2">每张卡单独校验，这一张坏了不连累其余；数值越档会被当场拦下。<b>下面的效果键不必看懂</b>——那是 AI 的活。</div>
+                <label class="form-label fw-bold mb-1" for="ai-import-request">① 想要什么卡？（点一个模板起手，也可以自己写或留空）</label>
+                <div class="d-flex flex-wrap gap-1 mb-2" id="ai-templates"></div>
+                <textarea id="ai-import-request" class="form-control form-control-sm mb-2" rows="2" placeholder="例：一张和月光有关的紫色辅助卡，能无敌一回合并反弹伤害"></textarea>
+                <button class="btn btn-primary btn-sm mb-3" id="ai-copy-prompt">📋 复制 AI 提示词</button>
+
+                <label class="form-label fw-bold mb-1" for="ai-import-input">② 粘贴 AI 的输出（整段，含 #import-contract 头）</label>
+                <textarea id="ai-import-input" class="form-control form-control-sm mb-2" rows="8" placeholder="&lt;&lt;&lt;BLOCK type=&quot;card&quot; id=&quot;…&quot; … &gt;&gt;&gt; … &lt;&lt;&lt;END&gt;&gt;&gt;"></textarea>
+                <div class="d-flex gap-2 mb-3">
+                    <button class="btn btn-success btn-sm" id="ai-import-apply">✅ 校验并导入</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="ai-fill-example" title="往粘贴框里塞一张必定合法的示例卡">🧪 填一张示例卡</button>
+                    <button class="btn btn-outline-secondary btn-sm d-none" id="ai-copy-repair">📋 复制修复提示词</button>
+                </div>
+                <div id="ai-import-report" class="mb-3"></div>
+
+                <h6>🧬 已导入的自定义卡（<span id="ai-custom-count">0</span>）</h6>
+                <div id="ai-custom-list" class="small mb-2"></div>
+
+                <details class="mt-2">
+                    <summary class="small">📖 效果键白名单速查（校验器只认这些键）</summary>
+                    <pre id="ai-key-reference" class="mt-2 mb-0 small" style="white-space:pre-wrap"></pre>
+                </details>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：图鉴（👾 敌人 / 🐾 界兽 两档） -->
+<div class="modal fade" id="modal-enemies" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">👾 图鉴</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="codex-book" class="d-flex flex-wrap gap-1 mb-2"></div>
+                <select id="enemy-filter" class="form-select form-select-sm mb-3">
+                    <option value="all">筛选生肖：全部</option>
+                    <option value="鼠">鼠</option><option value="牛">牛</option><option value="虎">虎</option>
+                    <option value="兔">兔</option><option value="龙">龙</option><option value="蛇">蛇</option>
+                    <option value="马">马</option><option value="羊">羊</option><option value="猴">猴</option>
+                    <option value="鸡">鸡</option><option value="狗">狗</option><option value="猪">猪</option>
+                </select>
+                <div id="enemy-list"></div>
+                <div id="beast-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：章节目录（小说模式） -->
+<div class="modal fade" id="modal-chapters" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📖 章节目录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
+                <div class="chapter-progress-bar mb-3">
+                    <div class="progress-label small fw-bold text-muted mb-1">📍 当前进度</div>
+                    <div class="progress-track">
+                        <div id="progress-nodes" class="progress-nodes"></div>
+                    </div>
+                </div>
+                <div id="chapters-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：剧情回放（backlog） -->
+<div class="modal fade" id="modal-backlog" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📜 剧情回放</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
+                <div id="backlog-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：规则与机制（分态说明，等级表也在里面） -->
+<div class="modal fade" id="modal-help" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📖 规则与机制</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+<div class="modal-body">
+    <p class="text-muted small mb-3">你爱上了坠入人间的龙族公主璃月。为了将她救回，你跨越十二生肖世界，一路战斗与成长，最终直面龙王。下面分三部分：在地图上怎么走、在战斗中怎么出牌，以及升级、配卡和结局。</p>
+    <p class="mb-3"><input class="form-control form-control-sm d-inline-block" id="help-search" type="search" placeholder="🔍 搜规则：灯 / 气力 / 共鸣 / 碎片…" aria-label="在规则里搜一个词" style="max-width: 22rem"><span class="small text-muted ms-2" id="help-hits"></span></p>
+
+    <div class="accordion" id="help-accordion">
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help-map" aria-expanded="true" aria-controls="help-map">🗺️ 探索地图 · 走路、补给与前进</button>
+            </h2>
+            <div id="help-map" class="accordion-collapse collapse show" data-bs-parent="#help-accordion">
+                <div class="accordion-body small">
+                    <div class="help-plain">这一节只讲<strong>走路这件事</strong>：用方向键走，<strong>走进敌人那一格才开打</strong>，路上不会天降一战。看不远的地方是黑的，走过的地方才记得；<strong>🏮 灯让你看得更远，但灯只在这一界管用</strong>。开下一界的路靠<strong>村民给的 📜 路引</strong>，不是把谁打死。地上的东西：<strong>🎁 箱子与 🔥 篝火</strong>直接给补给；<strong>🌳 树、💧 泉、🎣 渔位</strong>要你站着 3 秒才出东西；<strong>💎 碎片</strong>按卡分别记着，攒够同名枚数去换那张卡。<strong>这款游戏没有「必须拿到某件东西才走得通」的门</strong>——绕路永远到得了王座，只是多花几十步。</div>
+                    <h6 class="help-h">🚶 走路这一手</h6>
+                    <ul>
+                        <li><strong>移动与开战：</strong>WASD / 方向键走动，<strong>走进敌人格子才会开战</strong>，没有随机遇敌。顶栏「🗺️ 探索中」切到关闭时，改由「▶️ 开始战斗」按钮进战——开着地图时同一个按钮是「🎲 遭遇刷经验」，从当前章节随机抽一只开打，不清点位、不计击杀、推不了图，只用来补经验。<br><strong>触屏是键鼠之外的另一手输入</strong>（窄屏那一套排版的定位见下一条「📱 窄屏有自己的一套排版」，下面写的动作都以键鼠为基准）：左下角推<strong>虚拟摇杆</strong>就是按住方向键；<strong>点一下地图</strong>，角色沿一条<strong>绕开墙、树、水</strong>的折线走过去——路上真有障碍它绕，不再顶着墙空走半秒。<br>两处实话：① 点的地方<strong>整片够不着</strong>（隔着一条还没开门的河）时，角色只走到<strong>最贴近那一格的这一侧</strong>就停，不会穿过去；② 走到半路撞上遭遇、开战、剧情或弹窗，这一条路<strong>当场作废</strong>，方向键交回给你——所以点地不是"排队执行"，它只是"朝那个方向持续按着"。</li>
+                        <li><strong>📱 窄屏有自己的一套排版：</strong>所有动作都只有"走一格、点一下"这一手，<strong>触屏和键鼠都能完成</strong>，没有哪一种输入独占的动作或门。<br><strong>窄屏有单独排版</strong>，四档各有各的摆法：<strong>手机竖持</strong>把舞台与手牌提到首屏、按钮放大到够指，地图那一屏<strong>读数贴顶、操作钮落到右下角拇指区</strong>（摇杆在左下，两边不抢位）；<strong>手机横持</strong>是「操机台」，敌阵与手牌常驻同一屏；<strong>平板</strong>走手机那一套的结构，再把卡面、日志与读数放宽一档；<strong>桌面</strong>沿用原来的键鼠布局。<br>上面的<strong>摇杆与点地折线</strong>就是这一套排版的输入侧。战斗视图里那枚「↻ 建议横屏 · 竖屏另有排版」因此仍是<strong>一句提示，不是承诺</strong>：横屏多把手牌与战场摆进同一屏，竖屏照样打完整场。真机上的<strong>帧率、摇杆死区、点地跟不跟手</strong>这三件<strong>不在游戏能保证的范围内</strong>——它们只能人眼验；键鼠那一手永远还在。</li>
+                    </ul>
+                    <h6 class="help-h">🧰 这一界发的家当</h6>
+                    <ul>
+                        <li><strong>👟 疾风跑鞋：</strong>每章的路上都藏着一枚，<strong>这一双只管拾起它的那一界</strong>——移动速度 ×1.5（140→210），<strong>不耗灵力，也不改变视野半径</strong>（但它要耗这一界的那口气，见下一条 <strong>🏃 那口气</strong>——那根条收的是气力，下面这笔收的是血，两件事）；<strong>出了这一界它就不跟着你走</strong>，下一界得重新找那一界自己的那一双（与 🏮 照妖灯同一条「出了地界就灭」的规则）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>但<strong>跑着踩进收费格，那一格的过路费按同一个 ×1.5 收</strong>：☠️ 瘴草 6%→<strong>9%</strong>、🦠 毒沼 8%→<strong>12%</strong>，而 🥾 泥泞本来就不掉血，也就无处涨价。跑得更快，但有毒的地面扣血也更多。要不要跑过去，先看这两样。上脚后默认就是奔跑：HUD 上的「🏃 奔跑 / 🚶 步行」按钮点一下换步态，<strong>按住 Shift 可临时反过来</strong>（默认奔跑时按住变步行）——用它切换奔跑和步行；这一界还没捡到鞋时，这个按钮根本不会出现。💨 <strong>轻身</strong>期间跑鞋那份力其实没有出（两者只取强的那一个），所以那段路<strong>不按奔跑涨价</strong>。同一界再拾第二枚会化作补给。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：鞋底沾了风神的口哨，可这哨音只吹得动自己那一界的地面——出了界，风就换别人家的了。</details></li>
+                        <li><strong>🏃 那口气（脚力）：</strong>跑鞋管<strong>能不能跑</strong>，这一根管<strong>这一界还有多少脚力</strong>——HUD 上那根「🏃 N/120」的条<strong>一直都在</strong>（步行也要付脚力，没鞋的界同样看得见）。规则三句：<strong>跑着每踏进一格耗 1 点；步行每踏进四格耗 1 点</strong>（走一格不扣，四格凑一步）；站住不动 <strong>2 秒</strong>后开始回气，<strong>每 0.6 秒回 1 点</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>扣到 0 进入<strong>「力竭」</strong>：默认步态翻回步行，此时连<strong>按住 Shift 也跑不动</strong>，移速 ×0.75（走也慢四分之一）——力竭是<strong>闩住</strong>的，回到 <strong>24 点</strong>（两成）才散；条上那句「· 力竭」与琥珀色边框就是它还在的凭据。</details><br>吃回来靠本界那枚 <strong>🍘 行路干粮</strong>：每章一枚、撒在探索的路上（不进迷宫，免得你为了一口饼绕远路），<strong>一枚回满 120 点</strong>，力竭一并清掉；<strong>🔥 篝火</strong>歇一脚也回满。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>气力满不满都先问行囊：<strong>还有一格就收进 🎒 行囊</strong>带走（行囊<strong>跨章</strong>，上限 9 枚；哪天想吃了，点 HUD 那颗 🎒，还的是<strong>你当下那一界</strong>的气力——把前几界省下的饼带进终章那张最大的图，可以省下后面找干粮的脚程；气力满着时它不会让你白吃）；<strong>行囊塞满了</strong>才看这一口值不值——气力不满就<strong>就地嚼掉回满</strong>，气力也满着才就地化作补给（气血与灵力各回 8%，与第二双 👟、第二条 🛶 同一条溢出口径）。跑光那一刻的那条话会<strong>顺带报一次方位</strong>——它还在你脚下这一格的哪一侧，朝那一头走几步就撞得见；<strong>只在那一刻报这一次</strong>，过后 HUD 那根条与图例都不常驻这句。本界那枚要是已经被你收走，那句就不报方位——<strong>收在 🎒 行囊里就改说这一句，气力还紧点 HUD 那颗 🎒 就吃得回来</strong>；已经吃过了就说这一界再没有一口回满的存粮了，往后只能站住歇气慢慢回。💨 <strong>轻身</strong>期间那份力本来就没走跑鞋的账，所以那 30 秒<strong>一格都不扣</strong>这根条。这 120 点是<strong>这一界的记录</strong>：进下一界重新给满，出了本界不跟着你走（与 👟、🏮、🎣 同一族「本章限时」口径）。</details><br>⚠️ <strong>两件事，别并成一句：</strong>这一根收的是<strong>气力</strong>；「跑着踩进收费格按 ×1.5 收过路费」那一项扣的是<strong>血</strong>，它一格都不走这根条。所以"力竭"不会让你掉一滴血，只是跑不动、走得慢；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>反过来，气力满着的时候乱踩毒草照样照价扣血。<strong>要不要跑</strong>由那枚按钮与 Shift 决定，<strong>跑多远</strong>由这根条决定。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：驿路上的人都在腰间系一枚干粮——风神的口哨吹得动鞋，吹不动人的那口气，气是自己省的。</details></li>
+                        <li><strong>🧺 本界风物（每章一枚、拾起即耗尽）：</strong>跑鞋是通用水件，这一枚是<strong>这一界独有的东西</strong>——它答的是这一界的短板，五种道具各有各的用处：<br>· <strong>💡 开眼</strong>（子鼠🕯️灶下残烛 · 戌狗🐾循迹爪印 · 辰龙🌕夜明珠）以你脚下为圆心把 <strong>7 格</strong>内（终章那颗 9 格）的妖雾一次撑开，写进的是「去过的地方」那一层，<strong>不必借灯也看得见</strong>；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>不过战败那笔「本章视野归零」会把它照开的雾一起漫回来——与照妖灯同进同退。</details><br>· <strong>💨 轻身</strong>（丑牛🧵辕下脱索 · 午马🏇追风鞍 · 酉鸡🎏振翮翎 · 亥猪🐗拱泥牙）约 <strong>30 秒</strong>移速 <strong>×1.5</strong>，而且<strong>这段时间烂泥拖不住你</strong>；它与跑鞋<strong>只取强的那一个、不叠乘</strong>，出了本界就散。<br>· <strong>🔥 一把火</strong>（卯兔🪓月中伐桂斧 · 申猴🏺燧石囊 · 寅虎🧨崩冈石火）白送一次放火：半径与 HUD 上那把火完全相同（普通火 2 格，靠近可用枯枝时 3 格），烧痕永久，<strong>唯独不扣这一界的火种额度</strong>。<br>· <strong>🧤 驱瘴</strong>（巳蛇🍶雄黄酒）一口苦辣下去 <strong>30 秒</strong>，这一界的瘴草与毒沼都伤不了你，也不把瘴气带进战斗——比篝火与本界物产自带的那 <strong>15 秒</strong>长一倍，专门留给<strong>毒沼横在去路上</strong>的那一界。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>它<strong>不烧草</strong>（那是🔥的活），也<strong>不扣</strong>这一界的火种额度。寅虎同样是致命档，拿的却是🔥而不是🍶：<strong>烧掉是永久的，酒劲是过路的</strong>——那一界的山岗你还要反复走。</details><br>· <strong>🥛 回补</strong>（未羊🥛酪浆；将来没配风物的新界也由它兜底）气血与灵力各回 <strong>35%</strong>。<br>两处规矩：<strong>落空不白拿</strong>——脚下没有成片的毒草可烧、或这一界的雾已经叫你看了个透，它就地化作一份补给；<strong>拾起即耗尽</strong>——与委托、妖洞同走「每章一次」的口径，取走了不会再长回来。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>它们为什么在：</strong>十二界的当权者各抗了一次令（令文与批注见「🎁 奇遇与 📜 敕令残卷」条），🕯️ 🧵 🪓 🍶 🏇 🥛 🏺 🎏 🐾 🐗 🧨 🌕 就是他们抗令之后手上剩下的那件东西，所以每章只有一枚，而且各答各的短板。</details></li>
+                    </ul>
+                    <h6 class="help-h">👁️ 看这张图</h6>
+                    <ul>
+                        <li><strong>🧭 图例：</strong><details class="help-lore"><summary>每张脸是什么（点开查）</summary>👾 杂兵 · 👹 妖 · 🛡️ 队长 · 🤴 / 👸 章节领袖 · 👑 生肖王 · 🚩 过所（上一界欠账的王）· 🎁 宝箱 · 🔥 篝火 · 🤝 箱笼（扎堆守藏：一圈同族守着一口，见「🤝 扎堆守藏」条）<br>· 🏮 照妖灯 · 👟 疾风跑鞋 · 🍘 行路干粮（回满这一界那口气；拾到的那一枚收进 🎒 行囊跨章带走，见「🏃 那口气」条） · 🎒 行囊（行囊里装着几枚 🍘 时才在 HUD 冒头，点一下吃一枚，见同条） · 🕳️ 妖洞石封（破封之后多半是镇洞妖守的门；戌狗那一界，封里是一段话） <br>· 📨 请战帖（每章一封，拾起收进行囊；顶栏那颗 📨 花一封点名叫阵，见「📨 请战帖」条） · 🥥🍐🍑🍋🍈🍇🥭🍅🍊🍠🔵🥝 树冠上那一枚果（十二界各结各的：🥥 灶角椰宝 · 🍐 埂上沙梨 · 🍑 月宫寿桃 · 🍋 石缝青榄 · 🍈 风口蜜瓜 · 🍇 云间野葡 · 🥭 林间青芒 · 🍅 篱边番茄 · 🍊 柴门柑橘 · 🍠 泽畔红薯 · 🔵 山岗蓝莓 · 🥝 云渊奇异果；挨着站住 3 秒摇一手，回 4% 最大生命，见「🌳 摇树 · 💧 掬水」条） <br>· 💧 泉眼牌（四邻挨着活水的干净格上那一枚，站上去 3 秒回 8% 灵力，每界两眼，见同条） · 🎣 渔位牌（养得活鱼的那片水边上那一枚，站上去 3 秒回 8% 最大生命，每界两处、一处一尾，钓过就灭，见「🎣 垂钓」条）<br>· 🧗 / ⚓ / 🎍 障带的三道闸口（🧗 崖口 · ⚓ 渡口 · 🎍 林口，五章三档材质；🛶 ⛵ 🚣 📏 ✂️ 就是它们的钥匙，见「🚧 障带」条） · ✂️ / ⛏️ / ✂️ 挂在障碍格上的工具脸（可锯的大树 · 可砸的巨石 · 可锯的湿柴，走近弹窗问一句「要不要用」，见「✂️ 砍树砸石」条）<br>· 🌸 本界物产（十二界各采各的，见「🌿 地段」条） · 🕯️ 🧵 🪓 🍶 🏇 🥛 🏺 🎏 🐾 🐗 🧨 🌕 十二枚本界风物（每章一枚的一次性道具，见「🧺 本界风物」条） · 🥾 / ☠️ / 🦠 这一界的地段（见「🌿 地段」条）<br>· 🦌 獐 · 🦆 野鹜 · 🐟 泽鲤 · 🐠 潭鲈 · 🐡 滩鲀 · 🦀 石蟹 · 🐢 渚龟 · 🦡 岩獾 · 🦊 赤狐 · 🦔 石猬 · 🦂 岩蝎 · 🐸 石蟾 · 🦉 夜枭 · 🦅 苍鹰 · 🐈 家猫 · 🦜 翠羽 · 🐦 灰雀 · 🐿️ 栗鼠 —— 界兽（不会伤害你的动物，只站在不收费的那几格上——水里那三张（🐟 🐠 🐡）站的那一格本来就是水，走不通，也从来不收费；其中 🦆 🦡 🦊 各认一档障带给自己那一界带路，见「🐾 界兽」条）<br>· 🏺 村民埋下的陶罐（委托一·寻物那一副的答案格，画面只留一格比别处新的土色、小地图不标点——那件东西要你自己算，不是给你指路） · ❗ 村民的委托（换钥 / 换路引）· 💬 走到跟前了，这一位现在说得上话（牌子变淡＝这一轮刚谈过，走开一步再回来） · 💢 守在原地等你的复仇者（游荡那一型脸上多一枚 📨：走近先问你接不接，不接它接着等） · 🔒 尚未解锁的王座。<br>· 日志面板每行最前面那张脸＝这一条是谁写的：⚔️ 战斗 · 🗺️ 地图 · 💬 剧情 · 📈 成长 · 💾 存档 · ⚙️ 系统。面板顶上那排按钮点一下＝只看那一类，点「全部」放回。</details></li>
+                        <li><strong>🌫️ 地图迷雾：</strong>你的视野只点亮周身约 5 格，走过的地方永久记得（画面变暗），没去过的全黑；敌人与宝物只有进入视野才现身，<strong>👑 王座与 🕳️ 妖洞隔着一片黑也只给你留一圈淡光指方向——脸、名字、阶位牌都要走近点亮了才现</strong>。可在「⚙️ 设置 → 🖼️ 画面与音效」里关掉。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><br>设定：<strong>这一层雾是封给你一个人的，不是这一界的天</strong>——和你擦身而过的那些界兽在你身边看得清清楚楚，只有你陷在里头（来龙去脉见「🏮 照妖灯」条）。</details></li>
+                        <li><strong>🧭 罗盘（小地图是道具，开局没有）：</strong>右下角那块小地图要<strong>赢来</strong>——路上会遇见<strong>🧭 罗盘匠</strong>（罗盘到手之前每界都在路上摆着盘），听完他那些话就跟他一局<strong>三局两胜的猜拳</strong>：赢了这枚罗盘归你，<strong>整局带着，换界也不掉</strong>；输了或打平不扣任何东西，走出搭话圈再回来就能重开。没有罗盘时那块位置写着一句来路，<strong>走过的路不画、视框不画</strong>；到手那一刻起，角上那张图才跟着你走过的路长出来。</li>
+                        <li><strong>🔍 地图缩放：</strong>HUD 上的「－ 1.00× ＋」，或<strong>滚轮</strong>（全屏态）、<strong>+ / - 键</strong>调档，<strong>0 键或点那个读数复位</strong>。缩放是<strong>连续的倍率，范围 0.1~5.0×</strong>：每滚一格／按一下 ± 就乘除 1.15，到底到顶自己钉死并把按钮置灰。基准是「这一模式原本的视野」——<strong>1.0× 就是默认样子</strong>（全屏=整图适配进浮窗之间的可用区，窗口=原始大小跟镜头走）。放大后镜头跟着你平移、不会拍出地图边界，右下角小地图的视框同步变大。<strong>缩放只是把格子画大画小，不看穿迷雾</strong>：视野半径按格算，跟缩放无关。</li>
+                        <li><strong>🏮 照妖灯（本章限定）：</strong>灯光撑开圆形光域，<strong>视野半径＝这一界持有的盏数＋这一档的加成</strong>（一盏 r1、两盏 r2……十盏封顶；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>教学界与常规界没有加成；带障带的五章里，未羊·申猴多照 2 格、丑牛·酉鸡·亥猪多照 3 格；终章多照 6 格（看的是<strong>每盏灯要照多少地</strong>，不是章名：丑牛·酉鸡·亥猪那三界图幅更大、灯却仍是七盏，每盏摊到的地反超了未羊·申猴，于是比它们多照一格）。<strong>每章撒几盏由本章的配点模板 × 这一界的图幅大小决定</strong>（第一章那幅小图按常规档 8 盏给；资源稀疏章基准 6 盏，摊在宽图上是 7 盏、摊在未羊那样长的山径上是 8 盏；群妖章与终章都到 10 盏封顶），<strong>灯多不等于看得清</strong>——终章是全场最大的一界，10 盏全点上、再加上本档那一截加成，才刚追平常规界那一档看得开的地面。击杀也只在未满十盏时可能掉灯；<strong>满十盏后再拾灯会就地化作补给</strong>（回复少量气血灵力）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：<strong>雾不是天气，是一道点着人封的刑</strong>——「敕第一界：封雾，使北来之人不辨南北」。令文点的是「北来之人」，也就是你：从北方人间界踏进来的这一个外人。<strong>这一界土里生养的都不在令下</strong>：🦌 獐认得水线在哪儿断，🦀 蟹白天凿洞、夜里爬上岸，🐢 渚龟数得清这一界站得住的干净草共有几处；连山里的妖怪都看得清脚下——<strong>它们看得见日头、看得见路、也看得见你</strong>。唯独你陷在雾里。</details><br>所以<strong>这地方有白天，是你看不见</strong>：头顶那轮日头照常在走，你是在大天白日里举着一盏灯摸路——你不是赶上了夜，你是被关在白昼外面。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>也正因如此界兽才报得出地形、带得了路、陪你猜得成拳：它们看得见，你才需要开口问它们。</details><br>灯为什么非得是「借」的：<strong>因为你没有这一界的籍，这地方的光不认你</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>十二生肖神社的香火借你破雾，是老庙祝掰下神坛那半炷香、替你顶上的那一份籍——香火离了神坛就不作数，<strong>出了本章地界灯自灭</strong>，所以每一章都得重新借、重新寻；<strong>满十盏后拾灯化作补给</strong>，是借够了、多余的不再给；<strong>战败视野归零</strong>，是这一界把借你的光收了回去。这一界的人在他背后添过灯：稀疏章原本只有 6 盏，地图扩大后才添到七八盏；终章虽然灯最多，地图却更大，十盏全点上再加本界加成，才追平别处的照明。<strong>终章另有一桩（十灯夜行）：</strong>那界的龙王借暗撑腰——<strong>每还有一盏本界的灯没亮起，他的攻与防就各浮 2%</strong>（十盏全点不着也不过 +20%：这是龙王的加成，一盏不捡照样能打，HUD 上会一路记着「云渊之暗 N/10」）。拾起一盏灯会<strong>就地照亮脚下 8 格</strong>的妖雾——那圈光也会在战败时消失，与照妖灯一样，不会给你永久留下一张亮地图；十盏讨尽，最后一战他只剩一身直立的鳞。</details></details></li>
+                        <li><strong>🔥 烟是第二张地图（只借十五秒）：</strong>一把火烧出去，除了<strong>永久的烧痕</strong>，原地还会立起一柱余烟——以脚下那一格为心、<strong>与火同一个半径</strong>，把那一圈的雾掀开 <strong>15 秒</strong>，最多同时留 4 柱（第 5 柱把最老那一柱挤散）。<details class="help-lore"><summary>📜 灯焰与余烟（可略过）</summary><strong>🏮 持灯放火时，新烟多罩 1 格、多留 5 秒</strong>（普通火烟 15 秒，持灯 20 秒；与枯枝合用时半径 3＋1＝4 格），<strong>灯本身不消耗</strong>，后来灯少了也不改已经升起的那一柱。</details>它<strong>只点亮「你现在看得见」的那一层，不会留在「你去过的地方」里</strong>：烟一散，那一圈照旧黑回去。这十五秒用来判断要不要绕路，<strong>不是一张永久亮着的地图</strong>——想记住一片地方，还是要靠灯。换界、重开、以及那笔「战败视野归零」，烟都跟着一起清。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：封雾那道令点的是人（见「🌫️ 地图迷雾」条），火头一起来，这一小片天先顾着烟、顾不上你——给你的是一小段空子，不是免罪的通行证。想看清一片地有两条路：捡一盏灯，跟着这一界走；烧一把火，只跟着这十五秒走。</details></li>
+                        <li><strong>🌿 火种×枯枝（每章一簇）：</strong>树下看得见一捧枯枝。站到它附近放火，若真能把<strong>普通火 2 格外的一圈草</strong>也烧着，这一把火就扩到 <strong>3 格</strong>，仍占本章一把火种；没有外圈可烧时不消耗枯枝。用过的枯枝不再长回来，免费天火也遵守同一规则。C1 洞内不放火，也不接这条组合。</li>
+                        <li><strong>💢 烧过的地它记着：</strong>这一界烧成灰的格子记在它名下——你走近界兽时，<strong>草上与水边那两族</strong>会在那句话尾巴上补一句：这一界有多少格收费的地成了灰（<strong>按当前烧掉的地算</strong>）；<strong>水里那三张不接这话</strong>——水底下没有草可烧。灰不算毒，界兽照样踩得，所以这句报的是<strong>你清掉了多少收费的地</strong>，不是它记仇。说完的那一句会一并进「🐾 它说过的话」那一栏。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：这一界的兽数得比你还清——你把收费的草烧成灰，它们踩上去就少收一次脚钱，顺口就替你报了。</details></li>
+                        <li><strong>🌫 雾里替你点灯：</strong>当<strong>这一界的视野半径是 0</strong>（一盏灯没捡、也没别的东西撑眼）、人又在原地<strong>站满 8 秒</strong>，<strong>八格之内最近的那只界兽</strong>会踩着干净草凑到你脚边，把嗓子压得很低，报出<strong>还没捡的那一盏最近灯</strong>在你的<strong>哪个方位、隔几步</strong>（方位是八个方向，步数是横竖加起来的格数，两者都读场上的真坐标），说完抹抹嘴回自己那一格蹲下。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>请得动的只有「不躲人、又踩得到岸」的那几只</strong>：会躲的一站近就散，水里的过不了自己那一洼。<strong>这一界的灯都捡完了，它就改报离你最近、还没开的那只箱子的方位</strong>（同一个姿势、同一句口径，只换了目标；箱子是场上的真实记录，开过的就被摘走了）；<strong>灯和箱子一样都不剩时一个字都不说</strong>（指一样不存在的东西比沉默更坏），凑到跟前那一瞬目标正好被你收走也一样闭嘴；隔着一道水迈不到你跟前，它也不报——总得让你走得了它说的那条路。报完<strong>冷却 30 秒</strong>，同一时刻只许有一只在路上；开战、走动、剧情卡压屏、弹窗挡着这四种时候一概不请。<strong>它不跟你走、不打仗、身上没有一行战斗数值、也不给你留一张地图</strong>——留在档里的只有图鉴那一栏「🐾 它说过的话」。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：这一界土里生养的都看得见日头、路、和你，唯独你被关在白昼外面（「🏮 照妖灯」条）。所以分不清东南西北的时候，<strong>问身边那只畜生</strong>是这里唯一不用借、也不用还的光。站着三秒会触发 👀 蹲看；等满八秒，界兽才会主动来指路。</details></li>
+                    </ul>
+                    <h6 class="help-h">🧱 障碍、门与会咬人的草</h6>
+                    <ul>
+                        <li><strong>🗝️ 铜生肖钥 → 🕳️ 妖洞石封：</strong>钥匙不再躺在路上——小妖弄丢的铜钥都押在各章的生肖村民（头顶 ❗）手里：<strong>先搭话接下委托，再回去复命即得钥</strong>——复命那一刻村民还往你手里塞一把碎晶当谢礼（<strong>💎 蓝档某张卡碎片 ×2＋紫档某张卡碎片 ×1</strong>，每章一次，具体是谁看日志）。<strong>走到他四周任意一格就自动开口</strong>，不用踩点、没有按键：头顶 💬 亮着＝这个距离说得上话；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>牌子变淡＝这一轮刚谈过，走开一步再回来他才再说。<strong>对话读到最后一句才算数</strong>：中途按 Esc 只是收起，<strong>不接单、不交钥、不换路引</strong>，跳过也能在日志回看复命台词。</details><br>委托一有四副面孔（接的那一刻随机定）：<strong>要么在本章斩满 3 只妖怪，要么替村民采满 3 标本界物产</strong>（只数接单之后亲手采下的；十二界各采各的，子鼠🥜、申猴🍌、戌狗🦴……详见「🌿 地段」条）；<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>要么听他半句地形话，自己算出那一格新土去挖 🏺</strong>（话里给的是「挨着水的那几处干净草」这类特征＋这样的草共有几处＋离村口几步，题眼是「最远的那一处」，走近了看土色——没有一个方位词）；<strong>要么挨着他点名的那一只界兽站住三秒 🐾</strong>（借的还是蹲看那一手，不新开按键）。后两种要这一片山野里确实有地方可做：埋不了东西、或这一界没有不躲人的界兽，就改用前两种，<strong>不会交给你一张做不了的单</strong>。挖着、蹲着那句话说完，回去复命同样换这一界的铜钥。持钥走到石封妖洞（小地图上的紫点，迷雾也遮不住）<strong>第一次贴上去它只报价钱，不动你的钥</strong>：石封上的铜纹认得手里这把钥匙，会先把守在洞口的是谁报给你听——<strong>再贴上去一次才算付钥开封</strong>（跟砍树砸石一样，先问一手）。石封一碎，<strong>多数界那头镇洞妖就堵在洞口</strong>，宝物在它身后的黑暗里——<strong>打赢它才结清</strong>；<strong>唯一的例外是戌狗那一界：封里不站妖，站着一段话</strong>——付完钥当场结清、洞藏照发，那段话就在碎裂那一帧念给你听（🐕 守了三百年门，头一回有人肯推开门听他说完），<strong>必出紫/橙档三选一</strong>（紫要 10 级、橙要 16 级才发得出，等级未达门槛就照数折低一档，弹窗上写的是折算后的实际奖励）外加一份厚补给。<strong>这三档给的是一捧 💎 碎片，不是整卡</strong>（一次 1 枚；碎片是<strong>某一张卡自己的</strong>，蓝 2 / 紫 5 / 橙 3 枚合成对应的那张卡）。战败、读档、重进本界它都守在原地，这一仗<strong>不会被 ⚡ 碾压秒杀代劳</strong>，也<strong>不占这一界野怪的分档限量</strong>；钥匙付的是开封那一手，用完即失，带不出本章。</details></li>
+                        <li><strong>🌲 地貌：</strong>每章有自己的栖息地（灶下洞穴、稻埂水田、月宫桂甸、阴湿地宫、风驰草原、云中山径、果木密林、农家阡陌、村口土屋、泥浆泽国、林莽山岗、云渊天堑）。树、石、水<strong>只挡走位，不给任何攻防数值</strong>——障碍只会逼你绕路，多走几步而已。<strong>只有草不再是纯装饰</strong>：这一界的草丛带着地段特性，见下条。<strong>🏹 还有一处：</strong>开战那一刻你站的那一格若三面被墙／树／水／图边围死（可走四邻只剩一格），<strong>退无可退反而抢得先手</strong>——那一场起手多摸一张（只加这一场，下一场重算）。</li>
+                        <li><strong>🚧 障带（只有五章有，三种材质）：</strong>这一族是<strong>全项目唯一一道真封路</strong>。丑牛 · 未羊 · 申猴 · 酉鸡 · 亥猪各横一道<strong>纵贯全图的带</strong>（水／绝壁／密林），把这一片区域切成东西两半，出生点在这半、王座在那半。它们都由这几部分组成：<strong>带</strong>（过不去的那两列）、<strong>闸口</strong>（压在通往王座那条脊线上的门）、<strong>缺口</strong>（永远走得通的那一处）、<strong>钥匙</strong>（本界野地里的那件东西，<strong>一定在带这一侧</strong>）：<br>· <strong>🌊 水带</strong>——⚓ 渡口，缺口是<strong>浅滩</strong>，钥匙 🛶 埂上独木舟（丑牛）· ⛵ 阡陌轻舟（酉鸡）· 🚣 泽国木筏（亥猪——<strong>这一界的筏是破的，得先替修筏人锯够木头</strong>，见「✂️ 砍树砸石」条）<br>· <strong>🗻 岩带</strong>——🧗 崖口，缺口是<strong>山坳</strong>，钥匙 📏 石径云梯（未羊）<br>· <strong>🌳 林带</strong>——🎍 林口，缺口是<strong>兽径</strong>，钥匙 ✂️ 果林短锯（申猴）<br>拾到钥匙走到闸口把它架上／锯开，这一界的门就此常开——<strong>这道门跟着这一界走：出了本界不带着走，下一界的闸口得另找一件钥匙</strong>（同一界再拾第二件化作补给）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>但这道门永远不是死局：</strong>带上永远留着一处缺口（离闸口至少六行，小地图看不出差别，走近才知道过得去），<strong>不拿钥匙也照样到得了王座</strong>，代价是绕那一大圈——实测水带开门 48～50 步、绕行 60～83 步（每片省 12～34 步），岩带开门 51～55 步、绕行 66～85 步（省 14～30 步），林带开门 51～57 步、绕行 65～89 步（省 10～36 步）。<strong>绕行要付两种代价：</strong>水带那三章的地段都是 🥾 泥泞，绕过去付的是<strong>脚程与时间，不是血</strong>；岩带与林带开在未羊／申猴，那两界的草是 ☠️ 瘴草，最短的那条绕行路线会踩上 <strong>1～3 格</strong>（约 <strong>6%～18% 最大生命</strong>，与脊线收费同一道 ≤3 格上界）——<strong>水带只费脚程，岩带与林带还会掉血。</strong><strong>致命档（🦠 毒沼）永远不与障带同章</strong>，否则绕路可能直接要命，这道门就失去意义了。<details class="help-lore"><summary>📜 补充说明（可略过）</summary></details><br><strong>它们为什么在：</strong>水不是这一界自己涨的——<strong>是东海龙王一道敕令放的</strong>（丑牛「放水」、酉鸡「复灌水」、亥猪「散水为泽」）；未羊那道是「使其草皆毒」，他把毒草只许生在背风处，自己拿一道绝壁把羊圈和外头隔开；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>申猴那道是「毒其林，焚其书，使行路无凭」，于是林子挤成了一道墙。令文抄在 <strong>📜 敕令残卷</strong>里，见下条。接令的那五位不肯让族人整日泡在水里、也不肯让人拿命去试那条径，各留下了一个缺口和一件开闸工具。<strong>钥匙是这一界的人替你留下的，不是龙王。</strong></details></details></li>
+                        <li><strong>✂️ 砍树砸石（一次性道具开路）：</strong>只有三界有这手——<strong>申猴</strong>拿「果林短锯」✂️ 锯倒林障格、<strong>未羊</strong>拿「锤凿」⛏️ 砸开岩障格、<strong>亥猪</strong>拿野地里捡的「短锯」✂️ 锯修筏的木料，一片区域最多 <strong>2 处</strong>，而且只挑实测绕行比直路多 <strong>8 步以上</strong>的障碍下手（凑不足这个数，地图上就不会出现这件工具）；<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>亥猪的锯是例外</strong>——它锯的是修筏的料，不论省几步、只按挡不挡路收，照样只挑最挡路的两棵挂脸，<strong>而且这把锯不会消耗</strong>：猴界和羊界的工具用一次就少一次，猪界的锯留在手里，倒下的木头才计数。走近挂着工具脸的格子，弹窗先问一句「要不要用」：正文里那句「绕过去得 N 步」是按这张图实际算出来的；关掉弹窗＝先不用，走开一步再回来它才问下一轮。<strong>锯的账要算清：它就是开 🎍 林口的那一把</strong>——锯了这棵树，闸口就没得开，只能去循兽径（这正是「一次性道具」这道题）；未羊的 ⛏️ 与 📏 云梯倒是两件事，互不抢，但每用一次少一块，手里只揣一套，第二套落地就地化作一团暖意。<strong>亥猪的 ✂️ 另有用处</strong>：这一界的锯不开闸口，开的是 <strong>🚣 泽国木筏</strong>——那副筏子拾得起、架不开，底是烂的；把本片标着 ✂️ 的树锯倒、木头抱去给<strong>亥厨子</strong>，他换一副新底，⚓ 渡口才认这叶筏。要锯几根不是价签，是这一片标出来的树数——修筏人当场替你数。<strong>开出来的永远是捷径，不是唯一去路</strong>：敕令铺的障带格（水／绝壁／密林本体）砸不了也锯不动，不能靠拆障带绕过闸口；不砍不砸、不去修猪界那叶破筏，绕着走照样到得了王座。</details><br><strong>🧩 刻痕认得兽话（多一行译文，不多一道闸）：</strong>申猴那棵树、未羊那块石，<strong>若这一界你听过带路的那一只开口</strong>（林口归 🦊 赤狐、崖口归 🦡 岩獾），弹窗正文尾巴上就多一行——把障碍上那行刻痕跟它先前念过的<strong>那一句原文</strong>对上号，顺带报出你这一锯省下几步。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>没听过照旧一个字不多</strong>；亥猪那把锯永远没这一行（它那一界没有认树的引路脸，对不上就不说，宁可少一行也不编一句）。这行只是提示：<strong>不锁门、不挡路，也不改变工具消耗</strong>，三种工具的规则和上文一样。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：龙王禁的是伐与破，没禁人给自己开路——锯缝里的树脂、錾尖上的羊膻味与筏底新换的那几根木条，就是这三界的人自己动过手的证据。</details></li>
+                        <li><strong>🌿 地段（这一界的草会咬人）：</strong>每一界的草丛里带<strong>一档</strong>地形效果。它<strong>只落在草格上</strong>，所以<strong>地段只会拖慢或扣血，不封路</strong>：硬障碍（树/石/水）永远绕开石板主脊（从出生点通往王座那条被护住的廊道），窄喉与死路也不铺——经过草格时才生效，不会挡住去路。真正拦路的只有那五章的 <strong>🚧 障带</strong>：它是地貌层刻意压在脊线上的水／绝壁／密林（见上条），而连它也留着一处缺口可绕。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>地段整片整片地给</strong>——一片草要么整片干净、要么整片成毒（只有末尾补齐份额的那片才截一段还连着的），所以 🔥 一把烧掉的是脚下一整片、🧤 撑得过一段路。<strong>而且越往后越整块</strong>：第七界（申猴）往下草甸本身就更粗，地段常常是<strong>一整块</strong>压在图上，最大那一片少说十几格——前六界仍旧是小片，越往后的章节，草甸通常越大，地段也常连成一大片。<strong>但草在致命的那两章可以铺上主脊</strong>（只有巳蛇、寅虎开了这一手）：地段只认草格，草上不了脊线，毒就永远压在旁边拦不住去路，毒草就威胁不到去王座的必经路。有些毒草会<strong>横在你必经的路上</strong>：绕开只花脚程，硬闯就要付血，而<strong>出生点与王座门口那一圈十字仍旧寸草不生</strong>（开局第一脚与门前台阶不该收费）。三档：</details><br>· <strong>🥾 泥泞</strong>（丑牛 · 酉鸡 · 亥猪）踩进去移速 <strong>×0.2</strong>（只剩五分之一的脚程），若在这片草里开战，开场带「闪避 −18%，3 回合」。它不掉血，也<strong>不吃驱瘴</strong>——那是地的问题，不是你身上的伤。<br>· <strong>☠️ 瘴草</strong>（卯兔 · 未羊 · 申猴 · 辰龙）<strong>每踏进新的一格</strong>掉 <strong>6% 最大生命</strong>，<strong>最低只掉到 1 点——它疼，但不负责把你走死</strong>；同一格里来回蹭不重复扣，开战时开场中毒（每回合 5%，2 回合）。<br>· <strong>🦠 毒沼</strong>（巳蛇 · 寅虎）<strong>每踏进新的一格掉 8% 最大生命</strong>，而且它不像瘴草那样给你留 1 点底——<strong>踩够了数就是真的死</strong>，而且<strong>按战败结算</strong>——烧掉当前经验的一成、同伴抽两张续航卡急救、随机滑落 1 张卡、本章视野归零、退回安全点，<strong>和战斗里战败一样，一项都不少</strong>；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>开战时开场中毒（每回合 6%，3 回合）。</details><br><strong>🏃 跑着踩进这两档收费格，那一格的过路费 ×1.5</strong>（具体数字见上面的 👟 疾风跑鞋条）——干净草与 🥾 泥泞本来不收钱，也就无处涨价，所以这条规则只在有毒的章节生效。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>⚠️ 这一项扣的是血</strong>，与 HUD 上那根「🏃 N/120」的<strong>气力</strong>条是两件事，各记各的（见上面的 🏃 那口气条）：跑光那口气不会少一分血，血掉得再狠也不扣那一步气力。</details><br><strong>子鼠 · 午马 · 戌狗三界没有地段</strong>，只有草可采。致命档只给灯火最足的两章（巳蛇、寅虎各撒满 10 盏照妖灯）——<strong>看不见却能要命的地方不该存在</strong>，所以终章辰龙虽然每盏灯要摊开全场最远的一片地，拿到的是不杀人的瘴草。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>地段伤害只按百分比、不乘章节系数</strong>：百分比已经会随你的最大生命成长，不再额外按章节放大。</details><br><strong>反制有四件：</strong>① <strong>🔥 篝火</strong>与<strong>本界物产</strong>都附赠 15 秒「🧤 驱瘴」——这段时间瘴草与毒沼伤不了你，也<strong>不会把瘴气带进战斗</strong>（巳蛇那一枚 <strong>🍶 雄黄酒</strong>把这一档直接拉到 30 秒）；<br>② HUD 上的 <strong>🔥 放火 N</strong> 以你脚下 2 格为半径把成片地段草<strong>永久</strong>烧成灰（只烧带地段的那片草，不误伤可采的；<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>烂泥也烧得动</strong>——烧开的那一片不再拖脚），<strong>这一界的火种按毒量与草片给一到三把</strong>：毒多、又散成好几片的界才给满三把，毒少或毒挤成一两大坨的界只给一把——像「未羊」那样全章才二十来格毒的界只给一把火，先烧哪一片由你决定；<strong>火把数量永远不够烧遍每一片草</strong>；烧过的地方读档、换章再回来都不长回来；<strong>踩在烧成灰的那几格上既不收费、也不记步行零头</strong>（毒草都清了，脚下也轻一点；可它也不替你抹掉已经凑出的半口气——走过一片灰不等于白送一格）；</details><br>③ <strong>本界物产的株数跟着这一界的图幅走</strong>（常规界与教学界 4 株、比默认宽一档的界 6 株、再宽一档的障带界 7 株、终章 9 株），彼此隔着几步，走近即采，回 <strong>12% 最大生命</strong>外加一份驱瘴——它按界换脸：<strong>子鼠🥜灶下花生、丑牛🌾埂上稻穗、卯兔🌸月宫桂华、巳蛇🥚地宫蛇卵、午马🍃草原青艾、未羊🍀云中苜蓿、申猴🍌林间灵蕉、酉鸡🌽农家玉蜀黍、戌狗🦴柴门枯骨、亥猪🍄泽国山菌、寅虎🍁林莽霜叶、辰龙⚡云渊雷髓</strong>，村民委托的验收与 HUD 上的复命计数都按本界这一样的名字与量词说；<br><strong>🌾 灰肥</strong>：这一界烧过的地段不白烧——此后每采一株按烧过的格数多回 <strong>0.5%</strong> 最大生命，至多 +<strong>5%</strong>，灰只算本界、换界就清；<br>④ <strong>🍃 抗瘴</strong>是物产独有的第二档：驱瘴那 15 秒一过，药效还在——<strong>地段伤害只吃三成（×0.3），直到 40 秒耗尽</strong>，进战斗时带出去的那份毒也按同一乘数折减。<strong>泥泞不吃这两档</strong>（它本来就不掉血，滑的是地不是伤）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>脚下是哪种地形、驱瘴或抗瘴还剩几秒，HUD 上有一行实时读数；毒格在画面上有<strong>底色＋同档边界的亮线＋带亮边的角标贴片</strong>（致命档的角标还会呼吸），小地图另给一档配色，<strong>你脚下那一格始终套着一圈亮框</strong>，<strong>但迷雾照旧遮格</strong>——没点亮的地段你一样看不见。</details><br><strong>这三档从哪来：</strong>泥泞是东海的水退下去留下的（见上条），瘴草与毒沼是往龙脉灌混沌灌出来的。令文一句一段，抄在十二卷 <strong>📜 敕令残卷</strong>里；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>每一界的当权者都在自己那卷的纸尾留了批注，记着这一界因这道令受了什么苦。🔥 能烧草，是因为火种从龙息余温里抢来，每界只余一到三把。</details></li>
+                    </ul>
+                    <h6 class="help-h">⛰️ 山野里的住客与野味</h6>
+                    <ul>
+                        <li><strong>🐾 界兽（会动、但不打仗的那些）：</strong>每一界的草里住着<strong>一到五只不会伤害你的动物</strong>——🦌 獐 · 🦆 野鹜 · 🐟 泽鲤 · 🐠 潭鲈 · 🐡 滩鲀 · 🦀 石蟹 · 🐢 渚龟 · 🦡 岩獾 · 🦊 赤狐 · 🦔 石猬 · 🦂 岩蝎 · 🐸 石蟾 · 🦉 夜枭 · 🦅 苍鹰 · 🐈 家猫 · 🦜 翠羽 · 🐦 灰雀 · 🐿️ 栗鼠。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>几只由这一界的图幅决定</strong>（灯与补给也按图幅调整，但各自算法不同：教学界与常规界四只，丑牛·未羊·申猴·酉鸡·亥猪那样宽的界五只，终章也五只——可它那一界实在大，每只摊到的地仍是全场最稀，所以「终章最空」现在是摊得开，不是没东西）。它们<strong>不开战、不占野怪名额、身上没有一行数值</strong>（能拿走的是 ✊ 猜拳赢来的碎晶；图鉴里「这一界见过哪几张脸」只是记录）：踩到它脚边也不会进战斗，它更不会替你把宝箱挤掉一手（碰在一起时只处理一件事，它会为你让路）。<strong>它们只站在不收费的格子上。</strong>看它站在哪儿，就知道那一格安全；<strong>它站着的那一格，你不必绕</strong>。</details><br><strong>它还会把脚下那一格讲给你听</strong>：挨着一只<strong>不躲人</strong>的界兽站住别动三秒（用的就是 🎣 那个「人没动」的三秒，不新开按键），它就报自己的家底——水里的报这片水连通几格、靠得住的岸几处、够不够养一条鱼（不够它就明说）；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>水边的报往哪一步就是水、那一片有多大，<strong>🐢 那一格还多报一句「往哪边走几步、才有一片养得活鱼的大水」</strong>（那个步数与那片水的格数都是引擎从它脚边现量的：走不到它就不说，这一界连一片活水都没有时它只报家底、不给你编方位）；草上的报四邻里它踩得的哪几步、要收费的几处——<strong>它踩得的那一步，你跟着走就不吃亏</strong>。每只一界只讲这一次，讲过就不再开口（它们偶尔开口，不会一直催你）；<strong>🐢 渚龟那一格上还藏着一手彩蛋</strong>：它报完家底会顺手邀你猜一手（走的还是✊ 那副手势盘、蹲看那个时机，既不新开按键也不新开时机），赢的那一句是这一界水边可站的地方一共有多少——<strong>站得住、又挨着水的干净草一共几处</strong>（按当前地图计算，与决定它站哪儿时用的是同一份可用格子）；输了它只把脖子缩回壳里，换一句「等下一界再来寻我」。<strong>这一手与战斗无关</strong>，赌的是这一句提示——外加赢家那一片碎晶（界兽唯一会给的掉落）。<strong>界兽这一手是三局两胜</strong>（一局定胜负太看平局运气，而它一界只邀你一次）：平局不记分、先拿下两局的算赢，<strong>最多五手封顶</strong>（打满五手还没人拿下两局，就按谁拿下的局数多判），弹窗按完每一手都把当前比分重报一遍——赢面因此从一局的 1/3 抬到约 45.7%（243 条手序穷举：111 赢 / 111 输 / 21 平）。<strong>野怪那一手与 🤝 守藏那一手照旧一局定。</strong><strong>赢下整场以后它还会顺口报一件你还没到手的东西的方位</strong>：一只没开的箱子、一眼没饮的泉、一棵没摇的果树——取脚下最近的那样；泉与果的配额满了、那棵摇过了、或者三样都到手了，它就一个字不多说。</details><br><strong>🐢 与 🐸 那两张脸的第一手有规矩</strong>（只锁第一手）：龟自己那句「我出手慢」就是这一式——第一只伸出来的必是 <strong>✊ 拳</strong>；蟾那一蹲掌心贴地，必是 <strong>✋ 掌</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>邀局那句赌注里<strong>当场把这一式念给你听</strong>，第二手起回真随机，所以背得下第一手、背不下整场：认得这一式的人赢面再抬一档到约 <strong>72.8%</strong>（第一手必中之后剩下四手 81 条序穷举：59 赢 / 18 输 / 4 平）。<strong>水里那三尾没有这一式</strong>——它那句「你踩不到我这一片，那就只能靠猜」是实话，不是没写全。</details><br><strong>🐸 石蟾那一格上是第二手</strong>：走的还是那副手势盘，赌的却是<strong>另一个数量</strong>——这一界能落脚的干净草一共多少处（不挨水的那些也一起算进来），与龟报的水边数量各说各的；<strong>它这一蹲本是替地气守阵脚，输了不挪，赢了也不挪</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>水里那三张（🐟 🐠 🐡）上是第三手，也是第一项「一族共用」的记录</strong>：它们报的是<strong>这一界的水面情况</strong>——养得活鱼的水一共几片（够 9 格、又挨着岸的那几片，与撒它们落点用的是同一个筛），与龟那句水边、蟾那句草上各说各的；<strong>三张脸说的是同一句话，因为它们共用这一信息</strong>（猜拳时可以先点物种，找不到再点整族）。会躲的那几只轮不到它开口：🦀 石蟹的钳子再贴题，你一站近它也会跑开。<strong>两族凑在同一处还会演一小段</strong>（🐟 与 🦀 打照面那种）：<strong>同框的距离与它们在地图上的落脚间距相同，不另设门槛</strong>。只有一句话和一圈涟漪，<strong>谁也不会因为这段演出挪位置</strong>，站哪儿仍按各自族群的规矩。</details><br><strong>水里那三张脸（🐟 泽鲤 · 🐠 潭鲈 · 🐡 滩鲀）是这一族里不站草的那几张</strong>：它们待的那一格是水——水本来就走不通，也就从来不收费，所以它们给的不是「这片草安全」，而是<strong>这一片水深得住</strong>（能养鱼的水片至少 9 格，并且挨着岸；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>一小洼雨水不算数）。走近时 🦌 🦉 🦅 🐈 🦜 🦡 🦊 🦔 🦂 🦀 会让开（跑得比来时快，但你追得上），🐸 石蟾与 🐢 渚龟蹲着不动——前者鼓个泡、顺便伸手邀你猜一手，后者连脖子都懒得抬（除非刚报完家底），🐟 🐠 🐡 照旧在自己那一片水里游，它们不躲人——玩家踩不到水，它们也不会因为你靠近就躲开；<strong>也正因为不躲人，那三张脸同样站得住那三秒，所以它们也邀得了一手</strong>（下面那句第三手）。<strong>每一界至少留一只会让开的</strong>——贴脸让开这一手连新手第一界都该学到，所以不会让哪一界只剩蹲着不动的那一只；反过来 <strong>🐸 石蟾不保证每一界都在</strong>：数量上限若被会跑的占满，它就可能不出现（目前它在<strong>子鼠·丑牛·卯兔·巳蛇·戌狗·寅虎·辰龙</strong>七界）。<strong>四面是石是水、或者剩下的草金贵得不许它踩时，它只在原地跺一脚——它宁可不动，也不肯踩进毒里</strong>：所以这一界的草被烧光之后，这一界就没有兽（<strong>它们不占存档里的位置</strong>：此刻站在哪一格、让没让开，出了本界就消失；只有一份按界记的「这一界有过哪几张脸、你见着了几张」跟着整局走——记的是脸，不是坐标）。<strong>🐟 那一条对应的话是「它们从不上埂」</strong>：两片水之间隔着的那一格它们不踩，所以只绕着自己落点那一片打转；它们<strong>也不引路</strong>——水里有鱼不等于水带能走，缺口那一句仍然只有 🦆 说得出。</details><br><strong>🦀 石蟹与 🐢 渚龟是「水边」那一族</strong>：它们站在不收费的那几格草上（所以那句「它站的那一格你不必绕」对它一个字都不必改），多出来的半句是<strong>「这一步踩得住，而且一步就是水」</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>这一族与 🐟 的分工是两句话——<strong>鱼挑水片</strong>（≥9 格才摆得出），<strong>水边那两张连两三格的水洼都认</strong>，所以它们去得了养不活鱼的那几界（以午马为例：八片区域里凑不出一片 ≥9 格的水，蟹却八片都撒得出；未羊山径旁的小渚也大多养不活鱼（八片里只有两片凑得出养得活鱼的水），龟却在八片里落得到七片——剩下那一片整片寻不出一格挨水的干净草，它就不在那儿，因为「一步就是水」是它这张脸的全部内容）。它们<strong>也不引路</strong>：<strong>挨着水不等于过得去</strong>，缺口那一句仍然只归 🦆 一只。<strong>这一族里「挨水」与「躲不躲人」是两件事</strong>：🦀 惊得散，可它的「让开」也只在这同一圈里挪——<strong>水边那一圈常常窄到一格</strong>（实测午马 0~2 格、酉鸡 0~1 格），圈里没有落脚的草时它照旧原地跺一脚；<strong>🐢 干脆不躲</strong>，人来人往它都趴在那一格晒壳，所以它的牌上写的是「蹲着不动 · 站在水边 · 人来也不躲」。两件事合起来的意思是：<strong>「每一界至少留一只会让开的」那句保底不由这一族承担</strong>，现在由生成规则保证：每一界都留着一只<strong>不靠水边、放开脚步就能跑</strong>的。</details><br><strong>🦉 夜枭不认章名，只认这一界的灯摊不摊得开</strong>：<strong>每盏灯要照的地面太大就算暗界，它才啼</strong>（目前在丑牛 · 未羊 · 亥猪 · 辰龙——都是 🏮 稀疏章或终章），摊得开的界没有它——巳蛇·寅虎同样撒满 10 盏，可它们的图小，每一盏照得过来；<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>它被惊起来时会报出这个读数</strong>——「这一界每一盏灯摊得到 N 格的黑，灯照不满我才啼」，这个 N 与判断它会不会出现时用的是同一个当前读数。暗处的位置若已占满，本界最后一只不引路的住客就得挪位置，<strong>引路那几只一定会留下</strong>（现读没有一界超额）。</details><br><strong>引路那三只只跟着障带走</strong>（水 🦆 野鹜 · 岩 🦡 岩獾 · 林 🦊 赤狐）：每一只都不肯走这种地形最难走的那一面（下水踩浅的湿脚处／爬光滑的绝壁／钻挤死的密林），于是它永远挑<strong>这一岸最靠本界缺口</strong>的那片草待着——水带是浅滩、岩带是山坳、林带是兽径，跟着它走的方向就是空手也走得通的那条路。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>但<strong>路还是那条路，几十步一步也不会少</strong>：它只是把本来就存在的去处指给你看，渡船那一手省不掉，也便宜不了绕行这条路分毫。走近时它会当场把这一句说出来，方位按这一片算（缺口在闸口的上方还是下方）。</details><br><strong>🐾 跟一段路</strong>：引路那三只被蹲看请动之后，愿意陪你走一段——只踩<strong>不收费的干净草</strong>，毒、水、石一律不跨，过不去就停在最后一格草上等（同一处只念一次）；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>拉开九格以上算跟丢，满 <strong>60~80 格</strong>（按你换过多少格记）自己收脚。<strong>借一步</strong>：跟着走的这一段里，走到它同一格站着不动，可以陪它歇一脚——<strong>气力回满</strong>、<strong>驱瘴 15 秒</strong>；每段只给一次，换界或刷新即散，两样本来就满着时它先不结算（等真用得上再来）。它自带<strong>两格视野</strong>，跟着走时替你把脚下那圈雾点亮（当前可见与记忆两层一起写，不借你的灯）。<strong>它落过的每一格会留一枚爪印</strong>，约 2.6 秒自己淡掉、左右脚交替，走快了连成一串跟脚的印；<strong>黑暗里不显</strong>——视野外的那几格不揭印，免得脚印抢在灯前面报路。<strong>不参战、不掉落、不记入图鉴</strong>：换界或刷新即散，只有引路那三只会跟上，别的界兽蹲完仍站在原地。</details><br><strong>🐾 搭话与 👣 跟走（这一族仅有的两个按键）：</strong>身边<strong>六格</strong>内有<strong>不躲人</strong>的界兽时按 <strong>E</strong>，它当场把蹲看那一句念给你听（不必再站三秒），每只每界只搭一次；会躲的那几只不接话（🦀 那一族一站近就散）。按 <strong>G</strong> 锁定身边最近的一只界兽，<strong>玩家自动朝它走</strong>——它走哪儿你跟哪儿；<strong>拉开九格、换界、开战、或你自己按方向键</strong>都当场解除（跟丢会留一句账）。跟走期间<strong>它每走 6 格掉 1 枚 💎 碎晶</strong>（蓝档，落在它脚下，踩到就进碎片账）——它站着不动就不掉，按它换过的格数记，不按时间记。跟走状态与地上的碎晶都不进存档，换界即散。触屏用画面右上那两颗「🐾 搭话」「👣 跟走」。</details><br><strong>每一张脸都有一段身世</strong>，写在「👾 图鉴」顶部另开的那一档 <strong>🐾 界兽</strong>里（与敌人分列两档，点一下才换，不会挂在每一屏底下）——<strong>而这一页「见过才露」，判的是你这局真见着过它</strong>：走到它脚边、它开口答了你一句话，这张牌才算见着，<strong>整张牌都不印</strong>才是没见着的那一批（脸、名字和「出没：某界」这三样本身就等于剧透），末尾只留一行「还有 N 张脸没见过」；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>光走过一界却一步没挨到它们，那一界的牌一张都不会亮——露出来的是你见着的那几张，不是地图上出没过哪些脸。想现在就摊全——<strong>⚙️ 设置 → ▸ 调试选项 → 勾「开启作弊」（🐞）</strong>，勾上即全显，不必重开图鉴。<strong>这一页还有两种排法</strong>：📇 按物种（一张脸一行身世，默认这一种）与 🗺 按界（一行一界：走过的界摊开你见着的那几张，并报出这一界落过地一共几张、还差几张，没走到的界只报这一界有几只，连名字都不给）。两种排法看的是同一份记录——都认那本「见过」的真实记录，所以不会一边露脸一边藏牌。</details><br><strong>🎴 观战的它</strong>：你在这一界听哪一只开过口，下一仗开打时它就有可能在坡上撂一句原话——说的正是你亲耳听过的那一句（引路那句排在最前），日志里只多这一行，<strong>不参战、不加成、不改伤害、不进存档</strong>。这一界的妖被哪张牌放倒过，它此后开口还<strong>认得那张牌</strong>——一张牌只认一次，刷新页面就忘了。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>一张脸在这一界只说一句，说过就闭嘴；认的只是牌自己打空的那一记（毒、灼烧、反伤、反击收的人头没有牌可认，召唤物也不算这一界的妖），本界的脸都说完了它照样会为这一笔开口；「听他说完」那一场不插话（肃杀段落里不许闲话），在别的界听见的也<strong>不跨界跟过来</strong>；至于这一界的图还没踏进去过的那些仗——那本册子还不存在，它<strong>一个字也不说</strong>。</details></li>
+                        <li><strong>🐾 它说过的话（卡下面那一栏）：</strong>界兽摊开之后，卡下面还会列出<strong>你亲耳听到过的那几句原文</strong>，六类时机各归一格：<strong>🧭 引路 · 💨 惊散 · ✊ 猜拳 · 👀 蹲看 · 🌫 点灯 · 📦 指箱</strong>。<br>三条规矩：① <strong>只印你真听过的那一句</strong>——这一栏不重拼一遍台词，印的就是日志里滚过去、或弹窗里递到你面前的那句原话，<strong>按界各记一本、进存档</strong>，跨章取并集、先听到的那句留下；栏头那行还会写明<strong>「第一声在第几界」</strong>（按十二界的先后数，不是按你哪次先存进去）；<br>② <strong>只印这张脸真开得了口的那几格</strong>——会躲人的没有蹲看（除非它是引路那一族给你留的那道窄门）、图鉴里没有它那一手的，谈不上猜拳、水里的请不动来点灯、也指不了箱子；<br>③ <strong>六格全空时整块不印</strong>——免得牌下面挂满「还没听过」。至于它蹲在原地那句闲话（鼓了个泡、没打算挪窝），<strong>不记下来</strong>：这句话不提供情报。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>为什么只印原文、不让图鉴再拼一遍：否则图鉴可能拼出它从没说过的话。</details></li>
+                        <li><strong>🎣 垂钓（岸上那一枚牌，没有按键）：</strong>水边不再处处钓得——每一界只落 <strong>2 处渔位</strong>，岸上浮一枚 <strong>🎣 牌</strong>，<strong>走到牌上站着不动 3 秒</strong>，鱼就咬钩：回 <strong>8% 最大生命</strong>。<strong>一处只出一尾</strong>，钓过那一枚牌就灭，两处钓完这一界再没有鱼。牌不是随手插的：它认 🐟 泽鲤那同一把尺（连成片至少 9 格、并且挨着岸），还要站得上人——毒沼与焦土不摆牌，与 💧 泉眼<strong>不同格</strong>（同一格只许戴一张牌）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>键鼠与触屏都只有「走」这一个动作，所以这一手刻意<strong>不新开按键</strong>：它写成「屏息」，<strong>代价是脚程，不是血</strong>。三处规矩：① <strong>一走开就断</strong>——换一格、迈步、开战都从头等起；HUD 上那行「🎣 屏息候鱼 Ns」只在你真站着的时候出现，水面每半秒一圈涟漪，让人看得见这事正在发生；② <strong>每一界 2 尾</strong>＝两处渔位各一尾，钓满就不再来，而且<strong>出了这一界不跟着走</strong>（与 🏮 照妖灯、👟 跑鞋同一条「本章限定」的规则），钓过哪几处记在这一界的记录上，读档不会回涨；③ <strong>门槛与 🐟 同尺</strong>：两三格的水洼养不活鱼，那种格子挂不出牌——它是水边那一族（🦀 🐢）的地盘。<strong>宁缺毋滥（按八片区域现读）：</strong><strong>丑牛 · 辰龙 · 巳蛇 · 酉鸡 · 亥猪</strong> 片片都有两处，<strong>申猴</strong> 6/8、<strong>寅虎</strong> 3/8、<strong>未羊</strong> 2/8、<strong>卯兔</strong> 1/8，<strong>子鼠 · 午马 · 戌狗</strong> 一处都不摆——养不活鱼的水边不插牌，不画一枚钓不上鱼的牌。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>价码为什么压得这么低：</strong>站三秒就有的东西必须比「走一趟、采一株」的本界物产（12%）薄，否则采集那一手就作废了；而且它<strong>不附带驱瘴与抗瘴</strong>——反制地段那四件已经够用，这一手只补跑腿路上的一口吃的。</details></li>
+                        <li><strong>🌳 摇树 · 💧 掬水（林里与水上另两个动词，同样没有按键）：</strong>树与水不再只是绕开的路障——<strong>挨着一棵挂果的树站住 3 秒</strong>，树冠叫这一摇震得一颤，掉下这一界树冠上那一枚果：回 <strong>4% 最大生命</strong>；<strong>站到一眼泉上 3 秒</strong>，掬水而饮，一股凉意灌进灵台：回 <strong>8% 灵力</strong>。与 🎣 完全同族：键鼠与触屏都只有「走」这一个动作，所以这两手刻意<strong>不新开按键</strong>，代价是脚程，不是血。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>三处规矩：① <strong>一走开就断</strong>——换一格、迈步、开战都从头等起；HUD 上那行「🌳 摇树候果 Ns」/「💧 掬水而饮 Ns」只在你真站着的时候出现，树冠每半秒晃一下、水面每半秒一圈涟漪，让人看得见这事正在发生；② <strong>每一界 2~3 棵树 · 2 眼泉</strong>（树的棵数按图幅档分 2/2/3/3/3，泉眼恒两眼——棵数每开一局还跟着野怪那一颗种子摇 ±1 株，泉眼照旧两眼），摇过哪几棵、饮过几眼记在本界的记录上，<strong>出了这一界不跟着走</strong>（与 🏮 照妖灯、👟 跑鞋、🎣 同一族「本章限定」的规则），读档不回涨；③ <strong>门槛各认各的尺</strong>：可摇的树得四邻有一格走得上（人站不上去的树摇了也白摇），泉眼得四邻挨着一片 ≥3 格的活水（与 🐟 的 ≥9 格养鱼条件各按各的来）；<strong>一处只戴一张牌</strong>——🎣 渔位与 💧 泉眼<strong>不落在同一格</strong>：屏息那一手给的是血、掬水那一手给的是蓝，同一格叠两张牌，就分不清脚下该回血还是回蓝。<strong>宁缺毋滥：</strong>辰龙全图一棵树都没有（终章是墙与岩的章），那一界不排摇树；戌狗整界寻不出一格活水，两眼泉实落 0——没有合适的位置就不摆，不画一棵摇不动的树、不摆一眼喝不到的泉。<strong>两种回补多少不同：</strong>树多，摇一颗只回 4%，比钓一尾鱼的 8% 少；水少，一眼泉回 8% 灵力。<strong>脸：</strong>树冠上那一枚果十二界各结各的（🥥🍐🍑🥝🍈🍇🥭🍅🍊🍠🍇🥝），随秒轻晃，摇过的那棵不再结果；泉眼是水上一枚 💧 牌，饮满两眼就不亮。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：敕令拆了各家的灶，树上的果、泽里的水是没被拆走的那一点——摇树的人拜的是树，掬水的人谢的是泉。</details></li>
+                        <li><strong>🌊 湖与深水（水深是算出来的，不是画出来的）：</strong>同一滩水里也有深浅——<strong>离岸越远的那几格越深</strong>，图上读作水色更深一档，小地图只标最深那一圈。水深<strong>只影响两件事</strong>：① 水里的界兽住进<strong>本片水最深的那一格</strong>（🐠 潭鲈那句「水田最深的那一格是它的屋」是按当前地图算的），你蹲下来看它，它嘴里报的也是<strong>脚下那一格</strong>的水深；② 画面上的层次感。<strong>走得通与否、掉不掉血，深水一个字都不改</strong>——它跟 🚧 障带那套「过不去」是两回事；也不保存，每次进这一界按当前地图重新计算，⚓ 架开渡口那一刻桥面的深度当场归零。</li>
+                    <li><strong>🌊 潮信（这一界的塘沿每隔一阵换个样子）：</strong>水边那几格不是一天一个样，是<strong>一拍一个样</strong>——每 <strong>24 秒</strong>换一拍，一轮四拍：<strong>平 → 涨 → 平 → 退</strong>，中间夹的那个「平」就是这张图刚生成出来的那一个样子，所以这一界有一半时辰看得见它的原貌。<strong>一拍最多动 8 格</strong>，动的只是<strong>内水塘边上那一圈塘沿</strong>：涨潮把贴着水的近路泡软，退潮叫水边退回一圈、露出一圈干地——<strong>要踩过去的话，只有这一拍</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>三处规矩：① <strong>潮水改的永远是近路，不是去路</strong>——收下一格之前，先预演一遍，把前面收下的那几片水一起淹掉，只要有任何原本走得到的格子够不着了，这一格就不要；障带那一族（⚓ 渡口、🧗 崖口、🎍 林口与它们各自的浅滩）<strong>一格都不会改</strong>：浅滩是绕过闸口唯一的去路，淹它等于把王座锁在对岸。② <strong>潮水绕开站着东西的格子</strong>——你脚下那一格、箱笼、界兽、🎣／🌳／💧 那三张牌站的那几格，淹不动也抽不走，所以没有人会悬在水里，也没有一件东西被埋进水里；正因为要绕开这些，HUD 上那个数报的是<strong>这一拍真动了的格数</strong>，不是待选格数。③ <strong>钟只在人走路的时候数</strong>——开战、剧情、翻开面板、切到后台，潮水都停在这一拍等你。HUD 的 🌿 那一格挂一行「<strong>🌊 涨潮 · 淹住 N 格塘沿 · N 秒后转平</strong>」，站在滩边就看得见还有几秒换拍；<strong>戌狗整界寻不出一格活水，那一行干脆不挂</strong>。潮水变化<strong>不进存档</strong>：每次进这一界照着图重挑一遍，和上面的水深一样重新计算。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>每拍最多改 8 格，不会一次淹完整圈：全淹会改动丑牛 414 格、亥猪 441、辰龙 803，几乎把地图重画一遍。</details></li>
+                    </ul>
+                    <h6 class="help-h">⚖️ 强弱与门槛</h6>
+                    <ul>
+                        <li><strong>谁强谁弱：</strong>同生肖的 emoji 相同，靠体型和光环分级——最小无光环=杂兵，蓝圈「妖」更大，深蓝「队」更大，紫/粉圈=王子·公主（章节领袖），金圈「王」最大。<strong>界兽身上永远不会出现这一套光环或角标</strong>：圈与章是阶位语言，戴错脸等于发假信息。</li>
+                        <li><strong>📈 章节缩放：</strong>玩家属性后期涨得极快，为了防止你一路秒杀，杂兵/妖/队长档的<strong>生命与攻击</strong>按出身章节缩放：×(1 + 0.15 × 章序)，鼠=×1，龙≈×2.65；敌方的<strong>防御与法抗已按各章预期等级的玩家面板逐只调校</strong>，故不再缩放。王子/公主/王豁免（首领战难度单独调校过）。开战日志、伤害预估与图鉴都会标出当前 ×N.NN，数值完全可见。</li>
+                        <li><strong>🚧 等级门槛：</strong>每只怪都有自己的<strong>出现等级区间</strong>（图鉴里那行「出现等级」就是），但<strong>这道闸只看你太弱，不看你太强</strong>：低于下限 2 级以上的杂兵/妖/队长不接战，会当场以提示条说出口（写明你几级、它要几级）；<strong>等级再高也照样能碾它们</strong>——老地图不会因为你成长了而整片变空。真正管住「回鼠章刷到满级」的是下面那条<strong>分档限量</strong>，不是等级。<strong>王子·公主·生肖王完全不吃等级窗</strong>：他们是主线，拦路就会挡住主线；你太弱时他们只会问你一句「要不要硬打」，点头才开战，输了照战败的账付（烧掉当前经验的一成、本章视野归零、随机滑落 1 张卡、血蓝不回满）。</li>
+                        <li><strong>✊ 猜一手：</strong>拦下你的那些野怪里，有<strong>六只</strong>不讲武德、先跟你猜一手（<strong>拳砸爪 · 爪裂掌 · 掌掩拳</strong>，同一只手算平局，谁也不欠谁）。弹窗没有「关掉」那一颗——<strong>三枚按钮就是唯一出口，伸一只手即等于答话</strong>，不想赌也得把手伸出去。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>赌注分两种：<strong>🐒 普通猕猴 · 🐇 普通野兔 · 🐖 普通猪妖</strong>那三只赌的是<strong>让路</strong>——赢了你直接走过去，它人还站在原地、只是这一界不再拦你（出了本界再回来照旧挡道，让路不进账、不掉东西、也不算你杀过它）；<strong>🐭 鼠队长 · 🐒 猴队长 · 🐓 鸡队长</strong>赌的是<strong>一手牌</strong>——赢了这一战开局多摸一张，输了它抢一手、你开局少摸一张，平局照原样。<strong>生肖王、王子、公主，以及守门的镇洞妖、追过来的复仇体、被押到这条道上的过所王永远不邀</strong>：他们要先走完自己的剧情，不会先和你猜拳。<strong>猜拳改不了每一刀的账</strong>：它只管「打不打」和「开局那一摞牌」，伤害、暴击、闪避这些结算里没有骰子——这套战斗是纯算牌的，骰子进了结算就把它废了。每只一界只赌一次，赌过它就不再开口（<strong>旗标不落存档</strong>，出了本界这局重开）。它出手<strong>不回 repeat</strong>：同一只每回都换，背不下来——能被背下来的猜拳，就成了背答案。<strong>界兽那一张脸上另有一手</strong>：打的不是这一局定，是<strong>三局两胜</strong>，而且 🐢 渚龟 与 🐸 石蟾 那两张<strong>第一手有规矩</strong>（弹窗当场把那一式念给你听，第二手起才回真随机）——具体规则与赔率见「🐾 界兽」条。<strong>🤝 守圈的领头不走这一手</strong>——它的拳要你先站三秒搭话才递得出，赌的也不是让路而是散伙；圈里的随从根本不赌，让他们散伙的唯一一手在领头身上（见「🤝 扎堆守藏」条）。</details></li>
+                    </ul>
+                    <h6 class="help-h">🚩 推图、奇遇与补给</h6>
+                    <ul>
+                        <li><strong>🔒 王座结界 → 📜 复命换路引：</strong>必须先击败本章在场的王子与公主（数据里没有的那位不算），王座才会解锁。<strong>有迷宫的那十一界，两位中会有一位被押进这座迷宫最深的那个死兜</strong>（另一位仍留在迷宫区外的明处，两位都得死这一条账不变）——迷宫里除了补给（🎁 🔥 🏮 👟 与那一扇 🕳），最难找的地方还站着一位必须击败的人。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>被押进去的那位守着额外奖励</strong>：打赢当场拿到——生命与灵力各回 <strong>50%</strong>，攻击与防御各<strong>永久 +5%</strong>（留在明处的那一位没有这份奖励）。押进去那一位<strong>走得到也退得出</strong>：死兜只有一条来路，走进去后还能沿原路退出。踩上王座而结界还没解开时，那句提示会<strong>直接报方位</strong>（例如「公主在这一界东侧那座迷宫的最深处」）——方位和名字按实际位置计算，所以终章没有公主，就不会叫你去找一个不存在的人。<strong>击败王只给信物，不再自动推进下一章</strong>——开路的是委托二：两位领袖陨落后回头顶 ❗ 的村民处复命，他当场换给你下一界的路引。若那位王还活着，他会在你复命那天被押到下一界的路上当<strong>🚩 过所</strong>：<strong>他不放你走，村民就不会开下一张路引</strong>（所以信物一枚都不会丢，队列也不会堆到终章）。他身上那笔账有两条结法：<strong>【踏过去】</strong>——打倒他，信物与那句「宽恕还是斩杀」都排在这一战之后；或在拦路那一幕选<strong>【听他说完】</strong>——站足他数给你的那几个回合（按他终于说完的那段话有几段按当前情况计算，2~5 回合，期间他只出普攻、不取你性命），说完他就侧身让开这条道。选听他说完<strong>不会得到战斗奖励</strong>：没有经验、没有信物，图鉴里那一格空着，真结局要的十二枚宽恕也少一枚；打输了这一问下一场照旧问你。<strong>拦路那一幕开口还念一句「图上的账」</strong>——这一界你已清几处点位、斩几只、脚下的路走亮几成，三个数<strong>全部现读自脚下这张图</strong>（说的是<strong>这一界</strong>，不是那位王自己的老家），关着迷雾就只少「走亮」那一截、绝不报个 0% 糊弄人；<strong>念完仍会让你过去</strong>。<strong>王面前不许逃</strong>这一条对两条都成立。终章辰龙没有下一界，过所王押到那里就是最后一站。</details></li>
+                        <li><strong>🎁 奇遇与 📜 敕令残卷：</strong>打赢<strong>非王</strong>的仗之后有 <strong>45%</strong> 概率触发一段奇遇（拾果、饮泉、遇游方郎中……补给即时生效；里面的永久加成与卡牌走同一套整局上限记账）。连打两场之间必有冷却，读过的条目先剔出池子，池子见底才重新开放。<br><strong>十二卷敕令残卷也在这同一个池里</strong>：每一卷只属于它说的那一界——<strong>带章的条目一律按章筛，跨章捡不到</strong>（亥猪的冷灶残席不会掉在子鼠的灶下），而且<strong>本章那一卷没读过时优先给那一卷</strong>。残卷<strong>每档只读一次</strong>：奇遇池重置也不会重发。<br>读过几卷在 <strong>📖 章节目录</strong> 表头报 <strong>📜 X/12</strong>，读过的那一章行上亮 📜✅；目录里那枚 <strong>📜 连读成令</strong> 把十二卷按界序摊成一页——读过的念令文与纸尾小字，没到手的那几卷只留一道断口并注明该去哪一界翻；<strong>按章序连读，十二卷拼起来是龙王的一道完整敕令，和十二次抗令的批注</strong>——辰龙那一卷没有第二种笔迹。</li>
+                        <li><strong>🎁 宝箱 / 🔥 篝火：</strong>每章的补给量由<strong>本章配点模板 × 这一界的图幅系数</strong>决定（图越大撒得越多，小界一件都不少给；终章那界按 2 倍放）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>常规章 <strong>4 个宝箱 + 1 处篝火</strong>（申猴那样宽的界是 5 + 1），<strong>资源稀疏章没有篝火</strong>（丑牛、亥猪、未羊三章同档：基准 3 箱，按各自图幅调整后都是 <strong>4 箱</strong>；补给不多，要不要绕路去拿由你决定），群妖章 4~5 + 1，<strong>终章 10 + 2</strong>（它的图是全场最大那一界，补给得配得上那条路）。<strong>一次性</strong>——开启后永久记入该章进度，读档、换章、离开再回来都不会刷新。每个宝箱<strong>必出 1 张卡牌</strong>（白50% / 蓝35% / 紫12% / 橙3%），再附带其中一种补给：回复 35% 生命 / 回蓝 50% / 生命+蓝各 25% / 永久攻或防 +6% / 永久暴击或闪避 +2%；篝火一次回复 55% 生命与 55% 蓝。<strong>篝火也是这一界上唯一要人站定的那一件</strong>：从火堆上跑过去什么都不会发生，<strong>松开脚步、贴着火站住才烧</strong>——它回的是血与蓝，"歇一手"不该花在一次路过上；宝箱、药草与掉落照旧边走边捡。</details></li>
+                        <li><strong>🕸️ 诱饵伏击（后半场六界各一处）：</strong>申猴、酉鸡、戌狗、亥猪、寅虎、辰龙的山野上，各摆着一件<strong>没人看守的东西</strong>——酒瓮、钱袋、肉骨、薯筐、宝匣、龙涎珠。走近不是开箱：<strong>碰到它，当场围上 3~5 只本界妖物</strong>，不会先邀你猜拳，也没有绕后的余地。打赢才开暗格：回 <strong>30%</strong> 生命与灵力，外加<strong>一枚随机紫碎片</strong>；打输了饵留在原地，走开一步再回来还能重踩。<strong>每界只结一次</strong>，记在既有的清点记录里，读档、换界、再回来都不会长出来。</li>
+                        <li><strong>🤝 扎堆守藏（一圈同族守一口箱笼）：</strong>有些小妖会结伴守箱：<strong>群居</strong>（子鼠 · 卯兔 · 未羊 · 申猴 · 酉鸡）每片区域摆 <strong>2 群</strong>；<strong>可群可独</strong>（丑牛 · 巳蛇 · 午马 · 戌狗 · 亥猪）掷一枚骰子决定这一界有没有群（约六成有一群），一圈 2~3 只；<strong>独居</strong>（寅虎 · 辰龙）永不随机扎堆——寅虎那一界就是零群，山岗上没有同族守箱。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>一群是同族 <strong>2~4 只</strong>围着正中一口箱笼站成上下左右四正位：<strong>箱笼要圈里全灭才开</strong>——踩上去只吃一句拒绝；开箱回血与灵力各 <strong>50%</strong>、攻与防各<strong>永久 +8%</strong>（比普通宝箱多，毕竟要打完一整圈）。不想全灭也有一条路：<strong>在领头跟前站着不动三秒</strong>（用的就是 🎣／🐾 那个「人没动」的三秒，不新开按键），它上前搭话邀你猜一手——<strong>赢了随从散伙</strong>：不算击杀、不掉东西、也不增加击杀数，散了的这一圈读档换界也不重铸；领头那位还守在最后，「全灭才开」的账照旧。<strong>终章那一圈固定出现：</strong>辰龙独居，可宫墙底下永远站着一环 <strong>3~4 只妖档仪仗</strong>守着箱笼——位置按王座周围的深度来选，每片区域都有。<strong>箱笼不是王座闸：</strong>绕开这一圈照样推得图，它锁的只有自己那一口。圈里的成员也<strong>不走 ✊ 野怪那套开战猜拳</strong>——让路档会站着一只永不死的「让开的守卫」，把箱笼锁成死结；它们的拳只在领头那一手里。破满第一群之后，图鉴里这些生肖多出「🤝 群居习性」一行，并记着<strong>生涯已破 N 群</strong>。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：龙王的敕令拆了各家的灶，无处去的小妖合押了一口箱笼——东西算谁的不清楚，所以谁都得站在自己那一面。</details></li>
+                        <li><strong>📖 章末查看遗漏：</strong>推过这一界，完结卡的最后会多出一行，<strong>按当前情况计算</strong>这一界还欠着你四样——<strong>几只箱子没开 · 几只界兽没照过面 · 几颗果子没摘 · 几眼泉没饮</strong>；四样都清了则说一句「这一界走得干净」。泉眼<strong>只数这一界真撒出来的那几眼</strong>（一片没有活水的界不凭空背两眼，旧档量不到的也不补），所以这一界的记录只多记了实际撒出的泉眼数。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>这一行<strong>不进剧情原文</strong>：回看章节目录、或日后查看遗漏时，读到的还是原来那段字；它只在<strong>章末那一次念给你听</strong>。而且<strong>人不在这一界就一个字都不说</strong>——拿别的界的账冒充这一界，比不报更坏。这一句末尾还会按当前情况计算<strong>这一界你走亮了百分之几</strong>：亮的格只认<strong>此刻还亮着的记忆层</strong>（当前视野挪开就散，不算），分母只数<strong>真能走的格</strong>（墙永远不亮，算进去就把没走过的界说成走了一半）；<strong>雾关着就没有这一句</strong>。整数封顶 99，只有可走的格全都亮了，才说一句「没有哪一格还黑着」；战败把雾漫回去的那一段也照样跟着掉——这个变化来自「战败视野归零」，不是额外惩罚。</details></li>
+                        <li><strong>🧾 一路收集：</strong>走到终章（辰龙）那道门，那句话后面还会多一行——<strong>把前面每一界的收集列在一起</strong>：还欠着<strong>几只界兽没照面 · 几颗果子没摘 · 几眼泉没饮</strong>；全清就说一句「这几界走得干净」。它<strong>只数你真走过的界</strong>（没建过图的那一界不按配额凭空补），也<strong>只报这三样</strong>——箱子、树、鱼出了那一界就量不到，量不到的宁可不说，<strong>不许写成 0</strong>；泉眼能报，是因为每一界进图时就把实际撒出的眼数记了下来（旧档没这个数的那几界不补）。这一行也不进剧情原文。</li>
+                    </ul>
+                    <h6 class="help-h">📦 掉落、限量与存档</h6>
+                    <ul>
+                        <li><strong>击败敌人掉补给：</strong>杀完敌人会按档位概率在它尸体附近冒出<strong>新的</strong>🎁或🔥——杂兵 45%、妖 55%、队长 70%、王子/公主/王 100%。你血量低于 55% 时更倾向给篝火。同屏最多留 4 份未拾取。</li>
+                        <li><strong>打得越多越肥：</strong>这些新掉出来的补给数值 = 基础值 ×（1 + 本章累计击杀 × 8%），约 20 杀后不再增长（+160% 封顶），且每条属性另有绝对上限。<strong>所以「怪越强掉得越好」只对概率成立</strong>：档位决定掉不掉、必不掉还是必掉，数值只看你在这章刷了多少只。</li>
+                        <li><strong>野怪会重新聚集，但每一界就那么多：</strong>可战的杂兵/妖/队长少于 3 只时，会在离你足够远的空位补刷同档野怪。<strong>补刷的只给经验，不掉补给</strong>；王子/公主/王 死了不复活，一次性奖励也不会跟着复活。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>每一档在本章有终身限量，且跟着这一界的图幅给：普通小妖／妖／队长在常规界 28／14／7，比默认宽一档的界 32／16／8，再宽一档的界 36／18／9，终章 46／24／13</strong>（仍站在图上的同档怪也占额；图越大，地上同时站着的野怪也越多——终章那界一开局就站着 42 只，<strong>而这一数每开一局还按本局那一颗种子各摇 ±1 只</strong>：重开一局，图上站的就是另一副家底，同一局里反复进出本界永远是那一副；摇上去的那一档，上面那组限量同批让一只，补刷不会被提前封盘），猎满就再不来了——<strong>练级数量因此有上限</strong>：练级有上限，但地图不会因为你长大了而整片变空。地图 HUD 的「击杀」那格悬浮着写出三档余额，全数猎尽时标「已猎尽」。</details></li>
+                        <li><strong>💢 复仇标记：</strong>把敌人打到残血时它可能逃走（<strong>王子与公主也会逃</strong>，唯王从不逃），并有 50% 概率埋下复仇种子。<strong>杂兵/妖/队长档</strong>：种子挂在地图上同种敌人右上角，撞上被标记的那只才会多出一个「复仇·」敌人（面板约 2.5~3.5 倍、经验翻倍，另吃上面的章节缩放）——这一档照旧是撞上就打，不问。<br><strong>王子/公主档</strong>：若下一章地图没有同类点位，会刷出一只游荡的 💢 复仇体，<strong>它脸上多一枚 📨</strong>：走近了先递帖问一句接不接。<strong>接</strong>＝就地单挑其复仇形态（基数太高，面板约 1.6~2.2 倍）；<strong>不接</strong>＝它把帖子收回、站在原地接着等，你走开一步再回来它才问下一轮；这一笔只挂它自己的沉默，那颗复仇种子与你手里的 📨 请战帖都一个数也不动。<strong>击败复仇体等同于本尊陨落</strong>，王座不会因 Boss 逃走而卡死。</li>
+                        <li><strong>存档：</strong>三个槽位，都收在顶栏那一枚 <strong>💾 存档浮层</strong>里——保存、进入、改名、清空全在同一处，每格卡面写着<strong>第几界 · 生肖名 · Lv · 最近保存时间</strong>（默认名「存档一/二/三」，可改成自己的名字）。<strong>换槽＝先把脚下这一槽落盘、再整页重载</strong>，所以战斗中与剧情演出中既不能换槽也不能回读。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>浮层里刻意没有「读取」这一枚</strong>：游戏在每个关键节点自动落盘，玩家不需要手动回滚，而读取反而会把本机还没落盘的改动丢掉——手动改过存档、或画面和游戏记录对不上的人，入口在 <strong>⚙️ 设置 → ▸ 调试选项 → 📂 重读当前槽的存档</strong>。<strong>清空</strong>就是原来的 🗑️ 重置，不可逆，要 5 秒内连点两次。每章单独记录已清点位、已开奖励、掉出来的补给、补刷的野怪和本章击杀数；🗺️ 地图展开 ↔ 收起 可切换（那颗开关只管画不画，不是一种玩法），收起后开仗照旧在 ▶️／🎲 那颗，或用 📨 请战帖点名叫阵。<strong>🌙 NG+ 通关数、结局收集、已读剧情与自定义卡池跨槽共享</strong>：它们记的是你见过什么，不是这一局走到哪，切档不会带走，清空某一槽也不会抹掉。<strong>同一个槽位同时开两个标签页，后保存的一方会悄悄覆盖前者</strong>——进档与切回前台时会当场提示；游戏不支持跨标签页同步。关掉多余的那个、或把另一个刷新一下就对齐。</details></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help-battle" aria-expanded="false" aria-controls="help-battle">⚔️ 回合战斗 · 出牌、伤害与状态</button>
+            </h2>
+            <div id="help-battle" class="accordion-collapse collapse" data-bs-parent="#help-accordion">
+                <div class="accordion-body small">
+                    <div class="help-plain"><strong>回合制，你先手。</strong>每回合自动抽牌，出牌花灵力；牌库抽光会自动洗回来。伤害分<strong>物理</strong>（按防御减法扣）与<strong>法术</strong>（按法抗百分比扣），<strong>真实伤害两者都无视</strong>。血空了就是输：烧掉一成经验、退回安全点，同伴拿你卡组里的回复卡急救——不会白死，但推进度没了。打不过可以 <strong>🏃 逃跑</strong>，成功没惩罚，也没战利品。</div>
+                    <ul>
+                        <li><strong>回合制与卡牌：</strong>玩家先手。每回合开始抽 <strong>出牌次数 + 1</strong> 张牌（等级越高越多）；多抽的那张是选择余地，不是额外出牌额。出牌需消耗 <span class="badge bg-info">MP</span> 和 <span class="badge bg-success">出牌次数</span>。</li>
+                        <li><strong>🐺 一拥而上：</strong>撞上<strong>杂兵</strong>不一定是一场单挑——一场可来 <strong>1~3 只</strong>，而<strong>群妖环伺那一档的三界</strong>（<strong>巳蛇 · 酉鸡 · 寅虎</strong>）上限给到 <strong>4 只</strong>：那三界地上本来就站着近两倍的怪，撞上去才该像被围住。<strong>妖</strong>档 <strong>1~2 只</strong>、<strong>队长</strong>与<strong>王／王子／公主</strong>永远单挑——贵的那几档不靠数量加码。骰子只落在「打不打」和「这一场进场几只」上，进来之后每一只各算各的血量与经验，<strong>战斗内的结算没有第二枚骰子</strong>。</li>
+                        <li><strong>🎴 王认得你的牌：</strong>王子、公主、王开场会先扫一眼你的部署区——<strong>只按已经成型的那一派</strong>说一句（同派满 <strong>6 张</strong>起，与共鸣最低档同一把尺），说哪一派按部署区当前情况，不是你挑的。不足 6 张、或者成型的是<strong>🌟 永久派</strong>（不吃共鸣）时他不开口；<strong>【听他说完】那一场也不开口</strong>——他不还手，先逗一句会把那一段肃杀打断。<strong>这一句只是台词</strong>：不读伤害、不改数值、不进存档，开场那一摞牌一张不多一张不少。</li>
+                        <li><strong>伤害公式：</strong>基础伤害 = 攻击力 × 技能倍率，随后按<strong>伤害类型</strong>分流——<strong>物理</strong>：<strong>减法</strong>结算，伤害 − 敌方防御，最低保留基础伤害的 <strong>5% 保底</strong>（攻 15 打防 10 就是 5 点；攻 10 打防 15 只掉 1 点）。防御堆够就是铁壁，攻击堆不过防就会刮痧；<strong>法术</strong>（🔮卡牌与部分敌人技能）：不吃防御、<strong>无法被闪避</strong>，按敌方<strong>法抗</strong>百分比减免（减免 = 法抗 ÷ 100，上限 95%）；<strong>真实伤害</strong>：无视防御、法抗、闪避与护盾，但目标身上的<strong>增伤/减伤状态仍生效</strong>。玩家每 1 级法抗 +3.2，敌方法抗随档位递增——面对高防敌人换法术，面对高法抗敌人穿物理。</li>
+                        <li><strong>暴击与闪避：</strong>暴击造成 <strong>101%~200%</strong> 伤害；闪避会将受到的<strong>物理</strong>伤害大幅降低至 <strong>5%~25%</strong>（擦伤）——<strong>法术伤害无法被闪避</strong>；身负负面状态的一方无法闪避。<strong>玩家的暴击率整局封顶 80%</strong>（等级、永久卡、奇遇、祝福、信物叠到超出的部分一律无效，属性面板会标出「封顶」），<strong>敌人不受这条限制</strong>——高难章节的首领本就靠高暴击施压。</li>
+                        <li><strong>护盾机制：</strong>护盾优先于生命值扣除，部分护盾附带反弹或减伤效果；真实伤害无视护盾与防御。<strong>反弹只按「落在生命上的那一截」计提</strong>——被护盾挡掉的部分不会原路弹回你自己身上。</li>
+                        <li><strong>🩸 反伤光环：</strong>部分首领（🐂 牛魔王、🐑 羊王与羊王子、🐯 虎王，以及 🐉 龙王半场之后的「逆鳞」）会给自身挂上反伤：<strong>王子/公主阶反弹 20%，王阶反弹 30%</strong>，杂兵一律不带。持续 3 回合，且王级技能有 4 回合冷却——光环一定有掉线的空窗。反弹只看<strong>真正落到生命上的那一截</strong>：护盾替你挡掉的、它身上流血额外带走的那一份都不弹；它自己的中毒/燃烧这类回合掉血也不算你砍的刀，绝不弹回。<strong>怎么应对：</strong>挂着 🔄 时把大倍率单段招留到光环冷却的回合，这期间照常用 ☠️ 中毒/🔥 燃烧这类掉血、🛡️ 护盾、💧 抽蓝与减防铺垫；多段攻击<strong>不会</strong>摊薄反弹（每段各按各的落地伤害弹）。</li>
+                        <li><strong>🧮 伤害透明：</strong>鼠标悬浮敌人会自动弹出这一击的逐步预估，每一步都给出点数（如 防御 30 挡掉 30 点，75 → 45；法抗 35% 减免 90 → 59；燃烧 +29；暴击期望）；移开即收起，点进面板可继续查看，点击仍是选择目标；战斗日志在每笔伤害后附上完整计算过程（基础→暴击→闪避擦伤→防御/法抗减免→燃烧/水蚀/标记等）；点击任意状态图标可展开它的具体数值。</li>
+                        <li><strong>🎯 谁还打得着：</strong>选中一张<strong>单体</strong>牌（卡面右上角写着「单体」那一档），还活着的敌人会描上一圈<strong>青色</strong>——<strong>青=还打得着，红=已经点中</strong>，一只卡同时轮到两圈时红赢。全体与自身那两类不描（本来不用你挑），<strong>随机那一类也不描</strong>：它自己从还活着的里面骰一只，你点的那一位不作数，给它描圈就是骗人。敌人倒下那一瞬圈就摘掉，一屏不会给你留一个打不着的选项。</li>
+                        <li><strong>🃏 卡面念全文：</strong>一张卡上名字与那句话都排不满，长了会裁（名字裁成省略号，那句话最多留三行）。<strong>把鼠标停在卡上，名字和整句效果一起读完</strong>；👾 图鉴与奖励三选一那两处早就这么写了，现在手牌这一排也一样。<strong>触屏没有悬浮这一手</strong>：窄屏上看到的长句仍会被裁掉。</li>
+                        <li><strong>🔥 连段只是读数：</strong>连续打出同一<strong>牌型</strong>（攻击／防御／技能）的牌，读数行那格 <strong>「连段」</strong> 会从 ×2 起报，第 3 张起日志再补一句「🔥 攻击连段 ×N」——<strong>它不改任何一刀的伤害</strong>（倍率只有共鸣那一处），换牌型、开战或收场即清零，连段数不进存档。<strong>🈹 封牌换力：</strong>主动封牌每封 <strong>1 张</strong>，<strong>本周目攻击 +1</strong>（至多 <strong>+10</strong>，封到顶之后只换抽牌）；只认主动封牌这一条入口——敌人偷走的牌、卡面自己的一次性自封都不算，加成进存档（角色面板那行「🈹 封牌加成 N/10」）。</li>
+                        <li><strong>敌人技能：</strong>可能偷走你的一张牌（<strong>本场战斗再也抽不回来</strong>，包括洗牌和重建牌库都跳过它）、分裂分身、给自己上免疫等。每张技能的中文说明、触发条件与概率都在 👾 图鉴里；<strong>战斗中打开图鉴会默认只看正在交手的敌人</strong>，并给出它们实时的血量、攻防与状态。</li>
+                        <li><strong>⚡ 打断读条：</strong>敌人卡上的 <strong>🎯下一手</strong> 预告它这回合的招，读条末尾还写着对应的打断门槛。用<strong>单段</strong>重击打掉它最大生命的 <strong>8% / 9% / 10% / 12% / 14%</strong>（普通 / 妖 / 队长 / 领袖 / 王），这一手就被打散：招式进冷却、本回合只能普通攻击，日志当面报「打断」。多段卡只看<strong>每一段各自</strong>过不过线，合计过线不算；护盾吃掉的那一截也不算。<strong>王与领袖一场只吃一次</strong>，用掉后读条改印「本场打断已用」；普通攻击打不断。</li>
+                        <li><strong>战败：</strong>经验照扣 10%（满级免扣）；HP/MP 不再白给回满——同伴会从你的部署卡组里翻出至多 2 张<b>有真实回复量</b>的卡按卡面急救（净化/复活类在战斗外没有回复量，不会入抽；卡用完仍在卡组），救不满按 <strong>60% 气血/灵力保底</strong>兜住：带足 ❤️ 续航卡的队伍可能直接回满，纯输出流只能回到六成。代价仍是进度——本章已探明的视野归零（重走山野）；<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>但这一界的王子或公主已经陨落时，这项惩罚不会落到你头上</strong>：首领一死妖雾就从地界四角溃散、整章地图永久探明，那是发出去的奖励，战败不回收。<strong>不过它发的是「这一界你走过哪里」的地图知识，不是免灯的视野</strong>——脚下看得清几格，从头到尾都问你手里那几盏照妖灯。还会慌乱中滑落 1 份随机卡牌（永久卡不入池；保有不足 6 份时免丢）。在地图上战败时，赃物会被击败你的敌人当众捡走——它头顶挂 🎴，打倒它当场讨回；推入下一章或无处讨回时，赃物会当场还给你，不会留到下一章。回到地图安全位置。<strong>💀 地图 HUD 不再显示战败次数</strong>；一共输过几场，去 📊 统计里看。</details></li>
+                        <li><strong>逃跑：</strong>🏃 逃跑成功无任何惩罚，但也拿不到战利品；反过来，被你打残的敌人也可能自己逃走——那就会埋下上面那条 💢 复仇种子。</li>
+                    </ul>
+                    <h6 class="text-danger mt-2 mb-1">☠️ 常见异常状态 (Debuff)</h6>
+                    <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>状态</th><th>效果说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>🔥 燃烧</td><td>受到的所有伤害 <strong>增加50%</strong>。</td></tr>
+                            <tr><td>☠️ 中毒</td><td>每回合结束时损失 <strong>5% 最大生命值</strong>。</td></tr>
+                            <tr><td>💉 流血</td><td>每次受到攻击时，额外损失 <strong>5% 最大生命值</strong>。</td></tr>
+                            <tr><td>💧 水蚀</td><td>受到伤害 <strong>增加20%</strong>，且闪避率大幅下降。</td></tr>
+                            <tr><td>💫 眩晕</td><td>跳过下一次行动回合。</td></tr>
+                            <tr><td>😍 魅惑</td><td>无法发动攻击，且暴击/闪避率归零。</td></tr>
+                            <tr><td>😨 恐惧</td><td>攻击力与防御力降低 30%。</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="alert alert-warning small mt-2 mb-0">🩸 <strong>尸体过毒：</strong>被杀死的敌人身上那几样<strong>伤害类</strong>负面（🔥 燃烧／☠️ 中毒／💉 流血／💧 水蚀／🎯 标记／🔥 火焰领域）不会跟着它凉，会递给<strong>下一个还活着的敌人</strong>，带走还剩的回合数。降面板一类（⬇️ 攻／防／暴击／闪避／法抗、😨 恐惧）不传染——下一只进场时面板本来就是满的，传过去等于没传；💫 眩晕与 😍 魅惑更不能白送给对面。<strong>逃走</strong>的那只带着一身伤自己走，场上不留毒。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help-grow" aria-expanded="false" aria-controls="help-grow">📈 成长与结算 · 等级、牌库与结局</button>
+            </h2>
+            <div id="help-grow" class="accordion-collapse collapse" data-bs-parent="#help-accordion">
+                <div class="accordion-body small">
+                    <div class="help-plain"><strong>20 级封顶</strong>，升级同时涨血、蓝、攻、防、暴击、闪避。新卡两条来路：1~15 级按等级解锁，后段那批按<strong>章节进度</strong>发。打赢<strong>非王</strong>的仗有 20% 概率三选一（保底至少一份蓝档）；<strong>蓝/紫/橙掉的不是整卡，是 💎 碎片</strong>——每种卡分别记碎片，攒够 <strong>2 / 5 / 3</strong> 枚同名碎片才能合成对应的那张卡（橙掉率只有紫的 1/3 左右，所以橙卡 <strong>3 枚就能合成，比紫卡的 5 枚少</strong>；白卡照旧直落整卡，同名卡都满 3 份时这一份不产）。带「永久」的补给跨战斗、跨章节都不重置。每位生肖王倒下后你能选<strong>宽恕或斩杀</strong>，结局不止一个。</div>
+                    <ul>
+                        <li><strong>等级：</strong>20 级封顶，升级同时抬高生命/蓝/攻/防/暴击/闪避。<strong>新卡有两条来路</strong>：1-15 级按等级解锁；后段 23 张（紫尾与全部橙卡）改挂<strong>章节进度</strong>——打进第 8/9/10/11/12 章时由星阵补发，与等级无关（主线约第八九章就会满级，这批卡不能再挂在等级上）。<strong>满级后经验不浪费</strong>：化作 🌟 星辉，每 5000 点换一阶永久加成（攻 +2%、生命上限 +2%，封顶 10 阶；10 阶要 50000 点，比一周目主线溢出的量还多一档，末尾几阶得刻意留在本章刷经验才够），计数显示在经验条右侧。完整曲线与章节发牌表见下表。</li>
+                        <li><strong>部署区：</strong>战斗前在「🃏 卡牌管理」里配置最多 30 张卡，构成你的战斗牌库；同名卡最多 3 张。<strong>这一区还有一条下限</strong>：开战至少要摆够 <strong>15 张</strong>，解锁没到 15 张时按你已解锁的张数走——这里不用你自己算，面板顶上那一行 <strong>⚔️ 开战门槛</strong> 会自动更新：差几张、开战那一刻战斗会替你补什么（🌟 永久卡的重复份，只占格不加强）、补不满会怎样（进不了战斗），都写在那一行里。牌库抽完时弃牌堆会自动洗牌回库，保证永远有牌可打。<br><strong>怎么操作：</strong>左边是卡池，<strong>点一张就部署到右边</strong>；右边那张点「移除」撤回来。<strong>改完自动保存</strong>（战斗与剧情进行中这一区只读）。想不起卡名在搜索框里填<strong>卡面上那句话</strong>就行，旁边能按<strong>费用／解锁门槛／稀有度</strong>排序。</li>
+                        <li><strong>🔥 烧掉一张牌：</strong>同名攒到 <strong>2 本以上</strong>时，卡池里那张卡的卡位上会多一枚「烧掉一张」——把多的那本烧了，换一枚<strong>同档</strong>随机碎片（蓝换蓝、紫换紫、橙换橙）。<strong>每界只能烧一次</strong>，下一界重新给一次；烧掉的那一本同时从牌库与部署区撤掉，<strong>不可逆</strong>（按钮要点两次）。白卡不产碎片、🌟 永久卡（属性已烙进面板，烧卡面退不回来）、剧情唯一卡与自定义卡都不进这一手；全牌库只剩 15 张时就停手——再烧下去牌库会越来越薄；这一稀有度的卡全满 3 本时碎片没处落，也不烧。</li>
+                        <li><strong>稀有度：</strong>白(普通) → 蓝(稀有) → 紫(史诗) → 橙(传说)。高稀有度卡牌拥有改变战局的机制（真实伤害、吸血、永久增益等）。<strong>随机发放有等级门槛：紫卡要 10 级、橙卡要 16 级</strong>——击杀直落、宝箱、战后三选一、奇遇道具这四类随机发牌，抽到不够格的稀有度会自动降一档（橙→紫→蓝→白），三选一弹窗上公示的赔率就是<strong>门槛折算后的实际概率</strong>。<details class="help-lore"><summary>📜 补充说明（可略过）</summary><strong>而稀有/史诗/传说这三档根本不直落整卡，改发 💎 碎片</strong>：一次掉落 1 枚，落的是<strong>该档里某一张卡自己的碎片</strong>（优先你还没有的整卡，同名满 3 本的跳过；整档都满就降一档，蓝也满这一份不产），攒够 <strong>蓝 2 枚 / 紫 5 枚 / 橙 3 枚同名碎片</strong> 就能在 🃏 卡牌管理里合成<strong>对应的那张卡</strong>——每种卡分别记碎片，A 的碎片替不了 B（含那 9 张只有随机才出得来的紫卡、4 张随机橙卡与 19 张随机蓝卡，也包括错过第 10~12 章的 9 张剧情橙）。白卡照旧直接掉整卡。<strong>只有随机发牌吃这道闸</strong>：<strong>升级解锁、章节补发（见上条，与等级无关）、剧情唯一卡、被敌人偷走又讨回的卡都不受门槛影响</strong>，也都不走碎片。<strong>零碎片也能玩到的互动：</strong>攒碎片不只有随机通道——地图上还有三样互动也往同一份碎片记录里进（与随机掉落用同一套规则和合成价格）：<strong>🍑 果树摘果</strong>每章 2 回，每回 <strong>1 枚蓝档某张卡的碎片</strong>＋回一小口血；<strong>🐟/🐢/🐸 界兽猜拳</strong>赢家另落 <strong>1 枚蓝档某张卡的碎片</strong>（一界一只一次）；<strong>村民委托复命谢礼</strong> <strong>💎 蓝档某张卡碎片 ×2＋紫档某张卡碎片 ×1</strong>（每章一次）。</details></li>
+                        <li><strong>永久属性：</strong>补给里带「永久」的攻/防/暴击/闪避提升会一直跟着你，跨战斗与换章都不重置。<strong>🌟 所以每一份永久成长都有整局上限，上限按稀有度给</strong>：白 攻/防/血/蓝 +15%、暴击/闪避 +10%；蓝 +30%/+20%；紫 +50%/+30%；橙 +100%/+50%（同一份预算里各属性分开记，不能互相挪用）。坚韧号令（蓝）＝防御 30%＝<strong>等级×3 点防御</strong>；<details class="help-lore"><summary>📜 补充说明（可略过）</summary>灵魂镌刻（紫）＝暴击 30%，整局只刻 3 次、每次 10%，且<strong>第 2 次要 10 级、第 3 次要 16 级才刻得进</strong>——等级不够或早已刻满时这张卡不会空转，打出它改作<strong>本场战斗暴击率提升 30%（散场即消）</strong>，所以后期它仍是一张趁手的爆发牌；天命护佑与璃月的龙族祝福卡面另写「整局只生效 1 次」，<strong>卡面比档位更紧时以卡面为准</strong>。奇遇与首领馈赠的永久加成也受同一套上限限制（整条奇遇线合用一份紫档）。到顶之后再打一次也不会叠加，卡池与部署区会标出「已到顶」（只是等级没够的会标「下次需 Lv.X」）并显示已叠到多少点——那时把它移出部署区，腾个位置给还能成长的卡。永久卡<strong>不再顺手回满血蓝</strong>，只有卡面写明「立即回复至满值」的那张会。</details></li>
+                        <li><strong>🐉 多结局：</strong>击败十二生肖的「王」后可选 <strong>【宽恕】</strong> 或 <strong>【斩杀】</strong>。<strong>12 位王（11 位生肖王 + 辰龙龙王本人）一律宽恕并战胜龙王 → 真结局</strong>；斩杀龙王、或宽恕没满 12 位 → 弑神结局；倒在龙王座下 → 悲剧结局。抉择<strong>当场显示已宽恕 N/12</strong> 并标明不可回头，「📖 章节」面板底部也会显示。每位王只认第一次抉择，复仇形态重打不会重复计数。</li>
+                        <li><strong>⏭ 跳过已读：</strong>非首周目会出现该开关（剧情控制条上），只快进你<strong>上一周目已亲手读完</strong>的对话；战斗、王之战的抉择与结局正文永不跳过。</li>
+                        <li><strong>🌙 传承：</strong>结局收集与已读进度存在独立于存档的跨周目记录里，「再开一局」不会抹掉。通关次数发属性与随机碎片（<strong>新开局的 Lv.1 吃不到紫档门槛，这份会折成蓝档里某张卡自己的碎片</strong>——蓝档掉率高，2 枚就能合成；属性传承不受等级影响），<strong>每一种见过的结局另发一份互不相同的开局余泽</strong>（三种全见过 = 三份叠加）。</li>
+                        <li><strong>🎁 战后三选一：</strong>击败<strong>非王级</strong>敌人胜利后，只有 <strong>20% 概率</strong>展示 3 份随机奖励（稀有度权重：白40% / 蓝40% / 紫15% / 橙5%），<strong>最多拿一份</strong>，也可以都不拿；普通战利品固定<strong>至少一份蓝档或更高</strong>（三格全白时末格换成蓝档某张卡的碎片）。连续 4 场没触发，第 5 场必出。可在 ⚙️ 设置里关闭。<strong>白卡给的是整卡，蓝/紫/橙给的是 💎 碎片</strong>（某一张卡自己的 1 枚，卡面会写清是谁的、<strong>并照实报这一张已经攒了几枚</strong>：没攒够那一格挂的是「攒集中 0/5」，<strong>不会先许你一个兑不了的「可合成」</strong>）——你可以选一张没见过的新卡，也可以选离合成更近的同名碎片。妖洞石封后的三选一不受此概率限制，且保底紫/橙档（等级未达门槛时照上条折低一档，弹窗上写的是<strong>折算后的实际概率</strong>）。</li>
+                        <li><strong>🃏 卡牌掉落规则：</strong>击杀<strong>直落</strong>卡牌按档位——杂兵 <strong>0%</strong>、妖 <strong>8%</strong>（白55/蓝45）、队长 <strong>25%</strong>（蓝55/白35/紫10）；<strong>王子/公主 100%</strong>（紫60/蓝30/橙10）、<strong>王 100%</strong>（橙60/紫40）。<details class="help-lore"><summary>📜 补充说明（可略过）</summary>此外遭遇战胜利 20% 触发三选一（白40/蓝40/紫15/橙5，至少一份蓝档）、宝箱必出 1 份（白50/蓝35/紫12/橙3）、妖洞必出紫橙档三选一（紫70/橙30）。以上都是<strong>等级门槛生效前的概率</strong>：等级未达 10/16 级时，紫橙那部分会照上条自动折成蓝/白。<strong>蓝/紫/橙三档给的是 💎 碎片，不是整卡</strong>（一次掉落 1 枚；白卡照旧落整卡）——每一次落的是该档某一张卡自己的碎片，攒够 蓝 2 / 紫 5 / 橙 3 枚同名碎片就能合成对应的那张卡。<strong>碎片栏与三选一里那张脸，就是这张卡自己的脸切下来的块</strong>：一块＝一枚，几枚点亮几块、缺的镂空，拼齐了描一圈档色环（哪一块归哪一枚按卡定序，写进存档的仍旧只有枚数）。</details><details class="help-lore"><summary>📜 补充说明（可略过）</summary>设定：卡牌是生肖神坛镇坛的香火，妖怪身上本就稀薄——离了神坛自行燃尽，只有首领级的大妖与神坛宝物才留得住；如今留得住的那两档也只是一捧碎香，得慢慢拢。<strong>另有三样互动零嘴也进这本账</strong>（不走随机权重，口径见「📈 稀有度」条）：<strong>🍑 果树摘果</strong>每章 2 回各 1 枚蓝档某张卡的碎片、<strong>🐟/🐢/🐸 界兽猜拳</strong>赢家 1 枚蓝档某张卡的碎片（一界一只一次）、<strong>村民复命谢礼</strong>每章一次（蓝档某张卡 ×2＋紫档某张卡 ×1）——都按「📈 稀有度」条里的规则获得碎片。</details></li>
+                        <li><strong>🔮 信物被动：</strong>每征服一个生肖的「王」（宽恕或斩杀都算），就永久获得它的<strong>信物</strong>，共 12 枚。鼠/牛/兔/蛇/马/羊/猴/鸡/狗在<strong>开战瞬间</strong>生效（状态芯片上看得见，战斗日志会播报「信物祝福」）；猪/虎/龙直接并入<strong>常驻属性</strong>（角色面板即最终值）。击败王的瞬间会重算属性并把生命增量补给到你身上：</li>
+                    </ul>
+                    <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>🔮 信物</th><th>效果</th><th>🔮 信物</th><th>效果</th></tr></thead>
+                        <tbody>
+                            <tr><td>🐭 鼠之信物</td><td>开战立即回 3 MP</td><td>🐑 羊之信物</td><td>战斗中每回合回 2% 最大生命</td></tr>
+                            <tr><td>🐂 牛之信物</td><td>开战防御 +6%</td><td>🐒 猴之信物</td><td>战斗中每回合回 2% 最大蓝</td></tr>
+                            <tr><td>🐇 兔之信物</td><td>开战闪避 +4%</td><td>🐓 鸡之信物</td><td>开战清除所有负面状态</td></tr>
+                            <tr><td>🐍 蛇之信物</td><td>开战暴击 +4%</td><td>🐕 狗之信物</td><td>开战获得 10% 最大生命的护盾</td></tr>
+                            <tr><td>🐎 马之信物</td><td>开战攻击 +6%</td><td>🐖 猪之信物</td><td>最大生命 +8%（常驻）</td></tr>
+                            <tr><td>🐯 虎之信物</td><td>攻击 +4%、暴击 +2%（常驻）</td><td>🐉 龙之信物</td><td>攻+3% 防+3% 生命+5%（常驻）</td></tr>
+                        </tbody>
+                    </table>
+                    <div id="levels-table" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help-entry" aria-expanded="false" aria-controls="help-entry">⚡ 两种进战斗的方式</button>
+            </h2>
+            <div id="help-entry" class="accordion-collapse collapse" data-bs-parent="#help-accordion">
+                <div class="accordion-body small">
+                    <div class="help-plain"><strong>踩上去打的那一仗才算推图</strong>：清点位、掉补给、记击杀、清领袖。<strong>按钮刷的那一仗只给经验</strong>：不清格、不掉东西、不推图，纯练级用。把顶栏那颗 🗺️ 收掉就没有地图概念了，只剩战斗——它只管地图画不画，不是一种玩法。</div>
+                    <ul>
+                        <li><strong>🗺️ 地图遭遇（走上去撞开）：</strong>会结算地图——该点位永久清除、可能掉补给、本章击杀 +1，也是<strong>清领袖、解锁王座、结清过所欠账</strong>的唯一途径；至于开下一界的路，那是头顶 ❗ 的村民手里那张路引（见「地图探索」的 📜 复命换路引）。</li>
+                        <li><strong>⚡ 碾压秒杀（⚙️ 设置 → 战斗，默认关）：</strong>开启后，地图上等级压过它一截（高出 8 级以上）<strong>且这一型你正面斩杀过一次</strong>的普通野怪，踩上去直接就地结清——不进战斗界面，经验、卡掉落、点位清除、赃卡讨回都照算；但它<strong>不计入本章击杀</strong>（刷不了斩妖委托），领袖 / 王 / 复仇体也永远豁免。脚下的地段照样缠人：该吃的瘴一口不少。<strong>临死还有一嗓子：</strong>踩下去前它有约两成概率嚎一句，把 1～2 只同族喊到尸体脚边（就在你跟前，下一脚撞上）。<strong>喊来的那几只不吃 ⚡，必须真打</strong>，生命、攻击与经验各上浮 50%——图上顶着 📣、名字前挂「援兵·」，这一手跟着存档走，退出本界再进来它还是硬的。每一只都占这一界这一档的终身限量，到上限了它就闭嘴，不会喊了人却没人来。</li>
+                        <li><strong>🎲 遭遇刷经验（地图开着时战斗面板上那个按钮）：</strong>直接从当前章节的敌人权重里随机抽一只开打，<strong>不消耗任何地图点位</strong>：不清格、不掉补给、不计入本章击杀。适合只想刷经验练级，但<strong>靠它推不了图</strong>。注意它<strong>不是自动战斗</strong>：抽完这只，牌还是得你一手一手打。</li>
+                        <li><strong>🗺️ 地图展开／收起（顶栏那颗开关）：</strong>它只管<strong>地图画不画</strong>——收起后舞台上只剩战斗与剧情，没有点位、补给与复仇标记这些地图概念，<strong>省性能、也让屏幕清净</strong>。<br>它<strong>不是一种玩法</strong>：以前叫「纯战斗模式」，开关两头用的是同一个选对手的按钮、同一份名单。<strong>开仗照旧三处</strong>：图上踩上去（🗺️ 地图遭遇）、战斗面板上那颗「🎲 遭遇刷经验／▶️ 开始战斗」（随机抽一只）、顶栏那颗「📨 请战」（点名叫阵，见下一条）。想进下一界把地图开回来即可，各界进度一点不会丢。</li>
+                        <li><strong>📨 请战帖（每章一封，跨章带得走）：</strong>顶栏那颗「📨 请战」花掉一封，从<strong>本章会遇到</strong>的对手里指名一位开打——绕过 🎲 那颗的权重表，想练哪一手就练哪一手。<br>结算与 🎲 一样：<strong>不清点位、不掉补给、不计本章击杀、推不了图</strong>。<strong>领袖与王不在帖上</strong>：那两位是推章的路，得你自己走过去寻。行囊最多攒 3 封，攒满了再拾到就就地化作一团暖意（气血与灵力各回 8%，与第二双 👟、第二条 🛶 同一种规则）。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help-school" aria-expanded="false" aria-controls="help-school">🃏 流派与配卡 · 一分钟看懂怎么构筑</button>
+            </h2>
+            <div id="help-school" class="accordion-collapse collapse" data-bs-parent="#help-accordion">
+                <div class="accordion-body small">
+                    <div class="help-plain"><strong>卡组上限 30 张，同名最多 3 张。</strong>配卡先看三件事：① <strong>至少一张破防的手段</strong>（后期杂兵防御也到 100~200，纯物理会被砍成挠痒）；② <strong>防御与续航合计 6~8 张</strong>（战败急救就从这里翻，一张都翻不出只能吃 60% 保底）；③ 想凑的那一派<strong>共鸣档</strong>（同派满 6 张、满 10 张两档放大）。「费用不是配额」，真正要看的只有<strong>解锁门槛</strong>。换章前照 👾 图鉴里那行「🎯 流派针对」改牌。</div>
+                    <p class="mb-2">「🃏 卡牌管理」里的 <strong>部署区 30 张就是你本场战斗的牌库</strong>（同名最多 3 张，抽完自动洗牌回库）。流派就是<strong>反复放进部署区的同一类卡</strong>。<strong>🎭 流派共鸣</strong>在部署区放够 <strong>6 张</strong>，这类卡打出的数值 <strong>×1.1</strong>；放够 <strong>10 张</strong> 升到 <strong>×1.25</strong>。它放大伤害、治疗、护盾、回蓝和状态强度百分比，<strong>不延长状态回合数、也不叠层</strong>——多打一次毒卡，不会因此多毒几回合。<strong>🌟 永久派不吃共鸣</strong>，它的整局成长已经按稀有度封顶。共鸣在<strong>开战时按部署区算一次</strong>，战斗中封牌或捞牌不会改。<strong>部署区上方的 🎭 摘要</strong>会告诉你哪几派已经成型、放大几倍、还差几张；伤害明细与预估也会标出「🎭 ×1.1」。<strong>不凑共鸣也不会受罚</strong>：🧪/🛡️/🗡️/❤️ 四派平时就会凑到一些，愿意专精某一派再考虑 ×1.25。下面括号里是当前卡池张数。</p>
+                    <p class="mb-2"><strong>🤖 按共鸣配卡：</strong>优先把同一派凑到 <strong>6 张</strong>或 <strong>10 张</strong>，终局卡池能配出两派 ×1.25。它保证：<strong>🛡️ 铁壁 / ❤️ 续航 / 🌟 永久 各留 1 张</strong>、<strong>伤害派合计不少于一半格子</strong>（一副打不死人的牌不算配好）、同名卡最多 3 份。<strong>但它不认识本章的敌人</strong>：遇到高防、高闪、带毒的对手，那几格针对性换卡还得你自己动手。</p>
+                    <ul class="school-list">
+                        <li><span class="school-chip school-arts">🔮 法术</span><strong>法术（9）</strong>：不吃防御、<strong>无法被闪避</strong>，只按目标法抗百分比减免。代表：🔷灵光弹、🌊潮汐咏唱、💫星雨咒、🌠星陨术、🔮破法咒、🕳️万法归墟、🏔️威压山河、🔍试探性法术、🎋火媒。<em>什么时候换：敌人防御接近你攻击力的一半，物理就开始刮痧，这时法术稳定得多。</em></li>
+                        <li><span class="school-chip school-pierce">⚔️ 破防</span><strong>破防与真伤（6 + 7）</strong>：<strong>破防</strong>=无视或部分穿透防御，仍吃法抗与闪避；<strong>真伤</strong>连防御、法抗、闪避、护盾一起穿。代表：⚔️穿甲斩、🔩穿甲击、🗡️💥穿云破甲、☀️🔱神授贯日；真伤 🌠星辰坠落、⚖️💥诸神裁定、🕯️燃命、🗡️穿甲一刺、🌑暗处习眼、📌铁锈钉。<em>注意：真伤仍然吃目标身上的增伤/减伤状态，不是无条件最高伤。</em></li>
+                        <li><span class="school-chip school-debuff">🧪 上负面</span><strong>负面堆叠（35）</strong>：中毒 / 燃烧 / 流血 / 水蚀 / 眩晕 / 降攻防暴击。全体铺火的那张 🔥火塘余温也算在这里，⚔️⚔️⚔️无尽连击 是这一族段数最多的攻击（8 段各 20% 独立判流血）。<em>附带的好处：<strong>身负负面的一方无法闪避</strong>，所以打高闪敌人先手一条负面比多 30 点攻击更值。</em></li>
+                        <li><span class="school-chip school-payoff">🩸 集火负面</span><strong>负面收割（7）</strong>：只有目标已带负面才吃到加成——👊重拳、📯追击令、🌊💥洪荒之击、🖤🔪暗影刺杀、🧲趁火打劫、🩸标记伤口、🩸挠爪。<em>这一组决定「负面流」是只叠状态，还是能收割：带 1~2 张收口，再配 ⭕咒蚀印（受伤 +35%）放大全队。</em></li>
+                        <li><span class="school-chip school-guard">🛡️ 铁壁</span><strong>防御（25）</strong>：护盾 / 减伤 / 反弹 / 灵体。代表：🧶卷绒结界（减伤 30% + 反弹 15%，3 回合）。<em>打 Boss 那种「低频高伤」的大招型敌人最划算；但护盾挡不住真伤，敌王里带真伤的招式要提前在 👾 图鉴看清。</em></li>
+                        <li><span class="school-chip school-sustain">❤️ 续航</span><strong>回复（14）</strong>：回血 / 回蓝 / 净化 / 免疫。代表：🌙月华蜕（净化全部负面 + 1 回合免疫所有伤害）。<em>长战与高难章节里，它能帮你多撑几回合；净化专门拆 Boss 的免疫与增益链，免疫那 1 回合是留给它的读条大招的。</em></li>
+                        <li><span class="school-chip school-perm">🌟 永久</span><strong>跨场成长（4）</strong>：🔺灵魂镌刻、🛡️🌟天命护佑这类，一场收益小、整局收益大，<em>前期塞 1~2 张比多带一张大招值。</em>但<strong>每一份永久成长都按稀有度封顶</strong>（蓝卡叠到防御 30%＝等级×3 点、紫卡叠到暴击 30% 就到此为止，卡面写了次数的两张以卡面为准），到顶后就是一张占位置但暂时没用的牌，记得换掉。</li>
+                        <li><span class="school-chip school-hand">🃏 手牌</span><strong>手牌经济（9）</strong>：🤫妙手空空、⚗️回炉重炼、🎴趁热打铁、🈹封牌换抽、🎒翻囊、🃏换一手、📄翻篇、♻️另起炉灶、🔁时来运转。<em>你每回合只能打出「可出牌」那个数，多抽不等于多打——所以这一组要么配 0~2 费的低费牌把牌量变成输出，要么直接增加出牌次数的那张。🈹封牌换抽是拿一张牌换整场每回合多抽一张，牌库越薄越划算——它每封 1 张，本周目攻击还 +1（至多 +10，见「⚔️ 回合战斗」里的「🈹 封牌换力」）。📄翻篇 / ♻️另起炉灶 / 🔁时来运转是 <strong>0 费换手</strong>：MP 见底、手上一把牌全打不出去时，用它们把死手整个换掉；三张都封底，一场只生效一次（翻篇要手里还有别的牌才打得出去）。</em></li>
+                        <li><span class="school-chip school-seal">🔇 封技</span><strong>压制大招（7）</strong>：🤐封口咒、🎭声东击西、🐲镇灵咒、🔇噤声印、👣踏灰、🕳️洞中回响、🤫封口小咒。<em>敌王的技能卡在灵力和冷却两道闸上（敌人卡上看得见读条）：抽干蓝或把冷却顶上去，它这一回合就只剩普通攻击——配合 🛡️铁壁 度过它憋大招的那几回合。</em></li>
+                        <li><span class="school-chip school-atk">🗡️ 直伤</span><strong>纯伤害（24）</strong>：没有机制，只有倍率（🎖️蛮力号令那种「只加攻击点数」的也算在这一派——它是最基础的一类：谁都补得上一手）。<em>补费曲线用它，但别把它构筑成流派——同一发伤害，破防和法术在对应场合一定更强。👁️ 凝锋、👑 君临 这两张只抬暴击率的增益也落在这一派，段数与暴击这套机制见下面那一栏。</em></li>
+                    </ul>
+                    <p class="mb-2"><strong>🗺 读图卡（三张）：</strong>👣踏灰、🌑暗处习眼、🕳️洞中回响的附加伤害与冷却<strong>看的是这一界的地图</strong>：你烧掉过多少格地段草、本界背包里凑齐了几盏 🏮 照妖灯、这一战的对手是不是 🕳️ 镇洞妖。<strong>把火放了、把灯拾满、进妖洞打守门的那一位</strong>，卡面那句倍率就会变，不用另外开面板数。<strong>它们只在本界有效</strong>：换一界就重新算，烧过的灰与借来的灯都不跟着走。</p>
+                    <hr class="my-2">
+                    <strong>配卡三条底线：</strong>
+                    <ul>
+                        <li><strong>费用不是配额，真正要看的只有一点：</strong>白卡费用是个位数，橙卡动辄几十，而灵力上限会随等级提高，不必硬凑「30 张里留几张低费」。<strong>某张卡的费高过你当前的灵力上限，它整场都放不出来</strong>，每回合回蓝也到不了它头上。🃏 卡牌管理里的 <strong>💰 费用分布</strong>会自动算好平均费用、最贵那张和超上限的卡；超了会当场标红。</li>
+                        <li><strong>破防手段至少一张：</strong>后期杂兵防御也能到 100~200，纯物理会被 5% 保底砍成挠痒。</li>
+                        <li><strong>防御/续航合计 6~8 张：</strong>战败的急救回复就从部署卡组里翻 ❤️ 有回复量的卡——一张都翻不出只能吃 60% 保底；战败还会送回安全点，丢的是推进度。</li>
+                        <li><strong>换章照着怪改牌：</strong>👾 图鉴里每只敌人带一行「🎯 流派针对」：用你的攻击 × <strong>部署区里这一派的流派共鸣倍率</strong>，先算闪避擦伤，再算减法防御或法抗减免，最后比较哪一派更高。它和悬浮伤害预估用的是同一套算法，也会告诉你这类卡有没有、部署了没有。</li>
+                    </ul>
+                    <div class="alert alert-info small mt-2 mb-0">⚔️ <strong>暴击与连击：这一族买的是「判定次数」，不是倍率。</strong>段数与暴击率都不进伤害公式的倍率那一层——<strong>每一段独立摇一次暴击（101%~200%）、独立摇一次触发</strong>：🌀 三段旋刃 那三次 30% 中毒落地的概率比一次掷 60% 还高，🌧️ 骤雨连打 靠四段各 15% 把对面的出手权一点点磨掉；👁️ 凝锋、👑 君临 负责把暴击率抬上去，🐍 双牙咬 是这一族最便宜的那块砖。<strong>代价也按段算</strong>：每一段各扣一次减法防御、各可能被闪避一次、各吃一次反弹——同一份总倍率切成段数，在高防面前往回亏。所以多段卡的位置是「摊平概率 + 铺满负面」，不是打大数字。<strong>喝的顺序别倒</strong>：同一种增益不叠加，后手覆盖前手，40% 的 📣 鼓舞 接在 70% 的 👑 君临 之后会把面板踩回去。<strong>这两族没有自己的流派 chip</strong>：带触发的多段卡算 🧪 上负面，纯段数与纯暴击增益算 🗡️ 直伤，「同派堆够 6 张吃 ×1.1」那一档不吃它们。反过来，<strong>🔇 封技 / 🩸 集火负面 / 💥 真伤 / 🃏 手牌这四派现在都够到了 6 张</strong>：那一档对它们<strong>真的凑得出来</strong>。</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+<!-- 战后三选一卡牌奖励 -->
+<div class="modal fade" id="card-choice-modal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="card-choice-title">🎁 战利品：三选一</h5>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-2" id="card-choice-sub">三张卡牌引起了你的注意，最多只拿一张（稀有度：白40% / 蓝40% / 紫15% / 橙5%；普通战利品至少一份蓝档或更高）。</p>
+                <div id="card-choice-slots" class="row g-2"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="card-choice-skip">🚶 都不拿</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：等级不够，要不要硬打 -->
+<div class="modal fade" id="modal-challenge" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="challenge-title">⚔️ 要应战吗？</h5>
+            </div>
+            <div class="modal-body small" id="challenge-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="challenge-no">🚪 退开</button>
+                <button type="button" class="btn btn-danger" id="challenge-yes">⚔️ 应战</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✊ 弹窗：猜拳（个别敌人开战前邀一手／🐢 🐸 🐟 那三族各报一本总账）。
+     static 背景＋禁键盘关闭：这一手只有"出哪只手"一个出口，给一个关掉按钮等于把玩家卡在开战链上 -->
+<div class="modal fade" id="modal-gamble" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="gamble-title">✊ 先来一手？</h5>
+            </div>
+            <div class="modal-body small">
+                <div class="mb-2" id="gamble-ask"></div>
+                <div class="text-muted mb-1" id="gamble-stake"></div>
+                <div class="small text-muted">拳砸爪 · 爪裂掌 · 掌掩拳——同一只手就算平局，谁也不欠谁。</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light gamble-hand" data-gesture="fist">✊ 拳</button>
+                <button type="button" class="btn btn-outline-light gamble-hand" data-gesture="palm">✋ 掌</button>
+                <button type="button" class="btn btn-outline-light gamble-hand" data-gesture="claw">✌ 爪</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✂️ 弹窗：砍树砸石（走近挂着工具的障碍格，问一句"要不要用道具"）。
+     与 ✊ 那副刻意相反：这一只关得掉——遮罩、Esc、× 任一关法都算「先不用」，
+     不作答在这条链上是合法答案（账不会卡死：走开一步再回来它才问下一轮） -->
+<div class="modal fade" id="modal-carve" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="carve-title">✂️ 锯倒这一棵？</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="mb-2" id="carve-body"></div>
+                <div class="text-muted fst-italic mb-1 d-none" id="carve-echo"></div>
+                <div class="text-muted mb-1" id="carve-cost"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="carve-no">🙅 先不用</button>
+                <button type="button" class="btn btn-warning" id="carve-yes">✂️ 锯</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：📨 点名叫阵（花一封请战帖，从本章会遇到的对手里指名一位；名单由 battle.js 的 calloutRoster 现填，
+     这里只有一副空架子——写死任何对手名字都会变成第二本名单） -->
+<div class="modal fade" id="modal-callout" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📨 点名叫阵</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="text-muted mb-2" id="callout-hint"></div>
+                <div id="callout-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">🙅 先不打</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：生涯统计 -->
+<div class="modal fade" id="modal-stats" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📊 生涯统计</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="stats-body"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗：结局结算（剧情终章触发，含再开一局 / 自由探索） -->
+<div class="modal fade" id="modal-ending" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ending-title">🎇 通关结算</h5>
+            </div>
+            <div class="modal-body">
+                <div id="ending-body"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="ending-restart">🔁 再开一局（继承传承）</button>
+                <button type="button" class="btn btn-primary" id="ending-explore">🗡️ 继续自由探索</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 脚本加载区 ================= -->
+<!-- 依赖库 -->
+<!-- 设置弹层（本局生效）：分「战斗 / 画面与音效 / 调试」三组，Esc 或点空白可关 -->
+<div id="settings-panel" class="game-pop-panel d-none" style="top:56px;">
+    <div class="pop-head"><span>⚙️ 设置</span><button type="button" class="pop-close" id="settings-close" aria-label="关闭">✕</button></div>
+    <div class="pop-group-label">⚔️ 战斗</div>
+    <label class="pop-opt"><input type="checkbox" id="opt-dmg-est" checked> 鼠标悬浮敌人时显示伤害预估（移开自动收起）</label>
+    <div class="pop-sub-label">预估内容</div>
+    <label class="pop-opt"><input type="radio" name="est-mode" id="opt-est-simple" value="simple" checked> 简易（仅伤害构成）</label>
+    <label class="pop-opt"><input type="radio" name="est-mode" id="opt-est-detail" value="detail"> 详细（含双方状态与掉血预估）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-skill-fx" checked> ✨ 技能特效（状态施加 / 出牌画面 / 暴击粒子；飘字与闪避、护盾、碎裂是打击反馈，关掉也照样有）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-card-reward" checked> 🎁 战后三选一卡牌奖励（遭遇战 20% 触发、最多 5 场必出；普通战利品保底一份蓝档；宝箱/妖洞另必出）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-crush"> ⚡ 碾压秒杀（地图上的普通野怪：等级高出一截且这一型正面斩杀过一次，踩上直接结算、不进战斗界面；领袖/王/复仇体与 📣 搬来的援兵不在此列）</label>
+    <div class="pop-sub-label">⏱ 战斗倍速（敌方等待与动画节奏）</div>
+    <label class="pop-opt"><input type="radio" name="battle-speed" value="0.5"> 0.5 倍（放慢）</label>
+    <label class="pop-opt"><input type="radio" name="battle-speed" value="1" checked> 1 倍（标准）</label>
+    <label class="pop-opt"><input type="radio" name="battle-speed" value="2"> 2 倍（加速）</label>
+    <div class="pop-group-label">🖼️ 画面与音效</div>
+    <label class="pop-opt"><input type="checkbox" id="opt-sfx" checked> 🔊 8-bit 音效（出牌 / 打击 / 胜负 / 升级）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-bgm"> 🎵 BGM（菜单 / 地图 / 战斗 / 首领情境芯片音乐：方波主旋律＋三角贝斯＋鼓点循环，随情境自动切换；默认关）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-map-fog" checked> 🌫️ 地图迷雾（点亮周身视野，走过的路永久记得；小地图同步）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-skin"> 🎭 表情动画（主角走停；关闭场景氛围时树岩也会呼吸）</label>
+    <div class="pop-sub-label">🎨 场景氛围（按地貌自动配色；关闭后回到原表情地图）</div>
+    <label class="pop-opt"><input type="radio" name="scenery-level" value="off"> 关</label>
+    <label class="pop-opt"><input type="radio" name="scenery-level" value="light" checked> 轻（默认）</label>
+    <label class="pop-opt"><input type="radio" name="scenery-level" value="rich"> 浓（更密地面纹理、萤火与薄雾）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-boss-art" checked> 👑 Boss 矢量立绘（战斗 / 图鉴：十二生肖全 6 档换上手绘 SVG；地图：王子/公主/王换上手绘，杂兵/妖/队长维持 emoji）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-fullscreen"> ⛶ 全屏探索（也可按 F 键；iOS Safari 不支持）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-reduce-motion"> ♿ 减弱动效（关掉闪屏、震屏、红晕、呼吸光环与位移；飘字、护盾、闪避、死亡碎裂与状态文字是反馈，照旧会出）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-first-run-hints" checked> 首次操作提示（移动、选牌、结束回合、凝神各一句；可随时关闭）</label>
+    <div class="small text-muted mt-1">设置会自动记住，刷新后仍然生效（⛶ 全屏跟随浏览器状态，仅本局）。</div>
+    <!-- 调试区默认收起：玩家翻设置时不该撞见「居然能作弊」，只有主动点开才露出来 -->
+    <button type="button" class="pop-debug-toggle" id="debug-toggle" aria-expanded="false" aria-controls="debug-body">▸ 调试选项</button>
+    <div id="debug-body" class="d-none">
+        <div class="pop-group-label">🐞 调试作弊</div>
+        <div class="d-flex align-items-center gap-1">
+            <label class="pop-opt flex-grow-1"><input type="checkbox" id="opt-cheat"> 开启作弊（控制台 Cheat.* 命令）</label>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" id="cheat-help">❔ 怎么用</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary w-100 text-start mt-1" id="debug-load-save"
+                title="把当前槽已经落盘的那份灌回内存：本机还没落盘的改动会被丢弃">📂 重读当前槽的存档</button>
+        <div class="small text-muted mt-1">这一枚是给<strong>手动改过浏览器存档</strong>（或画面和游戏记录对不上）的人用的：它只重新载入已保存的那份，<strong>还没保存的改动会丢</strong>。普通玩家不需要它——游戏会在关键节点自动保存，存档浮层里不放这个入口，换槽本身就是「保存＋重新载入」。</div>
+    </div>
+</div>
+
+<!-- 🧭 跳章浮层（只有 ⚙️「🐞 开启作弊」勾上才可达）：十二章一屏列全，当前那一界自己标出来——
+     调试时最容易按错的正是「以为已经在这界」。行由 ui.js 现填（真源 GameConst.CHAPTER_ORDER），
+     点击调的是 main.js jumpToChapterIndex，与本节底部那句话同源：只挪游标，玩法账不会替你完成。 -->
+<div id="jump-chapter-panel" class="game-pop-panel jump-ch-panel d-none">
+    <div class="pop-head"><span>🧭 跳到哪一界</span><button type="button" class="pop-close" id="jump-chapter-close" aria-label="关闭">✕</button></div>
+    <div id="jump-chapter-body"></div>
+    <div class="small text-muted mt-2">🐞 只改章节位置：<strong>跳过去的章节一件事都不会替你完成</strong>——委托、妖洞、各界进度与已死名单全部原样留着，等级也不会替你补上。等价于控制台的 <code>Cheat.jumpToChapter(n)</code>。</div>
+</div>
+
+<!-- 伤害预估面板（悬浮敌人卡时弹出，优先朝卡片上方展开，放不下则向下） -->
+<div id="dmg-est-panel" class="game-pop-panel dmg-est d-none">
+    <div class="pop-head"><span>⚔️ 伤害预估</span><button type="button" class="pop-close" id="dmg-est-close" aria-label="关闭">✕</button></div>
+    <div id="dmg-est-body"></div>
+</div>
+
+<!-- 玩家受伤红色晕影（被暴击时闪现，纯特效层） -->
+<div id="hurt-vignette" aria-hidden="true"></div>
+
+<!-- 顶部提示层：被拒绝的操作必须当场看得见（z 高于弹窗遮罩），由 ui.js toast() 填充 -->
+<div id="toast-layer" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 首次操作提示：同一时刻只出现一条，不拦截移动与出牌；× 关闭整组提示 -->
+<div id="first-run-hint" class="first-run-hint d-none" role="status" aria-live="polite" aria-atomic="true">
+    <div class="first-run-copy">
+        <strong id="first-run-title"></strong>
+        <span id="first-run-text"></span>
+    </div>
+    <button type="button" id="first-run-close" aria-label="关闭首次操作提示" title="关闭首次操作提示">×</button>
+</div>
+
+<!-- 弹窗：作弊命令用法（设置面板「❔ 怎么用」入口，命令表由 GameCheat.help 现填） -->
+<div class="modal fade" id="modal-cheat-help" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🐞 作弊命令怎么用</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="small mb-2" style="line-height:1.7;">
+                    ① 勾选设置面板的「🐞 开启作弊」（或给 URL 加 <code>?debug=1</code>，等价于自动勾上）；<br>
+                    ② 按 <kbd>F12</kbd> 打开开发者工具，切到 <strong>Console / 控制台</strong>；<br>
+                    ③ 粘贴下面任意一行，回车即可。命令只在开启期间挂在 <code>window.Cheat</code>，取消勾选立刻撤下。
+                </div>
+                <div id="cheat-help-body"></div>
+                <div class="small text-muted mt-2">💾 标记的命令当场写存档；「开启作弊」开关也会被记住，想彻底关掉就取消勾选（URL 带 <code>?debug=1</code> 时视为主动开启）。</div>
+                <div class="small text-muted mt-2">🧭 <code>Cheat.jumpToChapter(n)</code> / <code>Cheat.jumpToZid('…')</code> 只改章节位置：<strong>跳过去的章节一件事都不会替你完成</strong>——委托、妖洞、各界进度与已死名单全部原样留着，等级也不会替你补上。想验的是这一界的地图与怪物，不是「通关」。</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 触屏全文：不受桌面悬浮能力限制 -->
+<div class="modal fade" id="modal-card-detail" tabindex="-1" aria-labelledby="modal-card-detail-title">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-card-detail-title">卡牌全文</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-card-detail-meta" class="small text-muted mb-2"></div>
+                <div id="modal-card-detail-body" style="white-space:pre-wrap;line-height:1.8;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+    var missing = [];
+    if (!window.jQuery) missing.push("jQuery 3.6");
+    if (!window.bootstrap || !window.bootstrap.Modal) missing.push("Bootstrap 5.3 JavaScript");
+    if (window.__bootstrapCssFailed) missing.push("Bootstrap 5.3 CSS");
+    if (!missing.length) return;
+    window.__dependencyError = true;
+    document.getElementById("dependency-error-text").textContent = "未能加载：" + missing.join("、") + "。";
+    document.getElementById("dependency-error").hidden = false;
+    document.querySelectorAll("body > :not(script):not(#dependency-error):not(#storage-warning)").forEach(function (el) { el.hidden = true; });
+})();
+</script>
+
+<!-- 核心逻辑（无 DOM 依赖，可独立单测）：按依赖顺序加载 -->
+<script src="js/core/util.js?v=20261125b"></script>
+<script src="js/core/state.js?v=20261205a"></script>
+<script src="js/core/cavedata.js?v=20261130a"></script>
+<script src="js/core/skilltext.js?v=20261125b"></script>
+<script src="js/core/log.js?v=20261125b"></script>
+<script src="js/core/data.js?v=20261125b"></script>
+<script src="js/core/cardimport.js?v=20261125b"></script>
+<script src="js/core/customcards.js?v=20261125b"></script>
+<script src="js/core/status.js?v=20261125b"></script>
+<script src="js/core/player.js?v=20261205a"></script>
+<script src="js/core/battle.js?v=20261205a"></script>
+<script src="js/core/talisman.js?v=20261125b"></script>
+
+<!-- SVG 敌人肖像模板 -->
+<script src="js/sprites/bossart.js?v=20261125b"></script>
+<script src="js/svg-templates.js?v=20261125b"></script>
+
+<!-- 存档 -->
+<script src="js/save.js?v=20261205a"></script>
+
+<!-- 剧情引擎（小说模式） -->
+<script src="story.js?v=20261130a"></script>
+
+<!-- 地图探索（Canvas 2D）：数据层 → 引擎层 -->
+<script src="js/sprites/skin.js?v=20261125b"></script>
+<script src="js/sprites/scenery.js?v=20261130b"></script>
+<script src="js/map/mapdata.js?v=20261130b"></script>
+<script src="js/core/terrain.js?v=20261130b"></script>
+<script src="js/map/gamemap.js?v=20261205a"></script>
+<script src="js/map/npctalk.js?v=20261130a"></script>
+
+<!-- UI 渲染与主入口（后加载） -->
+<script src="js/ui.js?v=20261205a"></script>
+<script src="js/sfx.js?v=20261125b"></script>
+<script src="js/bgm.js?v=20261125b"></script>
+<script src="js/fx-canvas.js?v=20261125b"></script>
+<script src="js/aura-canvas.js?v=20261125b"></script>
+<script src="js/main.js?v=20261125b"></script>
+
+<!-- 触屏输入适配（虚拟摇杆等，桌面端自动休眠） -->
+<script src="js/mobile.js?v=20261125b"></script>
+
+</body>
+</html>
