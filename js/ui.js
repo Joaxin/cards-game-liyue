@@ -889,24 +889,25 @@
             /* 卡面那两行都会被裁掉：名字走 text-truncate，描述在 styles.css:477 被 max-height:48px 截断。
                悬停要念的是全文，不是又一份截断——一枚 title 挂整张卡，名字和描述一起给（图鉴 1349 / 奖励三选一 3227 早就这么写的） */
             const fullText = c.desc ? c.name + " · " + c.desc : String(c.name || "");
+            /* 卡面四问各占一处，谁也不压谁：
+               费用印在画心右上角（朱砂实底＝付得起 / 虚线空心＝MP 不够 / 石绿＝免费），
+               快捷键角标在左上角，流派 chip 与目标类型压进卡脚，禁用原因独占最后一行。
+               根节点那个 title 必须留在整串的第一个：tests/battlefx.test.cjs 取的是第一个 title 当卡面全文。 */
             const $card = $(`
                 <div class="card rarity-${c.rarity} ${schoolCls(c)} p-2 ${selected ? "selected" : ""}${liftCls}${dropCls} ${disabled ? "disabled opacity-50" : ""}${focusLocked ? " focus-locked" : ""}" data-idx="${idx}" title="${U.escapeHtml(fullText)}">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="card-emoji">${cardFace(c)}${keyHint}</div>
-                        <div class="small badge bg-secondary">${targetTypeName(c.targetType)}</div>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center gap-1">
-                        <div class="card-name small fw-bold flex-grow-1 text-truncate">${U.escapeHtml(c.name)}</div>
-                        ${schoolChip(cardSchool(c))}
-                    </div>
+                    <span class="hand-cost">${costMark(c, "small" + (mpShort ? " mp-short" : ""), cost)}</span>
+                    ${keyHint}
+                    <div class="card-emoji">${cardFace(c)}</div>
+                    <div class="card-name small fw-bold text-truncate">${U.escapeHtml(c.name)}</div>
                     <div class="card-desc">${U.escapeHtml(c.desc)}</div>
-                    <button type="button" class="card-detail-open" aria-label="查看【${U.escapeHtml(c.name || "")}】全文">全文</button>
-                    ${focusControl}
-                    <div class="d-flex justify-content-between align-items-center mt-1">
-                        <span>${why}</span>
-                        ${costMark(c, "small" + (mpShort && !disabled ? " mp-short" : ""), cost)}
+                    <div class="hand-foot">
+                        ${schoolChip(cardSchool(c))}
+                        <span class="small badge bg-secondary">${targetTypeName(c.targetType)}</span>
+                        ${focusControl}
                         ${focusSaving}
                     </div>
+                    <div class="hand-why">${why}</div>
+                    <button type="button" class="card-detail-open" aria-label="查看【${U.escapeHtml(c.name || "")}】全文">全文</button>
                 </div>
             `);
             $card.on("click", ".card-detail-open", (e) => {
@@ -1080,8 +1081,11 @@
                 ? SvgTemplates.buildPortrait(e)
                 : `<div class="enemy-emoji" style="font-size:34px">${e.emoji || "👾"}</div>`;
             const artScale = (root.BossArt && BossArt.scaleOf) ? BossArt.scaleOf(e) : 1;
+            /* 卡内层级按「读它的顺序」排：立绘 → 名字 → HP 读数与条 → 意图/施法 → 属性 → 状态。
+               属性原来分两行（攻防抗 / 暴闪）各占一格，和名字抢注意力；并成一行并降到最小号。
+               容器上不再挂 Bootstrap 的 border / p-2：那两个工具类带 !important，会把纸墨卡的 1px 墨线与内边距顶掉。 */
             const $card = $(`
-                <div class="enemy-card border p-2 m-1 text-center ${selected} ${rankCls}${liftCls}${dropCls}${hitCls}${aimCls}" data-idx="${idx}" style="--boss-scale:${artScale}">
+                <div class="enemy-card m-1 text-center ${selected} ${rankCls}${liftCls}${dropCls}${hitCls}${aimCls}" data-idx="${idx}" style="--boss-scale:${artScale}">
                     ${portraitHtml}
                     <div class="enemy-name small fw-bold">${U.escapeHtml(e.name)}</div>
                     ${e._summonId ? `<div class="small text-info">🔗 召唤物${summonerNameOf(e) ? " · 出自 " + U.escapeHtml(summonerNameOf(e)) : ""}</div>` : ""}
@@ -1090,8 +1094,7 @@
                         <div class="progress-bar bg-danger${barDrain}" style="--bar-from:${prevPct};--bar-to:${hpPct};transform:scaleX(${hpPct / 100});transform-origin:left center"></div>
                     </div>
                     ${enemyCastState(e)}
-                    <div class="enemy-meta small text-muted">攻:${e.atk} 防:${e.def} 抗:${e.res || 0}</div>
-                    <div class="enemy-meta small text-muted">暴:${U.percent(e.crit)} 闪:${U.percent(e.dodge)}</div>
+                    <div class="enemy-meta small text-muted">攻:${e.atk} 防:${e.def} 抗:${e.res || 0} · 暴:${U.percent(e.crit)} 闪:${U.percent(e.dodge)}</div>
                     <div class="enemy-status small text-danger">${statuses || ""}</div>
                 </div>
             `);
@@ -1129,6 +1132,25 @@
         /* 只有战败结算后才允许重新挑战，避免胜利后刷同一场；canRestartBattle 未落盘时一律禁用 */
         $("#btn-restart").prop("disabled", !GAME.lastEnemyDef || GAME.battleActive || GAME.busy || caveActive()
             || !(root.canRestartBattle && root.canRestartBattle()));
+        /* 舞台顶上那条回合横幅：把「轮到谁」从手牌区那枚小徽章提到舞台正中。
+           四态只由现成的两个字段推出来（GAME.battleActive / GAME.phase），不新增状态、不落盘、不改引擎。
+           印文用单字（「我」「敌」「结」「待」），与卡面那批印章同一套字面；文案只说当下这一拍该做什么。 */
+        const $banner = $("#turn-banner");
+        if ($banner.length) {
+            const st = !GAME.battleActive ? "idle"
+                : GAME.phase === "player" ? "player"
+                    : GAME.phase === "enemy" ? "enemy" : "over";
+            const SEAL = { idle: "待", player: "我", enemy: "敌", over: "结" };
+            const TEXT = {
+                idle: GAME.lastEnemyDef ? "战斗已结束 · 另寻对手" : "等待开战",
+                player: "你的回合 · 选牌出手",
+                enemy: "敌方行动 · 稍候",
+                over: "战斗结束"
+            };
+            $banner.removeClass("is-player is-enemy is-over is-idle").addClass("is-" + st);
+            $banner.find(".turn-seal").text(SEAL[st]);
+            $banner.find(".turn-text").text(TEXT[st]);
+        }
     }
 
     /* =========================================================

@@ -260,10 +260,12 @@ body.stage-fs .narrative-portrait .enemy-portrait-wrap { transform: scale(1.9); 
        辰龙那一档整张卡跟着立绘一起长（其余十一界＝1，尺寸与今天逐像素相同） */
     width: calc(140px * var(--boss-scale, 1));
     min-width: calc(130px * var(--boss-scale, 1));
-    background: linear-gradient(180deg, var(--cn-card), #efe8d8);
-    border: 2px solid rgba(27, 24, 21, 0.12);
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(27, 24, 21, 0.09);
+    /* 纸墨卡：一张裱在台上的小画心。position:relative 是给角标（可击 / 已选）与档位绫边当定位祖先 */
+    position: relative;
+    background: var(--cn-card);
+    border: 1px solid rgba(27, 24, 21, 0.28);
+    border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(27, 24, 21, 0.07);
     /* 原来是 all 0.2s ease —— all 会连 width / min-width / padding 一起插值，
        于是按 F 进全屏、切平板宽度、或辰龙那档 --boss-scale 一变，这张卡就用 200ms 慢慢"长大"。
        布局属性不进过渡表，只有抬起与换色这三件走 hover 档。 */
@@ -272,29 +274,29 @@ body.stage-fs .narrative-portrait .enemy-portrait-wrap { transform: scale(1.9); 
                 border-color var(--dur-hover, 180ms) var(--ease-soft, ease);
     cursor: pointer;
     user-select: none;
-    padding: 10px;
+    padding: 12px 10px 9px;
     text-align: center;
 }
 .enemy-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(27, 24, 21, 0.16);
-    border-color: var(--primary);
+    box-shadow: 0 8px 16px rgba(27, 24, 21, 0.14);
+    border-color: var(--cn-ink);
 }
 /* 🎯 手上捏着「单体」牌时，还活着的敌人戴这一枚石青环（类由 js/ui.js 的 refreshEnemyUI 发）。
    与 .selected-enemy 那道红环分工：青=还打得着，红=已经点中，两只色不能同时挂同一张卡，故 :not() 让位。
    只加环不动 transform：抬起那档归 :hover 与 .selected-enemy（P003 那三处 -5px 是逐字配对的终点），这里加位移会打架。 */
 .enemy-card.targetable:not(.selected-enemy) {
-    border-color: rgba(46, 107, 138, 0.55);
-    box-shadow: 0 0 0 3px rgba(46, 107, 138, 0.22), 0 4px 12px rgba(27, 24, 21, 0.09);
+    border-color: var(--cn-azurite);
+    box-shadow: 0 0 0 3px rgba(46, 107, 138, 0.20), 0 2px 0 rgba(27, 24, 21, 0.07);
 }
 /* 全屏态的卡是深色玻璃，同一档石青压上去几乎看不见：换成 rarity-blue 在那一档用的亮青 */
 body.stage-fs .enemy-card.targetable:not(.selected-enemy) {
-    border-color: rgba(90, 154, 186, 0.65);
+    border-color: rgba(90, 154, 186, 0.75);
     box-shadow: 0 0 0 3px rgba(90, 154, 186, 0.30), 0 6px 24px rgba(2, 6, 23, 0.5);
 }
 .enemy-card.selected-enemy {
-    border-color: var(--danger);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+    border-color: var(--cn-cinnabar);
+    box-shadow: 0 0 0 3px rgba(193, 39, 45, 0.24), 0 8px 18px rgba(27, 24, 21, 0.16);
     transform: translateY(-5px) scale(1.02);
 }
 /* 同上：#enemy-portrait 每拍重建（js/ui.js:677），15px→5px 这一族位移只能靠一次性 keyframes。
@@ -429,12 +431,20 @@ body.stage-fs .enemy-card.targetable:not(.selected-enemy) {
 ========================================================= */
 .hand-cards {
     min-height: 150px;
-    padding: 10px;
+    padding: 12px 10px 10px;
     background: rgba(253, 251, 244, 0.66);
-    border-radius: 10px;
-    border: 1px dashed rgba(27, 24, 21, 0.14);
+    border-radius: 4px;
+    border: 1px dashed rgba(27, 24, 21, 0.18);
 }
 #hand-cards .card {
+    /* 画心三件套——都走 box-shadow 的内描边层，稀有度与流派各占一层，状态再往上叠一层，谁都不顶掉谁：
+       --hc-spine 流派书脊（左脊一道）｜--hc-frame 稀有度绫边（内框线）｜--hc-rest 常态落影。
+       顺序有讲究：box-shadow 的第一层画在最上面，书脊必须排在绫边前面，否则左脊会被绫边那一圈整条盖掉。
+       状态规则（.selected / .disabled）自己重写整串 box-shadow 时必须把前两层原样带回去，否则一选中绫边与书脊就一起消失。 */
+    --hc-frame: inset 0 0 0 1px rgba(27, 24, 21, 0.06);
+    --hc-spine: inset 4px 0 0 var(--school-color, transparent);
+    --hc-rest: 0 2px 0 rgba(27, 24, 21, 0.08);
+    position: relative;
     width: 160px;
     min-width: 150px;
     cursor: pointer;
@@ -444,15 +454,16 @@ body.stage-fs .enemy-card.targetable:not(.selected-enemy) {
        抬起靠的是下面那对一次性 keyframes（P003）。这条只管 hover 那一档。 */
     transition: transform var(--dur-hover, 180ms) var(--ease-soft, ease),
                 box-shadow var(--dur-hover, 180ms) var(--ease-soft, ease);
-    border-radius: 12px;
+    border-radius: 4px;
+    box-shadow: var(--hc-spine), var(--hc-frame), var(--hc-rest);
 }
 #hand-cards .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.15);
+    box-shadow: var(--hc-spine), var(--hc-frame), 0 10px 20px rgba(27, 24, 21, 0.16);
 }
 #hand-cards .card.selected {
     transform: translateY(-15px) scale(1.05);
-    box-shadow: 0 0 0 3px var(--primary), 0 15px 30px rgba(46, 107, 138, 0.2);
+    box-shadow: var(--hc-spine), var(--hc-frame), 0 0 0 3px var(--cn-azurite), 0 15px 30px rgba(46, 107, 138, 0.22);
 }
 /* 整块重建（js/ui.js:563）跑不出 transition，所以「抬起来」改用新节点上的一次性 keyframes：
    起点是卡自己的无位移态，终点逐字等于上面 #hand-cards .card.selected 的 transform（两值不一致就是收尾一跳，Verification 有核对命令）。
@@ -462,13 +473,20 @@ body.stage-fs .enemy-card.targetable:not(.selected-enemy) {
 @keyframes card-drop { from { transform: translateY(-15px) scale(1.05); } to { transform: none; } }
 #hand-cards .card.card-lift { animation: card-lift var(--dur-pop, 200ms) var(--ease-out, ease-out) 1; }
 #hand-cards .card.card-drop { animation: card-drop var(--dur-micro, 120ms) var(--ease-out, ease-out) 1; }
+/* 禁用不再是「整张压淡到读不出字」：原因那一行必须读得清——「为何不能打」是这张卡唯一还要说的话。
+   改用纸墨自己的禁用语汇：淡墨洗底 + 虚线边 + 画心退色，卡面与原因都还看得见。
+   模板上的 .opacity-50 是 Bootstrap 工具类（带 !important），这条按类名逐字压回 1，别去改模板串。 */
 #hand-cards .card.disabled {
-    opacity: 0.4 !important;
+    background: #efe9da !important;
+    border: 1px dashed rgba(27, 24, 21, 0.26) !important;
+    box-shadow: none !important;
     pointer-events: none;
-    filter: grayscale(0.5);
+    filter: grayscale(0.55);
 }
+#hand-cards .card.disabled.opacity-50 { opacity: 1 !important; }
+#hand-cards .card.disabled .card-emoji { opacity: 0.45; }
 #hand-cards .card.disabled .card-detail-open { pointer-events: auto; }
-#hand-cards .card.focus-locked.disabled { opacity: 0.78 !important; }
+#hand-cards .card.focus-locked.disabled { opacity: 1 !important; border-color: var(--cn-gamboge) !important; }
 #hand-cards .card.disabled .card-focus { pointer-events: auto; }
 .card-focus {
     position: absolute;
@@ -508,12 +526,14 @@ body.stage-fs .focus-saving { color: #f3c969; }
     font-size: 12px;
     cursor: pointer;
 }
-/* ⌨️ 数字键快捷角标：只在 md+（桌面端）显示，触屏没有键盘 */
+/* ⌨️ 数字键快捷角标：只在 md+（桌面端）显示，触屏没有键盘。
+   从卡面 emoji 旁边挪到画心左上角，做成一枚墨色小方——它回答的是「按哪个键」，不该和「这张卡长什么样」抢同一个位置。 */
 .hand-key {
-    display: inline-block; margin-left: 5px; padding: 0 6px;
-    font-size: 10px; line-height: 15px; font-weight: 700; vertical-align: middle;
-    border: 1px solid rgba(46, 107, 138, 0.45); border-radius: 4px;
-    color: #2e6b8a; background: rgba(46, 107, 138, 0.08);
+    position: absolute; top: 5px; left: 6px; z-index: 2;
+    min-width: 16px; padding: 0 4px;
+    font-size: 10px; line-height: 14px; font-weight: 700; text-align: center;
+    border: 1px solid rgba(27, 24, 21, 0.28); border-radius: 2px;
+    color: var(--cn-ink-soft); background: rgba(253, 251, 244, 0.92);
 }
 /* 🔵不足的蓝费标红——全屏态深色卡面上也保持可读 */
 .mp-short { color: #dc3545; font-weight: 700; }
@@ -1483,11 +1503,17 @@ body.stage-fs.stage-fs-min #player-stat-box,
 body.stage-fs.stage-fs-min #log-box { display: none; }
 /* 深色玻璃浮窗：正常模式的纸面板在全屏暗战场上像三张白纸，统一换成夜墨玻璃 */
 body.stage-fs #player-stat-box,
-body.stage-fs #log-box,
-body.stage-fs #hand-box {
+body.stage-fs #log-box {
     background: rgba(20, 17, 13, 0.86);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 224, 208, 0.20);
+    color: #ece3d1;
+}
+/* 手牌区不吃毛玻璃：它是「台面」不是「浮窗」。一块实心夜墨纸 + 顶上一道墨线，
+   与常态浅纸是同一套语法（1px 线 + 纸底 + 画心），只是把纸换成夜墨——全屏与常态由此共用一套读法。 */
+body.stage-fs #hand-box {
+    background: #14110d;
     border: 1px solid rgba(232, 224, 208, 0.20);
     color: #ece3d1;
 }
@@ -1703,8 +1729,9 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
 
     /* --- 手牌改横向条：原先全宽堆叠一屏一卡，敌人与手牌无法同屏。
             flex-wrap/justify-content 来自 Bootstrap 工具类（带 !important），必须同档压回 --- */
-    #hand-cards { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; overscroll-behavior-x: contain; min-height: 176px; align-items: stretch; padding: 8px; }
-    #hand-cards .card { flex: 0 0 132px; width: 132px; min-width: 132px; }
+    #hand-cards { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; overscroll-behavior-x: contain; min-height: 186px; align-items: stretch; padding: 10px 8px 8px; }
+    /* 132px 那一档把「费用印 + 名字 + 描述 + 原因」四行挤到读不清：放宽到 144px，横滑条上少露半张但每张都读得全 */
+    #hand-cards .card { flex: 0 0 144px; width: 144px; min-width: 144px; }
 
     /* --- 手牌贴到战斗按钮正下方：区标题纯占位隐藏、牌堆信息压成一行垫到卡条下方、
             章节提示收成一行。这样卡条与敌人舞台同屏，不用再下拉才能选牌 --- */
@@ -1771,8 +1798,8 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
 @media (min-width: 768px) and (max-width: 991.98px) {
     .story-stage { height: clamp(420px, 56vh, 560px); }
     .story-stage.map-mode { height: clamp(460px, 62vh, 600px); }
-    #hand-cards { min-height: 196px; }
-    #hand-cards .card { flex: 0 0 156px; width: 156px; min-width: 156px; }
+    #hand-cards { min-height: 206px; }
+    #hand-cards .card { flex: 0 0 164px; width: 164px; min-width: 164px; }
     .enemy-card { width: calc(132px * var(--boss-scale, 1)); min-width: calc(132px * var(--boss-scale, 1)); padding: 10px 8px; }
     .enemy-portrait-wrap { width: 92px; height: 92px; }
     .battle-log { height: 210px; }
@@ -1819,7 +1846,8 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
     /* 手牌在窄面板里改两列流式、面板内竖滚；区标题与牌堆信息让位给卡面 */
     #hand-box > h6 { display: none; }
     #hand-box > #hand-cards { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; flex-wrap: wrap !important; justify-content: center !important; align-content: flex-start; }
-    #hand-cards .card { flex: 0 0 132px; width: 132px; min-width: 132px; }
+    /* 横屏右栏最窄 280px：140px 两列刚好，再宽就只剩一列半，卡条会被压成一条缝 */
+    #hand-cards .card { flex: 0 0 140px; width: 140px; min-width: 140px; }
     #hand-box > .row.mb-2 { order: 2; display: none; }
     #chapter-hint { flex-basis: 100% !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* 全屏态浮窗沿用窄屏口径 */
@@ -2255,3 +2283,350 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
 .map-view:not(.d-none)     { animation: stage-enter var(--dur-enter, 300ms) var(--ease-out, ease-out) 1; }
 :is(html.reduce-motion, html.reduce-motion-os) #battle-view:not(.d-none),
 :is(html.reduce-motion, html.reduce-motion-os) .map-view:not(.d-none) { animation: none; }
+
+/* =========================================================
+A 包 · 战斗界面（#battle-view + 手牌区）：纸墨战斗台
+----------------------------------------------------------
+四问四答，每一问只占一样东西，不互相抢：
+  ① 轮到谁   → 舞台顶一条回合横幅（#turn-banner），四态换印色；地台光跟着换冷暖
+  ② 哪张能打 → 费用印在画心右上角（朱砂实底＝付得起，虚线空心＝MP 不够）；
+                打不出的整张转淡墨虚线，原因独占一行且**不压淡**
+  ③ 打谁     → 可击＝石青环 +「可击」角标；已点中＝朱砂环 +「已选」角标
+  ④ 为何不能打 → 卡脚一行朱砂原因条（不是半透明里的一枚灰徽章）
+卡的装裱三件：画心（CardArt）居中，稀有度做**绫边**（内框线分层），流派做**书脊**（左脊一道）。
+全部取 :root 现有中国色板；不引入玻璃拟态、霓虹、彩色渐变；
+本段只写颜色与内描边，不新增任何位移/缩放动画，減动效下天然静止。
+========================================================= */
+
+/* ---------- ① 回合横幅：舞台顶上一条横批 ---------- */
+.battle-view { display: flex; flex-direction: column; }
+.battle-view > .turn-banner { flex: 0 0 auto; }
+.battle-view > .enemy-area { flex: 1 1 auto; min-height: 0; height: auto; }
+.turn-banner {
+    position: relative; z-index: 6;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 30px; padding: 0 12px;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    color: var(--cn-ink-faint);
+    background: rgba(245, 239, 225, 0.78);
+    border-bottom: 1px solid rgba(27, 24, 21, 0.12);
+    pointer-events: none;
+    transition: background-color var(--dur-panel, 250ms) var(--ease-soft, ease),
+                color var(--dur-panel, 250ms) var(--ease-soft, ease),
+                border-color var(--dur-panel, 250ms) var(--ease-soft, ease);
+}
+.turn-banner .turn-seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 2px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0;
+    color: var(--cn-card); background: var(--cn-ink-faint);
+}
+/* 你的回合：石青印 + 冷纸底，地台那层暖光最亮 —— 一眼就是「该你动了」 */
+.turn-banner.is-player {
+    color: var(--cn-azurite);
+    background: rgba(220, 233, 238, 0.82);
+    border-bottom-color: rgba(46, 107, 138, 0.34);
+}
+.turn-banner.is-player .turn-seal { background: var(--cn-azurite); }
+/* 敌方回合：朱砂印 + 淡红纸底，手牌整排不可点，横幅替你把「等着」说出口 */
+.turn-banner.is-enemy {
+    color: var(--cn-cinnabar-d);
+    background: rgba(250, 232, 232, 0.82);
+    border-bottom-color: rgba(193, 39, 45, 0.32);
+}
+.turn-banner.is-enemy .turn-seal { background: var(--cn-cinnabar); }
+.turn-banner.is-over { color: var(--cn-ink-faint); }
+.turn-banner.is-over .turn-seal { background: var(--cn-ink-soft); }
+
+/* ---------- ② 敌人卡：一张裱在台上的小画心 ---------- */
+/* 档位绫边：卡顶一道 3px 色条（王＝古铜金 / 王子＝石青 / 公主＝藕荷），杂兵只留一道淡墨 */
+.enemy-card::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: rgba(27, 24, 21, 0.10);
+    pointer-events: none;
+}
+.enemy-card.rank-king::before     { background: var(--cn-bronze); }
+.enemy-card.rank-prince::before   { background: var(--cn-azurite); }
+.enemy-card.rank-princess::before { background: var(--cn-lotus); }
+
+/* 「可击 / 已选」角标：环已经说了「能不能点」，角标把「点了会怎样」再说一遍。
+   放左上角而不是右上角：右上角已经被立绘自带的档位徽章（.enemy-rank-badge，「妖」「王」那枚）占了，
+   两个徽章叠在一起会互相吃掉半截字。左上角与手牌的快捷键角标同位，整台读法一致。 */
+.enemy-card.targetable:not(.selected-enemy)::after,
+.enemy-card.selected-enemy::after {
+    position: absolute; top: 8px; left: 6px; z-index: 4;
+    padding: 1px 5px; border-radius: 2px;
+    font-size: 10px; font-weight: 700; line-height: 14px; letter-spacing: 0;
+    color: var(--cn-card);
+    pointer-events: none;
+}
+.enemy-card.targetable:not(.selected-enemy)::after { content: "可击"; background: var(--cn-azurite); }
+.enemy-card.selected-enemy::after { content: "已选"; background: var(--cn-cinnabar); }
+
+/* 卡内层级：名字（墨）＞ HP 读数与条 ＞ 意图 ＞ 属性（灰）＞ 状态（朱砂）。属性那两行压到最小号，别再和名字抢 */
+.enemy-card .enemy-name {
+    font-size: 14px; font-weight: 800; letter-spacing: 0.5px;
+    color: var(--cn-ink); margin: 7px 0 3px; min-height: 20px;
+}
+.enemy-card .enemy-hp { font-size: 12px; font-weight: 700; color: var(--cn-ink-soft); }
+.enemy-card .progress {
+    height: 6px; margin: 3px 0 5px; border-radius: 1px;
+    background-color: rgba(27, 24, 21, 0.12);
+}
+#enemy-portrait .enemy-card .progress-bar { background-color: var(--cn-cinnabar) !important; }
+.enemy-card .enemy-cast { font-size: 11px; line-height: 1.5; margin: 2px 0 3px; }
+.enemy-card .enemy-meta { font-size: 11px; line-height: 1.4; color: var(--cn-ink-faint); }
+.enemy-card .enemy-status { font-size: 11px; line-height: 1.5; min-height: 16px; color: var(--cn-cinnabar-d); }
+/* 阵营底边：一道朱砂细线压在卡脚，敌我不用读名字也分得开 */
+.enemy-card { border-bottom: 2px solid rgba(193, 39, 45, 0.55); }
+/* 舞台只有 350px（.story-stage 的固定高度），敌人卡必须自己收得住——否则卡脚被舞台裁掉、
+   还得滚一次才看得全，那正是「舞台固定高度、层级平铺」那条痛点。
+   意图那句是全卡最长的一句：压到 10px 并钳到 3 行（超出的部分本来就有悬停 title 念全文）。 */
+.enemy-card .enemy-cast {
+    font-size: 10px; line-height: 1.35; margin: 2px 0 3px;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+    overflow: hidden;
+}
+/* 桌面档立绘从 100px 收到 88px，给卡脚腾出两行；窄屏那三档各有自己的 .enemy-portrait-wrap 尺寸，不进这条 */
+@media (min-width: 992px) {
+    .enemy-card .enemy-portrait-wrap { width: 88px; height: 88px; margin: 0 auto 4px; }
+}
+body.stage-fs .enemy-card .enemy-cast { font-size: 11px; line-height: 1.45; -webkit-line-clamp: 6; }
+
+/* ---------- ③ 手牌卡：画心 + 绫边 + 书脊 ---------- */
+#hand-cards .card {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 8px 9px 7px;
+    border: 1px solid rgba(27, 24, 21, 0.28);
+    background: var(--cn-card);
+}
+/* 稀有度绫边：白＝单墨线；蓝＝石青双线；紫＝黛色三线；橙＝古铜金双线 + 金晕。
+   只改 --hc-frame 这一层，状态规则照旧把整串 box-shadow 重写，绫边与书脊不会被顶掉 */
+#hand-cards .card.rarity-white {
+    border-color: rgba(27, 24, 21, 0.28); background: var(--cn-card);
+    --hc-frame: inset 0 0 0 1px rgba(27, 24, 21, 0.06);
+}
+#hand-cards .card.rarity-blue {
+    border-color: var(--cn-azurite); background: #f3f8fa;
+    --hc-frame: inset 0 0 0 3px rgba(46, 107, 138, 0.16), inset 0 0 0 4px rgba(46, 107, 138, 0.55);
+}
+#hand-cards .card.rarity-purple {
+    border-color: var(--cn-dai); background: #f6f4fa;
+    --hc-frame: inset 0 0 0 3px rgba(91, 75, 138, 0.18), inset 0 0 0 4px rgba(91, 75, 138, 0.60);
+}
+#hand-cards .card.rarity-orange {
+    border-color: var(--cn-bronze); background: #fbf6ea;
+    --hc-frame: inset 0 0 0 3px rgba(176, 138, 62, 0.22), inset 0 0 0 4px rgba(176, 138, 62, 0.78);
+}
+/* 流派书脊：左脊一道 4px 流派色（色值由下面那批 .card.school-* 的 --school-color 供） */
+#hand-cards .card[class*="school-"] { --hc-spine: inset 4px 0 0 var(--school-color, transparent); }
+
+/* 费用印：画心右上角一枚朱砂方印。付得起＝实底；MP 不够＝虚线空心（读成「差一口气」而不是「坏了」）；0 费＝石绿「免费」 */
+#hand-cards .card .hand-cost { position: absolute; top: 5px; right: 6px; z-index: 2; }
+#hand-cards .cost-mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 21px; padding: 0 6px;
+    font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap;
+    color: var(--cn-card); background: var(--cn-cinnabar);
+    border: 1px solid var(--cn-cinnabar-d); border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(27, 24, 21, 0.16);
+}
+#hand-cards .cost-mark.cost-free {
+    color: var(--cn-card) !important; background: var(--cn-malachite); border-color: #3d6a4b;
+}
+#hand-cards .cost-mark.mp-short {
+    color: var(--cn-cinnabar) !important; background: var(--cn-card);
+    border: 1px dashed var(--cn-cinnabar); box-shadow: none;
+}
+
+/* 画心居中：卡面是这张卡的主体，名字与描述都排在它下面 */
+#hand-cards .card .card-emoji {
+    display: flex; align-items: center; justify-content: center;
+    height: 44px; margin: 16px 0 2px;
+    font-size: 28px; line-height: 1;
+}
+#hand-cards .card .card-emoji .card-art { width: 40px; height: 40px; }
+#hand-cards .card .card-name {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.5px;
+    color: var(--cn-ink); text-align: center; min-height: 18px;
+}
+#hand-cards .card .card-desc {
+    font-size: 11px; line-height: 1.45; text-align: center;
+    color: var(--cn-ink-soft);
+    min-height: 36px; max-height: 48px; overflow: hidden;
+}
+/* 卡脚：流派 chip + 目标类型 + 凝神/少费，压成一行居中 */
+#hand-cards .card .hand-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 3px 4px; margin-top: 2px;
+}
+#hand-cards .card .hand-foot .badge { font-size: 10px; padding: 1px 5px; border-radius: 2px; }
+/* 原因条：禁用时唯一还要说的话，独占一行、朱砂底、绝不压淡。
+   能打的时候它是空的——空行不占高，别让每张牌都为「可能打不出」预付 18px。 */
+#hand-cards .card .hand-why { min-height: 18px; text-align: center; }
+#hand-cards .card .hand-why:empty { display: none; }
+#hand-cards .card .hand-why .badge { font-size: 10px; padding: 2px 6px; border-radius: 2px; }
+#hand-cards .card.disabled .hand-why .badge {
+    background-color: var(--cn-cinnabar) !important; color: var(--cn-card) !important;
+}
+/* 凝神签：牌顶一枚藤黄小签（位置沿用 .card-focus 的绝对定位），锁住时改虚线 */
+#hand-cards .card.focus-locked { border-style: dashed; }
+#hand-cards .card .card-detail-open { align-self: center; margin: 2px 0 0; }
+
+/* ---------- ④ 回合按钮：与顶栏同一套纸墨按钮，不再是 Bootstrap 的黄绿红灰 ---------- */
+#hand-box .hand-actions .btn { font-weight: 700; letter-spacing: 0.5px; border-radius: 3px; white-space: nowrap; }
+/* 结束回合＝这一拍唯一的主动作，朱砂实底 */
+#hand-box #btn-end-turn {
+    --bs-btn-bg: var(--cn-cinnabar); --bs-btn-border-color: var(--cn-cinnabar-d); --bs-btn-color: var(--cn-card);
+    --bs-btn-hover-bg: var(--cn-cinnabar-d); --bs-btn-hover-border-color: var(--cn-cinnabar-d); --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: #7c171b; --bs-btn-active-border-color: #7c171b; --bs-btn-active-color: var(--cn-card);
+    --bs-btn-disabled-bg: #ece4d2; --bs-btn-disabled-border-color: rgba(27, 24, 21, 0.14); --bs-btn-disabled-color: var(--cn-ink-faint);
+}
+/* 开始战斗＝入口，石青实底 */
+#hand-box #start-battle {
+    --bs-btn-bg: var(--cn-azurite); --bs-btn-border-color: #245671; --bs-btn-color: var(--cn-card);
+    --bs-btn-hover-bg: #245671; --bs-btn-hover-border-color: #245671; --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: #1c4559; --bs-btn-active-border-color: #1c4559; --bs-btn-active-color: var(--cn-card);
+    --bs-btn-disabled-bg: #ece4d2; --bs-btn-disabled-border-color: rgba(27, 24, 21, 0.14); --bs-btn-disabled-color: var(--cn-ink-faint);
+}
+/* 逃跑 / 收起状态区＝次要动作，墨线描边 */
+#hand-box #btn-escape,
+#hand-box #btn-fs-panels {
+    --bs-btn-bg: var(--cn-card); --bs-btn-border-color: rgba(27, 24, 21, 0.30); --bs-btn-color: var(--cn-ink-soft);
+    --bs-btn-hover-bg: #efe8d8; --bs-btn-hover-border-color: var(--cn-ink); --bs-btn-hover-color: var(--cn-ink);
+    --bs-btn-active-bg: #e3d8bf; --bs-btn-active-border-color: var(--cn-ink); --bs-btn-active-color: var(--cn-ink);
+    --bs-btn-disabled-bg: #f5efe1; --bs-btn-disabled-border-color: rgba(27, 24, 21, 0.12); --bs-btn-disabled-color: rgba(138, 129, 119, 0.75);
+}
+/* 重新挑战＝战败后的那条路，朱砂描边（不抢主动作的实底） */
+#hand-box #btn-restart {
+    --bs-btn-bg: var(--cn-card); --bs-btn-border-color: rgba(193, 39, 45, 0.45); --bs-btn-color: var(--cn-cinnabar-d);
+    --bs-btn-hover-bg: var(--cn-cinnabar); --bs-btn-hover-border-color: var(--cn-cinnabar); --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: #7c171b; --bs-btn-active-border-color: #7c171b; --bs-btn-active-color: var(--cn-card);
+    --bs-btn-disabled-bg: #f5efe1; --bs-btn-disabled-border-color: rgba(27, 24, 21, 0.12); --bs-btn-disabled-color: rgba(138, 129, 119, 0.75);
+}
+#hand-box #btn-jump-chapter {
+    --bs-btn-color: #8a5a12; --bs-btn-border-color: rgba(138, 90, 18, 0.5);
+    --bs-btn-hover-bg: #8a5a12; --bs-btn-hover-border-color: #8a5a12; --bs-btn-hover-color: var(--cn-card);
+}
+/* 回合牌：#turn-indicator 的四个 Bootstrap 底色换成中国色（玩家＝石青、敌方＝朱砂、结束＝淡墨、未知＝熟宣） */
+#hand-box #turn-indicator { border-radius: 2px; font-weight: 800; letter-spacing: 1px; padding: 3px 8px; }
+#hand-box #turn-indicator.bg-success   { background-color: var(--cn-azurite) !important; color: var(--cn-card) !important; }
+#hand-box #turn-indicator.bg-danger    { background-color: var(--cn-cinnabar) !important; color: var(--cn-card) !important; }
+#hand-box #turn-indicator.bg-dark      { background-color: var(--cn-ink-soft) !important; color: var(--cn-card) !important; }
+#hand-box #turn-indicator.bg-secondary { background-color: var(--cn-paper-deep) !important; color: var(--cn-ink-soft) !important; }
+
+/* ---------- ⑤ 全屏态：同一套语法，纸换夜墨 ---------- */
+/* 全屏那层纸墨台面：整块实心夜墨 + 顶上一道墨线，横幅贴在顶栏下面（顶栏 fixed 在 0~56px） */
+body.stage-fs .battle-view { padding-top: 56px; }
+body.stage-fs .battle-view > .enemy-area { padding: 20px 384px 300px 324px; }
+body.stage-fs.stage-fs-min .battle-view > .enemy-area { padding-left: 24px; padding-right: 24px; }
+body.stage-fs .turn-banner {
+    color: #bdb2a0;
+    background: rgba(20, 17, 13, 0.92);
+    border-bottom-color: rgba(232, 224, 208, 0.16);
+}
+body.stage-fs .turn-banner .turn-seal { background: #6b6157; }
+body.stage-fs .turn-banner.is-player { color: #9dc0d8; background: rgba(20, 34, 42, 0.92); border-bottom-color: rgba(90, 154, 186, 0.45); }
+body.stage-fs .turn-banner.is-player .turn-seal { background: #5a9aba; }
+body.stage-fs .turn-banner.is-enemy { color: #e08f8f; background: rgba(42, 22, 20, 0.92); border-bottom-color: rgba(193, 39, 45, 0.5); }
+body.stage-fs .turn-banner.is-enemy .turn-seal { background: var(--cn-cinnabar); }
+body.stage-fs .enemy-card { border-bottom-color: rgba(193, 39, 45, 0.7); }
+body.stage-fs .enemy-card::before { background: rgba(232, 224, 208, 0.14); }
+body.stage-fs .enemy-card.rank-king::before     { background: var(--cn-bronze); }
+body.stage-fs .enemy-card.rank-prince::before   { background: #5a9aba; }
+body.stage-fs .enemy-card.rank-princess::before { background: var(--cn-lotus); }
+body.stage-fs .enemy-card .progress { background-color: rgba(232, 224, 208, 0.16); }
+/* 手牌卡：绫边与书脊照旧，只是线与底换成夜墨档（纸墨台面与浅纸台面读法一致） */
+body.stage-fs #hand-cards .card { border-color: rgba(232, 224, 208, 0.28); }
+body.stage-fs #hand-cards .card.rarity-white {
+    border-color: rgba(232, 224, 208, 0.30); background: linear-gradient(180deg, #1d1a14, #14110c);
+    --hc-frame: inset 0 0 0 1px rgba(232, 224, 208, 0.07);
+}
+body.stage-fs #hand-cards .card.rarity-blue {
+    border-color: rgba(90, 154, 186, 0.65); background: linear-gradient(180deg, #14222a, #101b21);
+    --hc-frame: inset 0 0 0 3px rgba(90, 154, 186, 0.16), inset 0 0 0 4px rgba(90, 154, 186, 0.55);
+}
+body.stage-fs #hand-cards .card.rarity-purple {
+    border-color: rgba(140, 124, 196, 0.65); background: linear-gradient(180deg, #1e1a2d, #161227);
+    --hc-frame: inset 0 0 0 3px rgba(140, 124, 196, 0.18), inset 0 0 0 4px rgba(140, 124, 196, 0.60);
+}
+body.stage-fs #hand-cards .card.rarity-orange {
+    border-color: rgba(196, 124, 60, 0.75); background: linear-gradient(180deg, #2a1e12, #1f150c);
+    --hc-frame: inset 0 0 0 3px rgba(196, 124, 60, 0.22), inset 0 0 0 4px rgba(196, 124, 60, 0.72);
+}
+body.stage-fs #hand-cards .card .card-name { color: #fdfbf4; }
+body.stage-fs #hand-cards .card .card-desc { color: #94a3b8; }
+body.stage-fs #hand-cards .card .hand-key {
+    color: #d6cab2; border-color: rgba(232, 224, 208, 0.28); background: rgba(20, 17, 13, 0.9);
+}
+body.stage-fs #hand-cards .card:hover {
+    box-shadow: var(--hc-spine), var(--hc-frame), 0 10px 20px rgba(2, 6, 23, 0.55);
+}
+body.stage-fs #hand-cards .card.selected {
+    box-shadow: var(--hc-spine), var(--hc-frame), 0 0 0 3px rgba(90, 154, 186, 0.85), 0 15px 30px rgba(2, 6, 23, 0.55);
+}
+body.stage-fs #hand-cards .card.disabled {
+    background: #17140f !important; border-color: rgba(232, 224, 208, 0.18) !important;
+}
+body.stage-fs #hand-cards .card .cost-mark.mp-short {
+    color: #e08f8f !important; background: #17140f; border-color: rgba(224, 143, 143, 0.7);
+}
+/* 全屏按钮：实底与描边照旧，纸色换夜墨档 */
+body.stage-fs #hand-box #btn-end-turn,
+body.stage-fs #hand-box #start-battle {
+    --bs-btn-disabled-bg: #1d1a14; --bs-btn-disabled-border-color: rgba(232, 224, 208, 0.14); --bs-btn-disabled-color: rgba(214, 202, 178, 0.5);
+}
+body.stage-fs #hand-box #btn-escape,
+body.stage-fs #hand-box #btn-fs-panels {
+    --bs-btn-bg: #1d1a14; --bs-btn-border-color: rgba(232, 224, 208, 0.28); --bs-btn-color: #d6cab2;
+    --bs-btn-hover-bg: #2a241b; --bs-btn-hover-border-color: #ece3d1; --bs-btn-hover-color: #fdfbf4;
+    --bs-btn-active-bg: #342c20; --bs-btn-active-border-color: #ece3d1; --bs-btn-active-color: #fdfbf4;
+    --bs-btn-disabled-bg: #17140f; --bs-btn-disabled-border-color: rgba(232, 224, 208, 0.12); --bs-btn-disabled-color: rgba(214, 202, 178, 0.4);
+}
+body.stage-fs #hand-box #btn-restart {
+    --bs-btn-bg: #1d1a14; --bs-btn-border-color: rgba(193, 39, 45, 0.55); --bs-btn-color: #e08f8f;
+    --bs-btn-hover-bg: var(--cn-cinnabar); --bs-btn-hover-border-color: var(--cn-cinnabar); --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-disabled-bg: #17140f; --bs-btn-disabled-border-color: rgba(232, 224, 208, 0.12); --bs-btn-disabled-color: rgba(214, 202, 178, 0.4);
+}
+
+/* ---------- ⑥ 三档断点：横幅与台面跟着让位 ---------- */
+@media (max-width: 991.98px) {
+    /* 窄屏那一档的 .enemy-area 原本是 12px 顶内边距，横幅 30px 会压在第一排敌人卡上 */
+    .battle-view > .enemy-area { padding-top: 42px; }
+    body.stage-fs .battle-view { padding-top: 54px; }
+    body.stage-fs .battle-view > .enemy-area { padding: 20px 12px 300px 12px; }
+    .turn-banner { height: 28px; font-size: 12px; }
+    /* 四个动作按钮在窄屏上会各自折成两行（「结束/回合」）：整排改成等分四格、字不折行。
+       min-width:0 必须在行上：flex 项默认 min-width:auto，行宽会被四个 nowrap 按钮顶出面板右沿。 */
+    #hand-box .hand-actions { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 6px; }
+    #hand-box .hand-actions .btn { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 12px; }
+}
+@media (max-width: 420px) {
+    /* 360px 那一档四个按钮加 emoji 刚好顶到边：再收一号字、去掉字距 */
+    #hand-box .hand-actions .btn { font-size: 11px; padding: 5px 2px; letter-spacing: 0; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .battle-view > .enemy-area { padding-top: 46px; }
+}
+@media (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+    /* 横屏一寸高一寸金：横幅压到 24px，舞台内边距同步收紧 */
+    .turn-banner { height: 24px; font-size: 11px; letter-spacing: 0; }
+    .turn-banner .turn-seal { width: 17px; height: 17px; font-size: 11px; }
+    .battle-view > .enemy-area { padding-top: 34px; }
+    body.stage-fs .battle-view { padding-top: 58px; }
+    /* 横屏右栏只有 280px 宽：四个「emoji + 文字」的按钮一行放不下，改成两行两列 */
+    #hand-box .hand-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; flex: 1 1 100%; min-width: 0; }
+    #hand-box .hand-actions .btn { padding: 4px 4px; font-size: 12px; letter-spacing: 0; }
+}
+
+/* ---------- ⑦ 减动效：本段只有颜色过渡，减弱动效下整条静止 ---------- */
+:is(html.reduce-motion, html.reduce-motion-os) .turn-banner { transition: none; }
+:is(html.reduce-motion, html.reduce-motion-os) .enemy-card::after { transition: none; }
+
+/* ---------- 🖌 交互反馈（gamemap.js 的靠近/悬停一层）：纯静态，不带任何 animation / transition ----------
+   靠近的纸色底光、藤黄描边、抬升与头顶名字牌全在 canvas 里现画（那一层自己读减弱动效，不靠这里的媒体块）；
+   CSS 这一截只管两件 DOM 上的事：按住地图时别选中文字、指针落在「能碰的东西」上时把光标换成手型
+   （那一枚类由 gamemap.js 每帧现算命中后挂上/摘掉）。 */
+#map-canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#map-canvas.map-canvas--pointing { cursor: pointer; }

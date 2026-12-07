@@ -7,7 +7,7 @@
     <!-- Bootstrap 5 CSS -->
     <link id="bootstrap-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="window.__bootstrapCssFailed=true">
     <!-- 自定义样式 -->
-    <link rel="stylesheet" href="styles.css?v=20261205c">
+    <link rel="stylesheet" href="styles.css?v=20261206a">
     <style>
         /* =========================================================
            顶栏 = 宣纸横批：去玻璃拟态，改生宣底 + 墨字 + 朱印品牌。
@@ -221,6 +221,13 @@
 
                 <!-- 2. 战斗模式视图 -->
                 <div id="battle-view" class="battle-view">
+                    <!-- 回合横幅：舞台顶上那一枚「轮到谁」的印。字与态由 js/ui.js 的 updateBattleButtons 写
+                         （is-player / is-enemy / is-over / is-idle 四态），CSS 只管把它画成纸上一条横批。
+                         它是 #enemy-portrait 的兄弟节点：敌人区每拍整块 empty() 重建，横幅不被带走。 -->
+                    <div id="turn-banner" class="turn-banner" role="status" aria-live="polite">
+                        <span class="turn-seal" aria-hidden="true">待</span>
+                        <span class="turn-text">等待开战</span>
+                    </div>
                     <div id="enemy-portrait" class="enemy-area"></div>
                     <!-- 竖屏 + 触屏时才露出的一枚引导角标（显隐由样式表管）。
                          它只说"横屏更好摆弄"这一句实话，不替真机手感作保：
@@ -232,11 +239,11 @@
             </div>
 
             <!-- 战斗控制与手牌区 -->
-            <div class="stat-box mt-3" id="hand-box">
-                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                    <div>
+            <div class="stat-box mt-3 hand-panel" id="hand-box">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 hand-topbar">
+                    <div class="hand-title">
                         <span class="badge bg-dark">⚔️ 故事与战斗</span>
-                        <span id="turn-indicator" class="badge bg-secondary ms-2">回合：0</span>
+                        <span id="turn-indicator" class="badge bg-secondary ms-2 turn-plaque">回合：0</span>
                         <!-- 手机镜像血条：窄屏下属性面板被排到手牌区之后，HP/MP 得在战斗条上就地可见（js 由 ui.js 回填） -->
                         <span id="m-quick" class="m-quick" aria-hidden="true">❤️ <b class="m-hp">–</b>/<span class="m-hpm">–</span> · 🔵 <b class="m-mp">–</b>/<span class="m-mpm">–</span></span>
                     </div>
@@ -245,7 +252,7 @@
                          普通玩家翻不到、也不该翻到。它只是 Cheat.jumpToChapter 的一层按钮皮，title 里先说清能力边界 -->
                     <button class="btn btn-outline-warning btn-sm d-none" id="btn-jump-chapter" type="button"
                         title="调试：直接跳到某一界。只改章节位置——委托、妖洞、各界进度不会替你完成">🧭 跳章</button>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2 hand-actions">
                         <button class="btn btn-primary btn-sm" id="start-battle">▶️ 开始战斗</button>
                         <button class="btn btn-warning btn-sm" id="btn-end-turn">✅ 结束回合</button>
                         <button class="btn btn-secondary btn-sm" id="btn-escape">🏃 逃跑</button>
@@ -953,7 +960,7 @@
 <!-- SVG 敌人肖像模板 -->
 <script src="js/sprites/cardart.js?v=20261205a"></script>
 <script src="js/sprites/bossart.js?v=20261205a"></script>
-<script src="js/sprites/mapmarks.js?v=20261205c"></script>
+<script src="js/sprites/mapmarks.js?v=20261206a"></script>
 <script src="js/svg-templates.js?v=20261205a"></script>
 
 <!-- 存档 -->
@@ -964,14 +971,15 @@
 
 <!-- 地图探索（Canvas 2D）：数据层 → 引擎层 -->
 <script src="js/sprites/skin.js?v=20261125b"></script>
-<script src="js/sprites/scenery.js?v=20261130b"></script>
+<script src="js/sprites/scenery.js?v=20261206a"></script>
+<script src="js/sprites/props.js?v=20261206a"></script>
 <script src="js/map/mapdata.js?v=20261130b"></script>
 <script src="js/core/terrain.js?v=20261130b"></script>
-<script src="js/map/gamemap.js?v=20261205c"></script>
+<script src="js/map/gamemap.js?v=20261206a"></script>
 <script src="js/map/npctalk.js?v=20261130a"></script>
 
 <!-- UI 渲染与主入口（后加载） -->
-<script src="js/ui.js?v=20261205c"></script>
+<script src="js/ui.js?v=20261206a"></script>
 <script src="js/sfx.js?v=20261125b"></script>
 <script src="js/bgm.js?v=20261125b"></script>
 <script src="js/fx-canvas.js?v=20261125b"></script>

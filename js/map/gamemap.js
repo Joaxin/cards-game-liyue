@@ -41,26 +41,28 @@
         king: { size: 56, ring: "#b08a3e", badge: "", label: true }
     };
     const tierStyle = (e) => (e.kind === "enemy" ? (TIER_STYLE[e.tier] || TIER_STYLE.normal) : { size: e.kind === "door" ? 30 : e.kind === "beast" ? 19 : 24, ring: null, badge: "", label: e.kind === "npc" });
+    /* 每条分支三样：emoji（兜底脸）、label（名字牌）、shape（手绘墨线字形的形状标识）。
+       shape 只是画法，判定与拾取一个字都不看它——漏了 shape 的分支照旧回落 emoji。 */
     const ENT_VIEW = {
-        chest: { emoji: "🎁", label: "宝箱" },
-        shrine: { emoji: "🔥", label: "篝火" },
-        door: { emoji: "🕳️", label: "妖洞石封" },
-        herb: { emoji: "🌿", label: "药草" },
+        chest: { emoji: "🎁", label: "宝箱", shape: "chest" },
+        shrine: { emoji: "🔥", label: "篝火", shape: "shrine" },
+        door: { emoji: "🕳️", label: "妖洞石封", shape: "door" },
+        herb: { emoji: "🌿", label: "药草", shape: "herb" },
         /* 🤝 扎堆守藏的箱笼：漏了这一支它会顶着一只宝箱的脸（ENT_VIEW 兜底是 chest），
            玩家会以为点一下就能开——它其实锁在一圈同族身后 */
-        cache: { emoji: "🤝", label: "扎堆箱笼" },
+        cache: { emoji: "🤝", label: "扎堆箱笼", shape: "cache" },
         /* 渡口的脸写在生成器里（⚓）：这里补一份，漏了它它就会顶着一盏照妖灯的名字 */
-        gate: { emoji: "⚓", label: "渡口" },
+        gate: { emoji: "⚓", label: "渡口", shape: "gate" },
         /* 🏺 委托一的埋物变体：脸与名都从 mapdata 那张表读，别处不许另抄。
            漏了这一支它会顶着一只宝箱的脸——玩家会以为踩上去就开箱，其实那是村民埋下的那一处新土 */
-        buried: { emoji: "🏺", label: "埋着的陶罐" },
+        buried: { emoji: "🏺", label: "埋着的陶罐", shape: "buried" },
         /* ✂️ 砍砸格：漏了这一支它会顶着宝箱脸——玩家会以为踩上去就有东西，其实它在等你掏工具 */
-        carve: { emoji: "✂️", label: "可锯的大树" },
+        carve: { emoji: "✂️", label: "可锯的大树", shape: "carve" },
         /* 🍑 果树：漏了这一支它会顶着一只宝箱的脸——玩家会以为踩上去就开箱，其实它只掉一把碎晶 */
-        grove: { emoji: "🍑", label: "果树" },
+        grove: { emoji: "🍑", label: "果树", shape: "grove" },
         /* 🕸️ 诱饵：真脸与真名按本界读 mapdata 的 TRAP_CHAPTERS（见 entView），这一条只是兜底。
            漏了它，没配置到的界会把饵画成宝箱——玩家会以为踩上去就开箱，其实踩响的是一圈埋伏 */
-        trap: { emoji: "📦", label: "没人看守的箱笼" }
+        trap: { emoji: "📦", label: "没人看守的箱笼", shape: "trap" }
     };
     function entView(e, def, zid) {
         if (e.kind === "enemy") return { emoji: def.emoji || "👾", label: def.name };
@@ -90,7 +92,7 @@
                 const p = M.propOf(zid || S.zid);
                 return { emoji: p.emoji, label: p.name };
             }
-            return { emoji: "🏮", label: "照妖灯" };
+            return { emoji: "🏮", label: "照妖灯", shape: "lamp" };
         }
         /* ✂️ 砍砸格的脸就是那件工具：工具挂在障碍上才自解释「这棵树可以锯」；
            岩格一律 ⛏️，猪界湿柴一律 ✂️（它的锯不挂在闸口上），树格读本界钥匙的脸（申猴正是 ✂️），漏了配置才回落 */
@@ -161,6 +163,424 @@
     function addFx(x, y, color, r1, dur, lw, ts) {
         S.fx.push({ x, y, color, r1, dur, lw: lw || 4, t0: ts || performance.now() });
         if (S.fx.length > 24) S.fx.shift();
+    }
+
+    /* ---------- 🖌 交互字形与靠近/悬停反馈（纯表现层：判据、拾取、遇敌一个字都不看它） ----------
+       ① ENT_VIEW 每条分支的手绘墨线脸（ENT_SHAPES）：色板**只读** MapMarks.COLORS 那九色，
+          不另抄一套；它缺席时整层不画、照旧回落 emoji。
+       ② 靠近反馈：强度由 TRIGGER_DIST 现推（NEAR_VIS_TILES），纸色底光 + 藤黄描边，
+          按压（悬停/按住）时描边转朱砂，脸抬升 2~3px。checkContacts 一个字不动。
+       ③ 悬停/按压：canvas 上只记指针位置（不 preventDefault，mobile.js 的点地照旧），
+          每帧现算命中，头顶出名字牌、光标切手型。
+       减弱动效下：呼吸归零、抬升停在固定 2px、光圈保留。
+       不用 shadowBlur / shadowColor（旧性能问题）。 */
+    const NEAR_VIS_TILES = TRIGGER_DIST * 2.4;   /* 靠近反馈的外圈（格）：由接触判定现推，不另立一个数 */
+    /* 指针只记位置与按没按：一个字节都不写进存档，也不参与任何判定 */
+    const ptr = { x: 0, y: 0, inside: false, down: false, bound: false, hot: false };
+
+    function markColors() {
+        const MM = root.MapMarks;
+        return (MM && MM.COLORS) || null;
+    }
+    /* 减弱动效：⚙️ 那颗开关（uiOpts.reduceMotion）与 <html> 上那两个类都认，与 ui.js 同一把尺 */
+    function reduceMotionOn() {
+        if (root.uiOpts && root.uiOpts.reduceMotion) return true;
+        const de = root.document && root.document.documentElement;
+        return !!(de && de.classList && (de.classList.contains("reduce-motion") || de.classList.contains("reduce-motion-os")));
+    }
+    /* 画笔三件套：与 mapmarks 同一套笔法（墨线圆头），颜色只从九色里取 */
+    function gPen(ctx, K, s, w) {
+        ctx.strokeStyle = K.INK;
+        ctx.lineWidth = Math.max(0.8, s * (w || 0.055));
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+    }
+    function gPoly(ctx, pts) {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.closePath();
+    }
+    function gBox(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr); ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr); ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+    }
+    function gDot(ctx, x, y, r, fill) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 6.283);
+        ctx.fillStyle = fill;
+        ctx.fill();
+    }
+    /* 一只带拱盖的箱笼（宝箱/扎堆箱笼/诱饵共用箱身，差别在锁扣、绳、歪不歪） */
+    function gCrate(ctx, K, cx, cy, s, body, lid) {
+        gBox(ctx, cx - s * 0.36, cy - s * 0.04, s * 0.72, s * 0.44, s * 0.05);
+        ctx.fillStyle = body; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - s * 0.36, cy - s * 0.04);
+        ctx.quadraticCurveTo(cx, cy - s * 0.48, cx + s * 0.36, cy - s * 0.04);
+        ctx.closePath();
+        ctx.fillStyle = lid; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+    }
+    /* 形状表：key 与 ENT_VIEW 的 shape 一一对应（外加 item:lamp 的 "lamp"）。
+       每个都画在以 (cx,cy) 为心、s 为高的格子里，轮廓两两分得开。 */
+    const ENT_SHAPES = {
+        /* 宝箱：方箱身 + 拱盖 + 朱砂箍 + 铜锁扣带锁孔 */
+        chest(ctx, K, cx, cy, s) {
+            gCrate(ctx, K, cx, cy, s, K.BRONZE, K.OCHRE);
+            ctx.fillStyle = K.CINNABAR;
+            ctx.fillRect(cx - s * 0.36, cy + s * 0.1, s * 0.72, s * 0.08);
+            gBox(ctx, cx - s * 0.09, cy - s * 0.02, s * 0.18, s * 0.22, s * 0.04);
+            ctx.fillStyle = K.GAMBOGE; ctx.fill(); gPen(ctx, K, s, 0.04); ctx.stroke();
+            ctx.fillStyle = K.INK;
+            ctx.beginPath(); ctx.arc(cx, cy + s * 0.06, s * 0.03, 0, 6.283); ctx.fill();
+            ctx.fillRect(cx - s * 0.014, cy + s * 0.06, s * 0.028, s * 0.07);
+        },
+        /* 扎堆箱笼：两只错落的箱子 + 一道藤黄绳（它锁在一圈同族身后，不是点一下就开） */
+        cache(ctx, K, cx, cy, s) {
+            const one = (bx, by, k) => {
+                gBox(ctx, bx - s * 0.3 * k, by - s * 0.02 * k, s * 0.6 * k, s * 0.4 * k, s * 0.05 * k);
+                ctx.fillStyle = K.BRONZE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(bx - s * 0.3 * k, by - s * 0.02 * k);
+                ctx.quadraticCurveTo(bx, by - s * 0.4 * k, bx + s * 0.3 * k, by - s * 0.02 * k);
+                ctx.closePath();
+                ctx.fillStyle = K.OCHRE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+            };
+            one(cx + s * 0.18, cy - s * 0.12, 0.72);
+            one(cx - s * 0.14, cy + s * 0.14, 1);
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.42, cy + s * 0.04);
+            ctx.quadraticCurveTo(cx - s * 0.02, cy - s * 0.08, cx + s * 0.42, cy - s * 0.26);
+            ctx.strokeStyle = K.GAMBOGE; ctx.lineWidth = Math.max(1.2, s * 0.07); ctx.stroke();
+            gDot(ctx, cx - s * 0.02, cy - s * 0.06, s * 0.055, K.GAMBOGE);
+        },
+        /* 篝火：石座 + 三层火舌 */
+        shrine(ctx, K, cx, cy, s) {
+            gPoly(ctx, [[cx - s * 0.42, cy + s * 0.42], [cx + s * 0.42, cy + s * 0.42],
+                [cx + s * 0.28, cy + s * 0.2], [cx - s * 0.28, cy + s * 0.2]]);
+            ctx.fillStyle = K.SLATE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+            const tongue = (top, wide, bottom, fill) => {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - s * top);
+                ctx.bezierCurveTo(cx + s * wide, cy - s * top * 0.4, cx + s * wide * 0.8, cy + s * bottom * 0.6, cx, cy + s * bottom);
+                ctx.bezierCurveTo(cx - s * wide * 0.8, cy + s * bottom * 0.6, cx - s * wide, cy - s * top * 0.4, cx, cy - s * top);
+                ctx.fillStyle = fill; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+            };
+            tongue(0.5, 0.32, 0.2, K.CINNABAR);
+            tongue(0.32, 0.2, 0.18, K.GAMBOGE);
+            tongue(0.14, 0.1, 0.16, K.PAPER);
+        },
+        /* 妖洞石封：石拱 + 墨洞 + 斜贴的朱砂封条 */
+        door(ctx, K, cx, cy, s) {
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.4, cy + s * 0.44);
+            ctx.lineTo(cx - s * 0.4, cy - s * 0.08);
+            ctx.quadraticCurveTo(cx, cy - s * 0.62, cx + s * 0.4, cy - s * 0.08);
+            ctx.lineTo(cx + s * 0.4, cy + s * 0.44);
+            ctx.closePath();
+            ctx.fillStyle = K.SLATE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.22, cy + s * 0.44);
+            ctx.lineTo(cx - s * 0.22, cy - s * 0.02);
+            ctx.quadraticCurveTo(cx, cy - s * 0.34, cx + s * 0.22, cy - s * 0.02);
+            ctx.lineTo(cx + s * 0.22, cy + s * 0.44);
+            ctx.closePath();
+            ctx.fillStyle = K.INK; ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.32, cy + s * 0.14); ctx.lineTo(cx + s * 0.32, cy - s * 0.12);
+            ctx.strokeStyle = K.CINNABAR; ctx.lineWidth = Math.max(1.4, s * 0.09); ctx.stroke();
+        },
+        /* 药草：三片草叶 + 赭根 */
+        herb(ctx, K, cx, cy, s) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + s * 0.12); ctx.lineTo(cx, cy + s * 0.44);
+            ctx.moveTo(cx, cy + s * 0.26); ctx.lineTo(cx - s * 0.12, cy + s * 0.4);
+            ctx.moveTo(cx, cy + s * 0.3); ctx.lineTo(cx + s * 0.12, cy + s * 0.42);
+            ctx.strokeStyle = K.OCHRE; ctx.lineWidth = Math.max(1.2, s * 0.07); ctx.lineCap = "round"; ctx.stroke();
+            [[-0.24, 0, -0.5], [0.24, 0, 0.5], [0, -0.22, 0]].forEach(([dx, dy, rot]) => {
+                ctx.save();
+                ctx.translate(cx + dx * s, cy + dy * s);
+                ctx.rotate(rot);
+                ctx.beginPath();
+                ctx.moveTo(0, s * 0.16);
+                ctx.quadraticCurveTo(s * 0.17, 0, 0, -s * 0.24);
+                ctx.quadraticCurveTo(-s * 0.17, 0, 0, s * 0.16);
+                ctx.fillStyle = K.MALACHITE; ctx.fill(); gPen(ctx, K, s, 0.045); ctx.stroke();
+                ctx.restore();
+            });
+        },
+        /* 渡口：栈桥 + 双桩 + 水纹 */
+        gate(ctx, K, cx, cy, s) {
+            ctx.fillStyle = K.OCHRE;
+            ctx.fillRect(cx - s * 0.44, cy - s * 0.04, s * 0.88, s * 0.14);
+            gPen(ctx, K, s, 0.045); ctx.strokeRect(cx - s * 0.44, cy - s * 0.04, s * 0.88, s * 0.14);
+            [-0.3, 0.3].forEach((dx) => {
+                ctx.fillStyle = K.BRONZE;
+                ctx.fillRect(cx + dx * s - s * 0.05, cy - s * 0.3, s * 0.1, s * 0.6);
+                gPen(ctx, K, s, 0.045); ctx.strokeRect(cx + dx * s - s * 0.05, cy - s * 0.3, s * 0.1, s * 0.6);
+            });
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.38, cy + s * 0.4);
+            ctx.quadraticCurveTo(cx - s * 0.19, cy + s * 0.3, cx, cy + s * 0.4);
+            ctx.quadraticCurveTo(cx + s * 0.19, cy + s * 0.5, cx + s * 0.38, cy + s * 0.4);
+            ctx.strokeStyle = K.AZURITE; ctx.lineWidth = Math.max(1.2, s * 0.06); ctx.stroke();
+        },
+        /* 埋物：新土丘 + 翻土墨线。它不配有一张脸——没有锁也没有罐，只有那一处新土 */
+        buried(ctx, K, cx, cy, s) {
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.42, cy + s * 0.3);
+            ctx.quadraticCurveTo(cx - s * 0.2, cy - s * 0.16, cx, cy - s * 0.16);
+            ctx.quadraticCurveTo(cx + s * 0.2, cy - s * 0.16, cx + s * 0.42, cy + s * 0.3);
+            ctx.closePath();
+            ctx.fillStyle = K.OCHRE; ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.2, cy + s * 0.14); ctx.lineTo(cx - s * 0.06, cy + s * 0.06);
+            ctx.moveTo(cx + s * 0.04, cy + s * 0.18); ctx.lineTo(cx + s * 0.18, cy + s * 0.08);
+            ctx.moveTo(cx - s * 0.08, cy + s * 0.24); ctx.lineTo(cx + s * 0.06, cy + s * 0.24);
+            gPen(ctx, K, s, 0.04); ctx.stroke();
+        },
+        /* 砍砸格：巨石 / 湿柴 / 大树 —— 三样都压一道藤黄工具痕（它在等你掏工具） */
+        carve(ctx, K, cx, cy, s, e) {
+            const m = (e && e.material) || "";
+            if (m === "rock") {
+                gPoly(ctx, [[cx - s * 0.42, cy + s * 0.4], [cx - s * 0.32, cy - s * 0.1], [cx - s * 0.04, cy - s * 0.38],
+                    [cx + s * 0.3, cy - s * 0.2], [cx + s * 0.42, cy + s * 0.4]]);
+                ctx.fillStyle = K.SLATE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.18, cy - s * 0.06); ctx.lineTo(cx - s * 0.06, cy + s * 0.06);
+                ctx.moveTo(cx - s * 0.04, cy - s * 0.12); ctx.lineTo(cx + s * 0.08, cy);
+                ctx.moveTo(cx + s * 0.1, cy - s * 0.06); ctx.lineTo(cx + s * 0.22, cy + s * 0.06);
+                ctx.strokeStyle = K.GAMBOGE; ctx.lineWidth = Math.max(1.2, s * 0.06); ctx.stroke();
+            } else if (m === "raftwood") {
+                [-0.14, 0.14].forEach((dy, i) => {
+                    gBox(ctx, cx - s * 0.4 + i * s * 0.06, cy + dy * s - s * 0.1, s * 0.76, s * 0.2, s * 0.09);
+                    ctx.fillStyle = K.OCHRE; ctx.fill(); gPen(ctx, K, s, 0.045); ctx.stroke();
+                });
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.1, cy - s * 0.28); ctx.lineTo(cx - s * 0.04, cy + s * 0.3);
+                ctx.moveTo(cx + s * 0.06, cy - s * 0.28); ctx.lineTo(cx + s * 0.12, cy + s * 0.3);
+                ctx.strokeStyle = K.GAMBOGE; ctx.lineWidth = Math.max(1.2, s * 0.06); ctx.stroke();
+            } else {
+                ctx.fillStyle = K.OCHRE;
+                ctx.fillRect(cx - s * 0.08, cy + s * 0.06, s * 0.16, s * 0.38);
+                gPen(ctx, K, s, 0.045); ctx.strokeRect(cx - s * 0.08, cy + s * 0.06, s * 0.16, s * 0.38);
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.34, cy + s * 0.02);
+                ctx.quadraticCurveTo(cx - s * 0.36, cy - s * 0.36, cx, cy - s * 0.42);
+                ctx.quadraticCurveTo(cx + s * 0.36, cy - s * 0.36, cx + s * 0.34, cy + s * 0.02);
+                ctx.closePath();
+                ctx.fillStyle = K.MALACHITE; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.12, cy + s * 0.2); ctx.lineTo(cx + s * 0.12, cy + s * 0.3);
+                ctx.moveTo(cx - s * 0.12, cy + s * 0.3); ctx.lineTo(cx + s * 0.12, cy + s * 0.2);
+                ctx.strokeStyle = K.GAMBOGE; ctx.lineWidth = Math.max(1.2, s * 0.06); ctx.stroke();
+            }
+        },
+        /* 果树：树冠 + 三枚朱砂果。它不带工具痕——摇一下就掉，不等你掏工具 */
+        grove(ctx, K, cx, cy, s) {
+            ctx.fillStyle = K.OCHRE;
+            ctx.fillRect(cx - s * 0.07, cy + s * 0.08, s * 0.14, s * 0.36);
+            gPen(ctx, K, s, 0.045); ctx.strokeRect(cx - s * 0.07, cy + s * 0.08, s * 0.14, s * 0.36);
+            gDot(ctx, cx, cy - s * 0.14, s * 0.32, K.MALACHITE); gPen(ctx, K, s); ctx.stroke();
+            gDot(ctx, cx - s * 0.16, cy - s * 0.2, s * 0.065, K.CINNABAR);
+            gDot(ctx, cx + s * 0.14, cy - s * 0.06, s * 0.065, K.CINNABAR);
+            gDot(ctx, cx + s * 0.03, cy - s * 0.32, s * 0.06, K.CINNABAR);
+        },
+        /* 诱饵：歪着且没有锁扣的箱子 + 一道虚线埋伏 + 两点妖气（不许画成"点一下就有东西"的宝箱脸） */
+        trap(ctx, K, cx, cy, s) {
+            ctx.save();
+            ctx.translate(cx, cy + s * 0.08);
+            ctx.rotate(-0.2);
+            gCrate(ctx, K, 0, 0, s * 0.94, K.SLATE, K.OCHRE);
+            ctx.restore();
+            ctx.setLineDash([s * 0.09, s * 0.07]);
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.46, cy - s * 0.1);
+            ctx.quadraticCurveTo(cx, cy - s * 0.56, cx + s * 0.46, cy - s * 0.1);
+            ctx.strokeStyle = K.CINNABAR; ctx.lineWidth = Math.max(1.2, s * 0.05); ctx.stroke();
+            ctx.setLineDash([]);
+            gDot(ctx, cx - s * 0.34, cy + s * 0.34, s * 0.05, K.CINNABAR);
+            gDot(ctx, cx + s * 0.36, cy + s * 0.3, s * 0.05, K.CINNABAR);
+        },
+        /* 照妖灯：圆灯笼 + 提梁 */
+        lamp(ctx, K, cx, cy, s) {
+            ctx.beginPath();
+            ctx.moveTo(cx - s * 0.14, cy - s * 0.3);
+            ctx.quadraticCurveTo(cx, cy - s * 0.56, cx + s * 0.14, cy - s * 0.3);
+            gPen(ctx, K, s, 0.045); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - s * 0.3);
+            ctx.bezierCurveTo(cx + s * 0.4, cy - s * 0.14, cx + s * 0.4, cy + s * 0.22, cx, cy + s * 0.3);
+            ctx.bezierCurveTo(cx - s * 0.4, cy + s * 0.22, cx - s * 0.4, cy - s * 0.14, cx, cy - s * 0.3);
+            ctx.fillStyle = K.CINNABAR; ctx.fill(); gPen(ctx, K, s); ctx.stroke();
+            ctx.fillStyle = K.BRONZE;
+            ctx.fillRect(cx - s * 0.15, cy - s * 0.34, s * 0.3, s * 0.07);
+            ctx.fillRect(cx - s * 0.15, cy + s * 0.27, s * 0.3, s * 0.07);
+            gDot(ctx, cx, cy - s * 0.02, s * 0.12, K.GAMBOGE);
+        }
+    };
+    /* 实体 → 形状标识。ENT_VIEW 之外的 kind（敌人/村民/界兽/别的道具）一律 null，照旧走原来的画法 */
+    function entShapeOf(e) {
+        if (!e) return null;
+        if (e.kind === "item") return e.item === "lamp" ? "lamp" : null;
+        const v = ENT_VIEW[e.kind];
+        return (v && v.shape) || null;
+    }
+    /* 另一头并行在写的 MapProps（js/sprites/props.js）：只在它自报认得 carve/grove/gate 时借它的画法。
+       它缺席、开关关掉、kindsOf 不认、或者它自己抛异常——一律 false，调用方照旧走本文件的手绘字形。 */
+    const PROPS_KINDS = { carve: 1, grove: 1, gate: 1 };
+    function propsDraw(ctx, e, shape, cx, cy, s, ts) {
+        const P = root.MapProps;
+        if (!P || !PROPS_KINDS[shape] || typeof P.draw !== "function" || typeof P.kindsOf !== "function") return false;
+        try {
+            /* ox/oy 交给它「屏幕坐标 → 世界格」的换算：它按 (px-ox)/tile 取确定性哈希，缺了就跟着镜头抖 */
+            const frame = { zid: S.zid, kind: e.kind, material: e.material || null, item: e.item || null,
+                x: e.x, y: e.y, tile: M.TILE, ts: ts || 0, ox: cx - e.x, oy: cy - e.y, airOn: true };
+            if (typeof P.enabled === "function" && !P.enabled(frame)) return false;
+            const kinds = P.kindsOf(frame);
+            const list = Array.isArray(kinds) ? kinds : (kinds && typeof kinds === "object" ? Object.keys(kinds) : []);
+            const want = list.filter((k) => typeof k === "string" && (k === shape || k === e.kind || (e.material && k === e.material)));
+            if (!want.length) return false;
+            return P.draw(ctx, frame, want[0], cx, cy, ts) !== false;
+        } catch (err) {
+            return false;
+        }
+    }
+    /* 画一张手绘脸：成功 true，画不了 false（调用方接着回落 MapMarks，再回落 emoji） */
+    function drawEntFace(ctx, e, cx, cy, size, ts) {
+        const shape = entShapeOf(e);
+        if (!shape) return false;
+        const K = markColors();
+        if (!K) return false;
+        const fn = ENT_SHAPES[shape];
+        if (!fn) return false;
+        const s = Math.max(12, size * 1.15);
+        try {
+            if (propsDraw(ctx, e, shape, cx, cy, s, ts)) return true;
+            ctx.save();
+            fn(ctx, K, cx, cy, s, e);
+            ctx.restore();
+            return true;
+        } catch (err) {
+            try { if (typeof ctx.restore === "function") ctx.restore(); } catch (e2) { /* 画布已不可用 */ }
+            return false;
+        }
+    }
+    /* 靠近强度：圈内（接触判定那一圈）满强度，圈外线性衰减到 0。纯读——不写 S、不写实体、不碰任何账 */
+    function nearReactive(e) {
+        if (!e || e.kind === "beast") return false;              /* 界兽是环境，不是「踩过才有」的事件 */
+        if (e.kind === "buried") return false;                    /* 埋物靠辨土色，给光圈等于把答案钉在图上 */
+        if (e.kind === "door" && e.broken) return false;          /* 已破封的门只是地标 */
+        if (e.kind === "gate" && e.open) return false;            /* 架开的渡口同理 */
+        if (e.kind === "enemy" && e.yielded) return false;        /* 赌输让开的那只同理 */
+        return true;
+    }
+    function nearK(e) {
+        if (!nearReactive(e) || !S.player) return 0;
+        const d = Math.hypot(e.x - S.player.x, e.y - S.player.y) / M.TILE;
+        if (d >= NEAR_VIS_TILES - 1e-9) return 0;      /* 圈上就是 0：浮点尾巴不许漏成 1e-16 的光圈 */
+        if (d <= TRIGGER_DIST) return 1;
+        return 1 - (d - TRIGGER_DIST) / (NEAR_VIS_TILES - TRIGGER_DIST);
+    }
+    /* 呼吸：减弱动效下归零 */
+    function nearBreathe(ts, e) {
+        if (reduceMotionOn()) return 0;
+        return 0.5 + 0.5 * Math.sin((ts || 0) / 380 + ((e && e.phase) || 0));
+    }
+    /* 抬升 2~3px：前三分之一圈把它抬起来（免得圈边硬跳），减弱动效下停在固定 2px */
+    function nearLift(k, ts, e) {
+        if (!(k > 0)) return 0;
+        return Math.min(1, k * 3) * (2 + nearBreathe(ts, e));
+    }
+    /* 纸色底光 + 藤黄描边；按压（悬停/按住）时描边转朱砂。光圈在减弱动效下照旧保留 */
+    function drawNearFeedback(ctx, e, sx, fy, foot, k, ts, pressed) {
+        const K = markColors();
+        if (!K || !(k > 0)) return;
+        const breathe = nearBreathe(ts, e);
+        const a = Math.min(1, k);
+        try {
+            ctx.save();
+            ctx.globalAlpha = 0.16 * a + 0.1 * a * breathe;
+            ctx.fillStyle = K.PAPER;
+            ctx.beginPath();
+            ctx.ellipse(sx, fy, foot + 7 + 2 * breathe, (foot + 7 + 2 * breathe) * 0.46, 0, 0, 6.283);
+            ctx.fill();
+            ctx.globalAlpha = 0.35 + 0.55 * a;
+            ctx.strokeStyle = pressed ? K.CINNABAR : K.GAMBOGE;
+            ctx.lineWidth = pressed ? 2.4 : 1.8;
+            ctx.beginPath();
+            ctx.ellipse(sx, fy, foot + 4, (foot + 4) * 0.44, 0, 0, 6.283);
+            ctx.stroke();
+            ctx.restore();
+        } catch (err) {
+            try { if (typeof ctx.restore === "function") ctx.restore(); } catch (e2) { /* 画布已不可用 */ }
+        }
+    }
+    /* 头顶名字牌：只在指针真落在它身上那一帧画 */
+    function drawNamePlate(ctx, e, sx, sy, size) {
+        const K = markColors();
+        const text = e && e.label;
+        if (!K || !text) return;
+        try {
+            ctx.save();
+            ctx.font = "bold 12px sans-serif";
+            const w = (typeof ctx.measureText === "function" ? ctx.measureText(text).width : String(text).length * 12) + 14;
+            const bh = 20, bx = sx - w / 2, by = sy - size * 0.5 - 30;
+            gBox(ctx, bx, by, w, bh, 5);
+            ctx.fillStyle = K.PAPER; ctx.fill();
+            gPen(ctx, K, 20, 0.06); ctx.stroke();
+            ctx.fillStyle = K.INK;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text, sx, by + bh / 2);
+            ctx.restore();
+        } catch (err) {
+            try { if (typeof ctx.restore === "function") ctx.restore(); } catch (e2) { /* 画布已不可用 */ }
+        }
+    }
+    /* 指针 → 世界坐标 → 命中谁。每帧现算，不缓存、不写存档 */
+    function pointerWorld() {
+        if (!ptr.inside) return null;
+        const cv = canvasEl();
+        if (!cv || typeof cv.getBoundingClientRect !== "function") return null;
+        const r = cv.getBoundingClientRect();
+        const G = viewGeom(), z = S.zoom || 1;
+        return { x: S.cam.x + (ptr.x - r.left - G.cx) / z, y: S.cam.y + (ptr.y - r.top - G.cy) / z };
+    }
+    function pickAt(wx, wy) {
+        let best = null, bd = Infinity;
+        (S.ents || []).forEach((e) => {
+            if (!nearReactive(e) || hiddenByFog(e) || !litNow(e)) return;
+            const d = Math.hypot(e.x - wx, e.y - wy);
+            if (d > Math.max(14, tierStyle(e).size * 0.75) || d >= bd) return;
+            bd = d; best = e;
+        });
+        return best;
+    }
+    function syncCursor(hot) {
+        const cv = canvasEl();
+        if (!cv || !cv.classList || typeof cv.classList.toggle !== "function") return;
+        if (ptr.hot === !!hot) return;      /* 没变就不碰 DOM */
+        ptr.hot = !!hot;
+        cv.classList.toggle("map-canvas--pointing", !!hot);
+    }
+    /* 只记位置与按没按：不 preventDefault、不 setPointerCapture，mobile.js 的点地与摇杆照旧 */
+    function bindPointer() {
+        if (ptr.bound) return;
+        const cv = canvasEl();
+        if (!cv || typeof cv.addEventListener !== "function") return;
+        ptr.bound = true;
+        const move = (ev) => { ptr.x = ev.clientX; ptr.y = ev.clientY; ptr.inside = true; };
+        cv.addEventListener("pointermove", move);
+        cv.addEventListener("pointerdown", (ev) => { move(ev); ptr.down = true; });
+        cv.addEventListener("pointerup", move);
+        cv.addEventListener("pointercancel", () => { ptr.down = false; });
+        cv.addEventListener("pointerleave", () => { ptr.inside = false; ptr.down = false; });
     }
 
     /* ---------- 地图迷雾：视野内点亮，走过的地方永久记得（只在小地图显形，主图视野外全黑） ---------- */
@@ -3406,6 +3826,9 @@
         flushFog();
         stopLoop();
         S.keys = Object.create(null);
+        /* 🖌 图收起来了：手型光标与指针状态一并摘掉，免得下一次开图第一帧还挂着上一张图的命中 */
+        ptr.inside = false; ptr.down = false;
+        syncCursor(false);
         /* 循环一停就没有下一帧来报 keep，残留的 map: 锚只能在这里全拆 */
         if (root.GameFx && root.GameFx.auraStopMap) root.GameFx.auraStopMap();
     }
@@ -3414,6 +3837,7 @@
         if (S.running) return;
         S.running = true;
         S.lastTs = 0;
+        bindPointer();     /* 🖌 指针只记位置：绑一次就够，画布缺席（桩里没有 addEventListener）就整段跳过 */
         S.raf = root.requestAnimationFrame(step);
     }
     function stopLoop() {
@@ -5412,6 +5836,9 @@
         const fxOn = !!(root.GameFx && root.GameFx.auraEmbersAt && root.uiOpts && root.uiOpts.skillFx !== false) && !uiOverMap();
         const fxR = fxOn ? cv.getBoundingClientRect() : null;
         const fxKeep = new Set();               /* 这一帧真挂上的坐标锚，循环末尾拿它扫掉残留（fxOn 翻false 时它就是空集＝整批拆） */
+        /* 🖌 悬停/按压：每帧现算指针落在谁身上（指针位置只在 canvas 上记，不 preventDefault） */
+        const hotW = pointerWorld();
+        const hot = hotW ? pickAt(hotW.x, hotW.y) : null;
 
         S.ents.forEach((e) => {
             const mkey = (e.kind === "enemy" || e.kind === "beast")
@@ -5442,15 +5869,23 @@
 
             /* 🏺 埋着的那一格不配有一张脸：它只有一圈土色，而且走近了才看得出来。
                给它画一枚 🏺 等于把村民那道题的箭头钉在答案上——找物这一手收的就是"自己辨土色"这笔钱，
-               色差按人与那一格的距离给：七格外它就是草地，两步内它新得刺眼 */
+               色差按人与那一格的距离给：七格外它就是草地，两步内它新得刺眼。
+               手绘那一版也只是「新土丘 + 翻土墨线」：没有锁、没有罐，更不给靠近光圈 */
             if (e.kind === "buried") {
                 const nd = Math.hypot(S.player.x - e.x, S.player.y - e.y) / M.TILE;
                 const near = Math.max(0, 1 - (nd - 2) / 5);
                 if (near > 0) {
-                    ctx.fillStyle = "rgba(190,142,92," + (0.14 + 0.30 * near).toFixed(3) + ")";
-                    ctx.beginPath();
-                    ctx.ellipse(sx, e.y + 10 + oy, st.size * 0.36, st.size * 0.16, 0, 0, 6.283);
-                    ctx.fill();
+                    const K = markColors();
+                    if (K && ENT_SHAPES.buried) {
+                        ctx.globalAlpha = 0.14 + 0.30 * near;
+                        ENT_SHAPES.buried(ctx, K, sx, e.y + 2 + oy, st.size * 1.15, e);
+                        ctx.globalAlpha = 1;
+                    } else {
+                        ctx.fillStyle = "rgba(190,142,92," + (0.14 + 0.30 * near).toFixed(3) + ")";
+                        ctx.beginPath();
+                        ctx.ellipse(sx, e.y + 10 + oy, st.size * 0.36, st.size * 0.16, 0, 0, 6.283);
+                        ctx.fill();
+                    }
                 }
                 return;
             }
@@ -5502,6 +5937,12 @@
                 ctx.ellipse(sx, e.y + 12 + oy, foot, foot * 0.4, 0, 0, 6.283);
                 ctx.fill();
             }
+            /* 🖌 靠近反馈：纸色底光 + 藤黄描边（按压转朱砂），脸随之抬升 2~3px。
+               强度由 nearK 现推（TRIGGER_DIST 那一圈满、圈外衰减到 0）；
+               界兽 / 已破封的门 / 架开的渡口 / 让开的敌人不给反应，埋物也不给（那是找物的答案） */
+            const nk = nearK(e);
+            const lift = nearLift(nk, ts, e);
+            drawNearFeedback(ctx, e, sx, e.y + 12 + oy, foot, nk, ts, hot === e);
             if (e.kind === "shrine") {
                 ctx.fillStyle = "rgba(255,170,60," + (0.13 + 0.06 * Math.sin(ts / 260)).toFixed(3) + ")";
                 ctx.beginPath();
@@ -5509,15 +5950,22 @@
                 ctx.fill();
             }
             ctx.globalAlpha = e.locked ? 0.45 : 1;
+            const fy = sy + bob - lift;
             /* 敌人形象：全六档走同一套剪纸造型（drawToken），与战斗/图鉴同源；
                认不出生肖或烤图未就绪时退到手绘三档（drawEntity），再退到 emoji 原链 */
-            if (!(root.BossArt && root.BossArt.drawToken && root.BossArt.drawToken(ctx, e, sx, sy + bob, st.size * 1.25))
-                && !(root.BossArt && root.BossArt.drawEntity(ctx, e, sx, sy + bob, st.size * 1.25))
+            if (!(root.BossArt && root.BossArt.drawToken && root.BossArt.drawToken(ctx, e, sx, fy, st.size * 1.25))
+                && !(root.BossArt && root.BossArt.drawEntity(ctx, e, sx, fy, st.size * 1.25))
+                /* 🖌 ENT_VIEW 每条分支的手绘墨线脸（色板只读 MapMarks.COLORS；它缺席就不画，照旧往下落） */
+                && !drawEntFace(ctx, e, sx, fy, st.size, ts)
                 /* 村民/宝箱/道具/机关/界兽：同一套笔法的剪纸符号（mapmarks.js）；
                    开关关掉或认不出 kind 时它返回 false，照旧落到下面那枚 emoji */
-                && !(root.MapMarks && root.MapMarks.draw && root.MapMarks.draw(ctx, e, sx, sy + bob, st.size, S.zid))) {
+                && !(root.MapMarks && root.MapMarks.draw && root.MapMarks.draw(ctx, e, sx, fy, st.size, S.zid))) {
                 ctx.font = st.size + "px serif";
+                /* 兜底 emoji 也跟着抬（与手绘脸同一档）：笔序原样，只把画布整体上移 lift */
+                ctx.save();
+                ctx.translate(0, -lift);
                 ctx.fillText(e.emoji, sx, sy + bob);
+                ctx.restore();
             }
             ctx.globalAlpha = 1;
             if (st.badge) {
@@ -5607,6 +6055,10 @@
                 ctx.restore();
             }
         });
+
+        /* 🖌 头顶名字牌与手型光标：命中谁给谁（脚下已经写着名字的那几档不再重复一遍） */
+        if (hot && !tierStyle(hot).label) drawNamePlate(ctx, hot, hot.x + ox, hot.y + oy, tierStyle(hot).size);
+        syncCursor(hot);
 
         /* 这一帧没挂上的坐标锚整批拆除（被视口裁掉、被打死、被拾走、走进黑暗、剧情或弹窗盖住了地图）：
            发射器不会自己过期，漏拆一个就是原地一串永远不散的火星。
@@ -6289,6 +6741,15 @@
         /* 🐾 主动搭话 / 👣 跟走：UI 与用例只经这两个出口，不在别处再写一遍按键与距离 */
         greetBeast, startLead, cancelLead,
         leadInfo: () => ({ active: !!S.lead, id: S.lead && S.lead.id, tiles: (S.lead && S.lead.tiles) || 0, dropTiles: BEAST_LEAD_DROP_TILES }),
+        /* 🖌 交互字形与靠近反馈的唯一出口（纯表现层）：渲染层与用例只经这几句问，别处不许另抄一套字形表 */
+        interact: {
+            views: ENT_VIEW,
+            shapes: () => Object.keys(ENT_SHAPES),
+            shapeOf: entShapeOf,
+            drawFace: drawEntFace,
+            nearTiles: NEAR_VIS_TILES,
+            nearK, nearLift, nearBreathe, nearReactive, reduceMotion: reduceMotionOn
+        },
         get state() { return S; }
     };
     root.GameMap = GameMap;
