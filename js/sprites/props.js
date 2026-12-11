@@ -61,7 +61,9 @@
 
     function enabled(frame) {
         if (!frame) return false;
-        if (root.uiOpts && root.uiOpts.scenery === "off") return false;
+        const o = root.uiOpts;
+        /* 👑 手绘总开关：关掉后陈设退回 emoji／原地图（与 scenery off 同一降级链） */
+        if (o && (o.scenery === "off" || o.bossArt === false)) return false;
         return frame.airOn !== false;
     }
 

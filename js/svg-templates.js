@@ -161,7 +161,9 @@ const SvgTemplates = (function () {
     function buildPortrait(enemy) {
         const rank = getRank(enemy.id || "");
         const rs = getRankStyle(rank);
-        const svgHtml = buildSvg(enemy);
+        /* 👑 手绘总开关：关掉后连底板（宣纸盘＋阶位环＋生肖剪影＋星芒）都不画，整块只剩 emoji */
+        const artOff = typeof window !== "undefined" && window.uiOpts && window.uiOpts.bossArt === false;
+        const svgHtml = artOff ? "" : buildSvg(enemy);
         const emoji = enemy.emoji || "👾";
 
         // rank徽章颜色

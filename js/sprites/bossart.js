@@ -310,6 +310,11 @@
     const bakeCache = {};
     let enabled = false;
 
+    /* 👑 手绘总开关：uiOpts.bossArt 是唯一真源，setEnabled 只是它的镜像。
+       这样读档（ui.js 回灌开关）与各模块的闸走的是同一把锁，不会出现
+       「关了却还画脸」的半开状态；没设 uiOpts 的测试环境按开处理。 */
+    function masterOff() { return !!(root.uiOpts && root.uiOpts.bossArt === false); }
+
     /* 战斗敌人身上是 id="ox_king"，地图实体是 enemyId="ox_king"（id 只剩裸 tier），两头都认 */
     function matchKey(enemy) {
         if (!enemy) return null;
@@ -323,7 +328,7 @@
 
     /* 战斗/图鉴：内联 SVG 直接替换 emoji overlay */
     function portraitFor(enemy) {
-        if (!enabled) return null;
+        if (!enabled || masterOff()) return null;
         const k = matchKey(enemy);
         return k ? portrait(k.zid, k.tier) : null;
     }
@@ -349,7 +354,7 @@
 
     /* 给界面用：这个敌人该放大几倍（没开立绘／认不出生肖阶位都返回 1，即今天的像素） */
     function scaleOf(enemy) {
-        if (!enabled) return 1;
+        if (!enabled || masterOff()) return 1;
         const k = matchKey(enemy);
         return k ? scaleFor(k.zid) : 1;
     }
@@ -357,7 +362,7 @@
     /* 旧口径：地图只给王子/公主/王三档画脸，杂兵/妖/队长回 emoji。
        保留是为了兼容既有调用与测试；地图统一形象请走 drawToken。 */
     function drawEntity(ctx, e, cx, cy, size) {
-        if (!enabled || e.kind !== "enemy") return false;
+        if (!enabled || masterOff() || e.kind !== "enemy") return false;
         const k = matchKey(e);
         if (!k) return false;
         if (k.tier === "normal" || k.tier === "demon" || k.tier === "captain") return false;
@@ -370,7 +375,7 @@
 
     /* 新口径：全六档同一套造型，地图与战斗/图鉴不再换画风 */
     function drawToken(ctx, e, cx, cy, size) {
-        if (!enabled || !e || e.kind !== "enemy") return false;
+        if (!enabled || masterOff() || !e || e.kind !== "enemy") return false;
         const k = matchKey(e);
         if (!k) return false;
         const c = bakeCache[k.zid + "_" + k.tier];

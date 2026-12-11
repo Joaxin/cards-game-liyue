@@ -132,6 +132,8 @@
 
     function enabled() {
         const o = root.uiOpts;
+        /* 👑 手绘总开关：关掉后卡面手绘一律退回 emoji（与敌人／地图／场景同一把闸） */
+        if (o && o.bossArt === false) return false;
         return !(o && o.cardArt === false);
     }
 

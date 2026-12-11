@@ -3210,7 +3210,9 @@
             uiOpts.bossArt = this.checked;
             saveUiOpts();
             if (root.BossArt) root.BossArt.setEnabled(this.checked);
-            if (GAME.battleActive) refreshEnemyUI();
+            /* 👑 总开关：卡面是 DOM，不是每帧重绘的 canvas，得主动重画；地图下一帧自然生效 */
+            if (GAME.battleActive) { refreshEnemyUI(); renderHand(); }
+            renderCollection($("#filter-type").val() || "", $("#filter-rarity").val() || "");
             refreshCodexIfOpen();
         });
         $("#opt-reduce-motion").on("change", function () { uiOpts.reduceMotion = this.checked; syncReduceMotion(); saveUiOpts(); });

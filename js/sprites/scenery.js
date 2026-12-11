@@ -112,7 +112,10 @@
     }
 
     function levelOf() {
-        const v = root.uiOpts && root.uiOpts.scenery;
+        const o = root.uiOpts;
+        /* 👑 手绘总开关：关掉后整层场景氛围退回原表情地图（与 scenery off 同一档） */
+        if (o && o.bossArt === false) return 0;
+        const v = o && o.scenery;
         return v === "off" ? 0 : v === "rich" ? 2 : 1;
     }
 

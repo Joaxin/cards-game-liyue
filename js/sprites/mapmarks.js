@@ -18,7 +18,10 @@
         SLATE = "#6f7f8a", NIGHT = "#14110f";
 
     function enabled() {
-        return !(root.uiOpts && root.uiOpts.mapMarks === false);
+        const o = root.uiOpts;
+        /* 👑 手绘总开关：关掉后地图符号（宝箱/村民/道具/界兽/生肖章/景象）全部退回 emoji */
+        if (o && o.bossArt === false) return false;
+        return !(o && o.mapMarks === false);
     }
 
     /* ---------- 画笔：墨线圆头、三档线宽（与 bossart 同一规范） ---------- */

@@ -7,7 +7,7 @@
     <!-- Bootstrap 5 CSS -->
     <link id="bootstrap-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="window.__bootstrapCssFailed=true">
     <!-- 自定义样式 -->
-    <link rel="stylesheet" href="styles.css?v=20261206a">
+    <link rel="stylesheet" href="styles.css?v=20261210a">
     <style>
         /* =========================================================
            顶栏 = 宣纸横批：去玻璃拟态，改生宣底 + 墨字 + 朱印品牌。
@@ -840,7 +840,7 @@
     <label class="pop-opt"><input type="radio" name="scenery-level" value="off"> 关</label>
     <label class="pop-opt"><input type="radio" name="scenery-level" value="light" checked> 轻（默认）</label>
     <label class="pop-opt"><input type="radio" name="scenery-level" value="rich"> 浓（更密地面纹理、萤火与薄雾）</label>
-    <label class="pop-opt"><input type="checkbox" id="opt-boss-art" checked> 👑 Boss 矢量立绘（战斗 / 图鉴：十二生肖全 6 档换上手绘 SVG；地图：王子/公主/王换上手绘，杂兵/妖/队长维持 emoji）</label>
+    <label class="pop-opt"><input type="checkbox" id="opt-boss-art" checked> 👑 手绘总开关（关：敌人脸与底板、地图手绘符号、卡面、场景一律退回 emoji；开：战斗 / 图鉴十二生肖全 6 档手绘 + 地图六档手绘 + 卡面手绘 + 场景氛围；默认开）</label>
     <label class="pop-opt"><input type="checkbox" id="opt-fullscreen"> ⛶ 全屏探索（也可按 F 键；iOS Safari 不支持）</label>
     <label class="pop-opt"><input type="checkbox" id="opt-reduce-motion"> ♿ 减弱动效（关掉闪屏、震屏、红晕、呼吸光环与位移；飘字、护盾、闪避、死亡碎裂与状态文字是反馈，照旧会出）</label>
     <label class="pop-opt"><input type="checkbox" id="opt-first-run-hints" checked> 首次操作提示（移动、选牌、结束回合、凝神各一句；可随时关闭）</label>
@@ -958,10 +958,10 @@
 <script src="js/core/talisman.js?v=20261125b"></script>
 
 <!-- SVG 敌人肖像模板 -->
-<script src="js/sprites/cardart.js?v=20261205a"></script>
-<script src="js/sprites/bossart.js?v=20261205a"></script>
-<script src="js/sprites/mapmarks.js?v=20261206a"></script>
-<script src="js/svg-templates.js?v=20261205a"></script>
+<script src="js/sprites/cardart.js?v=20261210a"></script>
+<script src="js/sprites/bossart.js?v=20261210a"></script>
+<script src="js/sprites/mapmarks.js?v=20261210a"></script>
+<script src="js/svg-templates.js?v=20261210a"></script>
 
 <!-- 存档 -->
 <script src="js/save.js?v=20261205a"></script>
@@ -971,15 +971,15 @@
 
 <!-- 地图探索（Canvas 2D）：数据层 → 引擎层 -->
 <script src="js/sprites/skin.js?v=20261125b"></script>
-<script src="js/sprites/scenery.js?v=20261206a"></script>
-<script src="js/sprites/props.js?v=20261206a"></script>
+<script src="js/sprites/scenery.js?v=20261210a"></script>
+<script src="js/sprites/props.js?v=20261210a"></script>
 <script src="js/map/mapdata.js?v=20261130b"></script>
 <script src="js/core/terrain.js?v=20261130b"></script>
-<script src="js/map/gamemap.js?v=20261206a"></script>
+<script src="js/map/gamemap.js?v=20261210a"></script>
 <script src="js/map/npctalk.js?v=20261130a"></script>
 
 <!-- UI 渲染与主入口（后加载） -->
-<script src="js/ui.js?v=20261206a"></script>
+<script src="js/ui.js?v=20261210a"></script>
 <script src="js/sfx.js?v=20261125b"></script>
 <script src="js/bgm.js?v=20261125b"></script>
 <script src="js/fx-canvas.js?v=20261125b"></script>
