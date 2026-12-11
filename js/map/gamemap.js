@@ -453,6 +453,8 @@
     }
     /* 画一张手绘脸：成功 true，画不了 false（调用方接着回落 MapMarks，再回落 emoji） */
     function drawEntFace(ctx, e, cx, cy, size, ts) {
+        /* 👑 手绘总开关：关掉后 ENT_VIEW 的手绘墨线字形也退回 emoji */
+        if (root.uiOpts && root.uiOpts.bossArt === false) return false;
         const shape = entShapeOf(e);
         if (!shape) return false;
         const K = markColors();
@@ -4648,6 +4650,56 @@
         return "ok";
     }
 
+    /* 🧾 背包查看面板的唯一只读口：ui.js 只把这份清单画出来，不许另抄一本账。
+       两本账分开摆——scope:"run" 是跨章行囊（GAME.bag，跟着整局走），
+       scope:"chapter" 是本界随身（chapterState().inv，出界即清）。
+       脸与名一律经 entView 现读 mapdata 真源，工具缺配置时它自己回落到通用名；
+       这里只数数，不做任何扣账／判定——吃一枚仍然只有 eatSnack 一处决策。 */
+    function bagView() {
+        const st = chapterState(S.zid);
+        const inv = (st && st.inv) || {};
+        const nz = (v) => Math.max(0, Number(v) || 0);
+        const face = (item) => {
+            const v = entView({ kind: "item", item: item }, null, S.zid);
+            return { emoji: v.emoji || "", name: v.label || "" };
+        };
+        const sn = face("snack"), lt = face("letter"), lp = face("lamp");
+        const fe = face("ferry"), ch = face("chisel"), sw = face("saw");
+        const barrier = M.barrierOf(S.zid);
+        const stacks = root.shardStacks ? root.shardStacks() : [];
+        return {
+            zid: S.zid,
+            items: [
+                { scope: "run", key: "snack", emoji: sn.emoji, name: sn.name,
+                    count: bagCount(), cap: M.SNACK_CAP, hint: M.SNACK.hint },
+                { scope: "run", key: "letter", emoji: lt.emoji, name: lt.name,
+                    count: letterCount(), cap: M.LETTER_CAP, hint: M.LETTER.hint },
+                { scope: "chapter", key: "lamp", emoji: lp.emoji, name: lp.name,
+                    count: nz(inv.lamp), cap: M.LAMP_CAP,
+                    hint: "神社借来的香火，只在这一界照得开妖雾；出了地界自灭。" },
+                { scope: "chapter", key: "key", emoji: "🗝️", name: "铜生肖钥",
+                    count: nz(inv.key), cap: 0,
+                    hint: "替本界生肖村民办完委托才拿到，一把钥开一道妖洞石封。" },
+                { scope: "chapter", key: "ferry", emoji: fe.emoji, name: fe.name,
+                    count: nz(inv.ferry), cap: 1,
+                    hint: (barrier && barrier.hint) || "本章闸口的开路具；到闸口交互才消耗，没它也能绕缺口走。" },
+                { scope: "chapter", key: "chisel", emoji: ch.emoji, name: ch.name,
+                    count: nz(inv.chisel), cap: 1,
+                    hint: (M.CHISEL && M.CHISEL.hint) || "砸开岩障的那一柄，用在这界就留在这界。" },
+                { scope: "chapter", key: "saw", emoji: sw.emoji, name: sw.name,
+                    count: nz(inv.saw), cap: 1,
+                    hint: (M.SAW && M.SAW.hint) || "锯湿柴的那把，修筏时不会消耗。" }
+            ],
+            extras: [
+                { key: "compass", emoji: "🧭", name: "罗盘", owned: GAME.compass === true,
+                    note: "整局永久：赢下罗盘匠那场猜拳才到手，有小地图。" },
+                { key: "shards", emoji: "💎", name: "碎片", owned: stacks.length > 0,
+                    count: stacks.reduce((a, s) => a + (Number(s && s.count) || 0), 0),
+                    kinds: stacks.length, note: "明细与合成在卡牌管理里，不在这里另开一本账。" }
+            ]
+        };
+    }
+
     function overflowHeal() {
         const p = GAME.player;
         if (!p || !p.hpMax) return;
@@ -6670,6 +6722,8 @@
         /* 🎒 行囊那一颗按钮的唯一决策处：ui.js 只把三种结果念出来，不读第二遍行囊账与气力账 */
         eatSnack,
         bagInfo: () => ({ snack: bagCount(), cap: M.SNACK_CAP }),
+        /* 🧾 背包面板的唯一只读口：两本账一份清单，ui.js 只渲染不数数 */
+        bagView,
         /* 📨 请战帖的只读口：顶栏那颗钮要报"手里几封"，也只经这一句问——
            ui.js 不许翻 GAME.bag 那本账（与上面 🎒 同一条规矩：两处读＝"还剩几封"会有两个答案） */
         letterInfo: () => ({ count: letterCount(), cap: M.LETTER_CAP }),

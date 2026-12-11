@@ -1237,6 +1237,60 @@
         });
         return true;
     }
+    /* ---------- 🧾 行囊面板：每次点开都现问 GameMap.bagView()，不缓存、不在这里翻 GAME.bag ----------
+       两本账分栏摆：跨章的跟着整局走，本界的出界即清。ui 只画清单，不数数也不扣账——
+       🍘 吃一枚仍只有 eatSnack 一处决策，📨 递帖仍只有 battle.js 一处结算。 */
+    function renderBagView() {
+        const $list = $("#bag-list");
+        if (!$list.length) return false;
+        const v = root.GameMap && root.GameMap.bagView ? root.GameMap.bagView() : null;
+        if (!v) return false;
+        const esc = (s) => U.escapeHtml(String(s == null ? "" : s));
+        $list.empty();
+        const groups = [
+            { scope: "run", title: "🎒 跨章行囊", note: "跟着整局走，换章不丢；吃不吃由你点 HUD 那颗 🎒。" },
+            { scope: "chapter", title: `🏮 本界随身（第 ${esc(v.zid)} 界）`, note: "这一界拾的只用在这一界，出界即清。" }
+        ];
+        let any = false;
+        groups.forEach((g) => {
+            const rows = (v.items || []).filter((it) => it.scope === g.scope);
+            if (!rows.length) return;
+            const $sec = $('<div class="mb-3"></div>');
+            $sec.append(`<div class="fw-bold border-bottom pb-1 mb-1">${esc(g.title)}</div>`);
+            $sec.append(`<div class="text-muted small mb-2">${esc(g.note)}</div>`);
+            rows.forEach((it) => {
+                const count = Math.max(0, Number(it.count) || 0);
+                const cap = Number(it.cap) || 0;
+                const qty = cap > 0 ? `${count} / ${cap}` : String(count);
+                $sec.append(`<div class="d-flex align-items-start justify-content-between border-bottom py-1${count > 0 ? "" : " text-muted"}">
+                    <span>${esc(it.emoji)} ${esc(it.name)}<div class="small text-muted">${esc(it.hint)}</div></span>
+                    <span class="ms-3 text-nowrap fw-bold">×${esc(qty)}</span>
+                </div>`);
+            });
+            $list.append($sec);
+            any = any || rows.some((it) => Number(it.count) > 0);
+        });
+        const ex = v.extras || [];
+        if (ex.length) {
+            const $sec = $('<div class="mb-2"></div>');
+            $sec.append('<div class="fw-bold border-bottom pb-1 mb-1">🧭 其他随身</div>');
+            ex.forEach((e) => {
+                const owned = e.owned === true;
+                const desc = e.key === "shards" && owned
+                    ? `共 ${esc(e.count)} 枚 · ${esc(e.kinds)} 种；${esc(e.note)}`
+                    : esc(e.note);
+                $sec.append(`<div class="d-flex align-items-start justify-content-between border-bottom py-1${owned ? "" : " text-muted"}">
+                    <span>${esc(e.emoji)} ${esc(e.name)}<div class="small text-muted">${desc}</div></span>
+                    <span class="ms-3 text-nowrap fw-bold">${owned ? "有" : "无"}</span>
+                </div>`);
+            });
+            $list.append($sec);
+        }
+        $("#bag-foot").text(any
+            ? "🍘 吃一枚干粮点 HUD 的 🎒；📨 点名叫阵点顶栏的 📨。这两手各只有一处结算，不在这个面板里另开。"
+            : "行囊现在是空的：路上拾到的干粮、请战帖和这一界的灯、钥匙、工具都会列在这儿。");
+        return true;
+    }
     /* 📐 折叠钮收起的不止状态与日志——styles.css 的 stage-fs-min 段把 🗺️ 小地图也一起隐了。
        字面必须随状态翻面（收起≠展开两句真话），范围写进 title；按钮只在 #toggle-map/#start-battle 同排出现，
        那排最长先例是「🎲 遭遇刷经验」，这里 5 字同尺，宽度账不破（非全屏态本就被 CSS 藏着） */
@@ -3315,6 +3369,10 @@
             toast(msg);
             if (root.GameLog) GameLog.push(msg, "info");
             syncCallout();
+        });
+        /* 🧾 行囊查看：只负责开面板，内容由 renderBagView 现读；与 #map-bag 的快捷吃各走各路，互不顶替 */
+        $("#map-bag-view").on("click", () => {
+            if (renderBagView()) showModal("modal-bag");
         });
         /* A5（P009）：📐 收起那一下要有过渡，不能"啪"地没。两步走：
            ① 点下去先挂 .fs-folding——styles.css 那一段靠它把 display:none 顶回去 220ms，位移淡出得有东西可放；

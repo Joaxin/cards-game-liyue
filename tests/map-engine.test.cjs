@@ -8122,3 +8122,82 @@ test("👣 跟走掉落：兽每走 6 格掉 1 枚碎晶，玩家踩到进碎晶
         globalThis.grantRandomShard = realGrant;
     }
 });
+
+/* ============ 🧾 行囊查看面板（2026-12-11） ============
+   面板是纯查看：清单只有 GameMap.bagView() 一个读口，两本账分栏，
+   点击只开面板不扣账——吃一枚仍只有 eatSnack 一处结算。 */
+test("🧾 行囊查看：两本账一份清单，脸与名走真源，只读不扣账", () => {
+    const fs = require("node:fs");
+    const MD = globalThis.GameMapData;
+    const UI_SRC = fs.readFileSync(path.join(__dirname, "../js/ui.js"), "utf8");
+    const HTML = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+
+    /* 接线：弹窗与按钮都在，点击只开面板，不伸手翻账或扣账 */
+    assert.ok(/id="modal-bag"/.test(HTML), "没有 🧾 行囊弹窗");
+    assert.ok(/id="map-bag-view"/.test(HTML), "没有 🧾 查看按钮");
+    const openAt = UI_SRC.indexOf('$("#map-bag-view").on("click"');
+    assert.ok(openAt > 0, "🧾 按钮没接线");
+    const openSrc = UI_SRC.slice(openAt, openAt + 240);
+    assert.ok(/renderBagView\(\)/.test(openSrc) && /showModal\("modal-bag"\)/.test(openSrc),
+        "🧾 按钮没开面板");
+    assert.ok(!/GAME\.bag|eatSnack|bagInfo\(\)/.test(openSrc),
+        "🧾 查看按钮伸手去翻／扣行囊账了：查看与结算混成一处");
+    const renderAt = UI_SRC.indexOf("function renderBagView()");
+    assert.ok(renderAt > 0, "没有 renderBagView");
+    assert.ok(/root\.GameMap && root\.GameMap\.bagView/.test(UI_SRC.slice(renderAt, renderAt + 400)),
+        "面板没走 bagView 这个唯一只读口");
+
+    /* 跑起来：两本账各摆各的 */
+    GameMap.show();
+    const S = GameMap.state;
+    GAME.bag = { snack: 2, letter: 1 };
+    GAME.compass = true;
+    const st = GAME.mapState[S.zid];
+    st.inv = { lamp: 3, key: 1, ferry: 0, chisel: 0, saw: 0 };
+    const bagBefore = JSON.stringify(GAME.bag);
+    const invBefore = JSON.stringify(st.inv);
+
+    const v = GameMap.bagView();
+    assert.ok(v && Array.isArray(v.items) && v.items.length >= 7, "bagView 没给出七格清单");
+    const byKey = (k) => v.items.find((it) => it.key === k);
+    const scopes = new Set(v.items.map((it) => it.scope));
+    assert.ok(scopes.has("run") && scopes.has("chapter"), "两本账没有分栏");
+
+    /* 跨章那两格：枚数来自 GAME.bag，上限与脸名来自 mapdata（不另抄） */
+    const sn = byKey("snack"), lt = byKey("letter");
+    assert.strictEqual(sn.scope, "run");
+    assert.strictEqual(sn.count, 2, "干粮没读 GAME.bag");
+    assert.strictEqual(sn.cap, MD.SNACK_CAP, "干粮上限没走 SNACK_CAP 真源");
+    assert.strictEqual(sn.emoji, MD.SNACK.emoji, "干粮的脸不是 mapdata 那张");
+    assert.strictEqual(sn.name, MD.SNACK.name, "干粮的名不是 mapdata 那张");
+    assert.strictEqual(lt.count, 1);
+    assert.strictEqual(lt.cap, MD.LETTER_CAP);
+    assert.strictEqual(lt.emoji, MD.LETTER.emoji);
+    assert.strictEqual(lt.name, MD.LETTER.name);
+
+    /* 本界那几格：只认 chapterState().inv，不与跨章串账 */
+    const lp = byKey("lamp"), ky = byKey("key");
+    assert.strictEqual(lp.scope, "chapter");
+    assert.strictEqual(lp.count, 3);
+    assert.strictEqual(lp.cap, MD.LAMP_CAP, "灯的上限没走 LAMP_CAP 真源");
+    assert.strictEqual(ky.count, 1);
+    ["ferry", "chisel", "saw"].forEach((k) => {
+        assert.strictEqual(byKey(k).scope, "chapter", `${k} 落错了账`);
+        assert.strictEqual(byKey(k).count, 0, `${k} 没货却报有货`);
+        assert.strictEqual(byKey(k).cap, 1, `${k} 本界封顶不是一件`);
+    });
+    assert.strictEqual(byKey("ferry").name, "开路具", "鼠界没配障带，渡具该回落到通用名");
+    assert.strictEqual(byKey("chisel").emoji, MD.CHISEL.emoji, "锤凿的脸没走 mapdata");
+    assert.strictEqual(byKey("saw").name, MD.SAW.name, "短锯的名没走 mapdata");
+
+    /* 其他随身：罗盘认 GAME 那一位，碎片认 shardStacks（测试里没桩＝空账） */
+    assert.ok(v.extras.find((e) => e.key === "compass").owned === true, "有罗盘却报没有");
+    const sh = v.extras.find((e) => e.key === "shards");
+    assert.ok(sh.owned === false && sh.count === 0, "空碎晶账报成了有货");
+
+    /* 只读：看一眼不许把两本账看少；吃一枚的口径也没被面板挤走 */
+    assert.strictEqual(JSON.stringify(GAME.bag), bagBefore, "查看面板把跨章行囊改了");
+    assert.strictEqual(JSON.stringify(st.inv), invBefore, "查看面板把本界道具改了");
+    assert.strictEqual(GameMap.eatSnack(), "full", "气力满着却把干粮嚼了：查看面板改了结算口径");
+    assert.strictEqual(GAME.bag.snack, 2, "气力满着那一枚不扣，面板看过之后却少了");
+});

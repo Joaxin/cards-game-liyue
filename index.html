@@ -188,6 +188,9 @@
                                 <!-- 🎒 行囊（跨章背包）：只在行囊里真有货时出场——空包摆一颗按了没反应的按钮，
                                      与「没鞋的界不该撞见 🚶 那一颗」是同一条规矩。点一下吃一枚 🍘 行路干粮 -->
                                 <button id="map-bag" class="map-help-btn d-none" type="button">🎒 行囊</button>
+                                <!-- 🧾 行囊查看：与上面那颗快捷吃的 🎒 分工——这颗常显，点开看两本账的全清单；
+                                     面板内容由 GameMap.bagView() 现读，空包也会老实说"暂时没有" -->
+                                <button id="map-bag-view" class="map-help-btn" type="button" title="🧾 打开行囊：看跨章的 🍘 干粮／📨 请战帖，和这一界的 🏮 灯、🗝️ 钥、工具">🧾 行囊</button>
                                 <!-- 💎 碎片（整局账）：蓝/紫/橙三档的随机掉落都换成它，只在真有货时出场。
                                      2026-10-21 起每种卡分别记碎片：HUD 报总枚数/种数/可合张数，明细在卡牌管理 -->
                                 <span id="map-shards" class="map-help-btn shard-chip d-none">💎 —</span>
@@ -781,6 +784,25 @@
     </div>
 </div>
 
+<!-- 弹窗：🧾 行囊查看（跨章行囊 + 本界随身两栏；清单由 GameMap.bagView() 现读，不缓存） -->
+<div class="modal fade" id="modal-bag" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🧾 行囊</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div id="bag-list"></div>
+                <div class="text-muted mt-3" id="bag-foot"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">🙅 收起</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 弹窗：生涯统计 -->
 <div class="modal fade" id="modal-stats" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -975,11 +997,11 @@
 <script src="js/sprites/props.js?v=20261210a"></script>
 <script src="js/map/mapdata.js?v=20261130b"></script>
 <script src="js/core/terrain.js?v=20261130b"></script>
-<script src="js/map/gamemap.js?v=20261210a"></script>
+<script src="js/map/gamemap.js?v=20261211a"></script>
 <script src="js/map/npctalk.js?v=20261130a"></script>
 
 <!-- UI 渲染与主入口（后加载） -->
-<script src="js/ui.js?v=20261210a"></script>
+<script src="js/ui.js?v=20261211a"></script>
 <script src="js/sfx.js?v=20261125b"></script>
 <script src="js/bgm.js?v=20261125b"></script>
 <script src="js/fx-canvas.js?v=20261125b"></script>
