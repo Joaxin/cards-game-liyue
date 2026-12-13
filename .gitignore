@@ -38,3 +38,6 @@ npm-debug.log*
 
 # 部署产物
 .vercel/
+
+# 本地启动脚本（不进库）
+一键启动.bat
