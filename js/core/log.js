@@ -17,7 +17,7 @@
            不能按 type==="warning" 一律弹——战斗事件（开战、破盾、反击、敌人逃走、战败扣经验）
            全是 warning 色调，一场战斗能刷出十几条，真该被看见的拒绝会被淹掉。 */
         push(msg, type = "info", opts) {
-            const entry = { msg: String(msg), type, time: new Date().toLocaleTimeString() };
+            const entry = { msg: String(msg), type, time: new Date().toLocaleTimeString("zh-CN", { hourCycle: "h23" }) };
             if (opts && opts.cat) entry.cat = opts.cat;
             if (opts && opts.toast) entry.toast = true;
             this.entries.push(entry);

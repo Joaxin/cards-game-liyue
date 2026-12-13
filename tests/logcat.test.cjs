@@ -267,6 +267,19 @@ test("图标列不吞掉正文的转义，也不抢占 toast 层", () => {
     assert.ok(toasts.some((t) => /请先选择一张手牌/.test(t)), "加了图标列之后，拒绝类不再跳 toast");
 });
 
+test("正文里的 **强调** 印成粗体，星号不许漏给玩家，转义照旧在前", () => {
+    const { lines } = mountUi();
+    lines.length = 0;
+    GameLog.scoped("map").push("它们几时摸黑走丢过？**雾不是天，是冲着北边来的那一位封的**，本地的活物一个都碍不着。", "info");
+    assert.strictEqual(lines.length, 1, "这条日志没渲染出来");
+    assert.ok(!lines[0].includes("**"), `星号原样漏进了日志：${lines[0]}`);
+    assert.ok(lines[0].includes("<b>雾不是天，是冲着北边来的那一位封的</b>"), `强调没印成粗体：${lines[0]}`);
+    /* 替换发生在转义之后：强调里塞标签也只该是一段字，不能借粗体开出一枚真标签 */
+    GameLog.scoped("map").push("**<img src=x onerror=alert(1)>**", "info");
+    assert.ok(!/<img src=x/.test(lines[0]), `强调里的标签没被转义：${lines[0]}`);
+    assert.ok(/<b>&lt;img src=x onerror=alert\(1\)&gt;<\/b>/.test(lines[0]), `强调与转义的先后错了：${lines[0]}`);
+});
+
 test("真实模块的日志各自落到自己的归属（grow / battle / save）", () => {
     mountUi();
     GameLog.entries.length = 0;

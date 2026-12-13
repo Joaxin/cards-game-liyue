@@ -26,6 +26,11 @@
         save: { ico: "💾", name: "存档" },
         system: { ico: "⚙️", name: "系统" }
     };
+    /* 日志正文里的 **强调** 印成粗体：整段先转义再替换，星号换不出标签，注入的口子不开。
+       没有这一手时，地图那几段长旁白里的星号会原样漏给玩家（js/map/gamemap.js 那条老香客的话）。 */
+    function logBody(msg) {
+        return U.escapeHtml(msg).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    }
     root.GameLog.subscribe((entry) => {
         const $log = $("#log");
         if (!$log.length) return;
@@ -39,7 +44,7 @@
         const cat = LOG_CAT[catKey];
         /* data-cat 必须挂在这一层 div 上：styles.css 那六条收起规则筛的就是 #log > .log-line，
            挂到里面那张脸上（span）等于一行都筛不中——浏览器实测点「🗺️ 地图」会把 13 行全隐掉 */
-        $log.prepend(`<div class="log-line ${cls}" data-cat="${catKey}"><span class="log-cat" title="${cat.name}">${cat.ico}</span>[${entry.time}] ${U.escapeHtml(entry.msg)}</div>`);
+        $log.prepend(`<div class="log-line ${cls}" data-cat="${catKey}"><span class="log-cat" title="${cat.name}">${cat.ico}</span>[${entry.time}] ${logBody(entry.msg)}</div>`);
         const children = $log.children();
         if (children.length > 150) children.slice(150).remove();
         /* 「点了没反应」类拒绝（未拥有/已达上限/战斗不能读档）必须被看见：
@@ -1172,8 +1177,11 @@
         $("body").toggleClass("story-fs", stageFs && inStory);
         $("body").toggleClass("battle-fs", stageFs && inBattle);
         if (!stageFs) $("body").removeClass("stage-fs-min").removeClass("fs-folding");   /* 退出全屏不留收起态：📐 字面跟着 syncFsPanelsBtn 回展开；A5 的过渡类也不留——收起动画播到一半就退出全屏，留着它是一个说谎的状态（本行那条 removeClass("stage-fs-min") 的写法被 tests/rules.test.cjs 认，故拆成两条链而不并成一个串） */
-        /* 先定舞台尺寸（map-mode 会加高），再让地图按新尺寸分配 canvas 位图 */
+        /* 先定舞台尺寸（map-mode 会加高），再让地图按新尺寸分配 canvas 位图。
+           dockLog 必须排在 resize 之前：手机竖持那一档的舞台高度是「剩下的全部」（styles.css 的一屏排版），
+           日志搬进/搬出手牌那一格会改掉手牌区高度、舞台跟着变——先量再搬，地图画布就停在旧尺寸上了。 */
         $(".story-stage").toggleClass("map-mode", showMap);
+        dockLog(!inBattle, stageFs);   /* 那一格改装谁，同样只有这一处出口：判据是「有没有在打架」 */
         $("#battle-view").toggleClass("d-none", showMap);
         if (showMap) {
             if (!root.GameMap.isMapVisible()) root.GameMap.show();
@@ -1197,7 +1205,6 @@
         syncCallout();
         updateChapterHint();   /* 横条该不该露脸取决于当前视图，跟着 sync 走 */
         syncFsPanelsBtn();     /* 进/退全屏都从这条路过：📐 字面与 title 跟着状态翻面 */
-        dockLog(!inBattle, stageFs);   /* 那一格改装谁，同样只有这一处出口：判据是「有没有在打架」 */
         syncHints();
     }
     /* ---------- 📨 请战帖：顶栏那颗钮的字面与活性只有这一处出口 ----------
@@ -1374,7 +1381,7 @@
                 lastZone = m.zone;
                 $nodes.append(`<div class="progress-node" style="min-width:60px;">
                     <div class="progress-zone-label">${zoneNames[m.zone] || ""}</div>
-                    <div class="node-icon" style="background:transparent;border:none;font-size:10px;color:#9ca3af;">━━</div>
+                    <div class="node-icon" style="background:transparent;border:none;font-size:10px;color:var(--cn-ink-faint);">━━</div>
                 </div>`);
             }
             const kingDead = dead.includes(zid + "_king");
@@ -1781,10 +1788,10 @@
                     <div class="card-name small">${U.escapeHtml(c.name)}</div>
                     <div class="card-desc">${U.escapeHtml(c.desc)}</div>
                     <div class="d-flex justify-content-between align-items-center mt-1">
-                        <span>${c.custom ? '<span class="badge bg-info text-dark">🧬 自定义</span> ' : ""}<span class="badge bg-dark">拥有 ${g.count}</span></span>
+                        <span>${c.custom ? '<span class="badge bg-info text-white">🧬 自定义</span> ' : ""}<span class="badge bg-dark">拥有 ${g.count}</span></span>
                         <span class="badge bg-secondary">部署 ${deployed}/3</span>
                     </div>
-                    ${perm ? `<div class="mt-1"><span class="badge ${perm.left ? "bg-info text-dark" : "bg-warning text-dark"}">🌟 永久 ${U.escapeHtml(root.permMeterText(perm))}</span></div>` : ""}
+                    ${perm ? `<div class="mt-1"><span class="badge ${perm.left ? "bg-info text-white" : "bg-warning text-dark"}">🌟 永久 ${U.escapeHtml(root.permMeterText(perm))}</span></div>` : ""}
                     ${craftBtn(c, g.count)}
                     ${burnBtn(c, g.count)}
                     <div class="small text-end mt-1">
@@ -2092,7 +2099,7 @@
                 <span class="flex-grow-1">${U.escapeHtml(c.emoji)} <b>${U.escapeHtml(c.name)}</b>
                     <span class="badge bg-light text-dark">${U.escapeHtml(c.rarityName || c.rarity)}</span>
                     <span class="badge bg-secondary">${U.escapeHtml(kind)}</span>
-                    ${costMark(c, "badge bg-info text-dark")}
+                    ${costMark(c, "badge bg-info text-white")}
                     <div>${U.escapeHtml(c.desc)}</div>
                 </span>
             </div>`);
@@ -2293,7 +2300,7 @@
 
     /* 阶位徽标底色与地图上的光环同口径：杂兵灰 → 妖青 → 队长蓝 → 领袖紫 → 王金。
        以前一律 bg-secondary，图鉴里「妖」和「普通」看不出高下 */
-    const RANK_BADGE = { "普通": "bg-secondary", "妖": "bg-info text-dark", "队长": "bg-primary", "领袖": "bg-purple", "王": "bg-warning text-dark" };
+    const RANK_BADGE = { "普通": "bg-secondary", "妖": "bg-info text-white", "队长": "bg-primary", "领袖": "bg-purple", "王": "bg-warning text-dark" };
     function rankBadge(rank) {
         const r = String(rank || "");
         return `<span class="badge ${RANK_BADGE[r] || "bg-secondary"}">${U.escapeHtml(r)}</span>`;

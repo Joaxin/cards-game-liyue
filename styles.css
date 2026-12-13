@@ -19,12 +19,21 @@ styles.css
     --cn-cinnabar:   #c1272d;   /* 朱砂 · 印泥红 */
     --cn-cinnabar-d: #991d22;   /* 朱砂深（hover） */
     --cn-azurite:    #2e6b8a;   /* 石青 */
+    --cn-azurite-d:  #245671;   /* 石青深（hover） */
+    --cn-azurite-dd: #1d4a63;   /* 石青更深（按下） */
     --cn-malachite:  #4a7c59;   /* 石绿 */
+    --cn-malachite-d:  #3d6a4b;   /* 石绿深（hover） */
+    --cn-malachite-dd: #345a40;   /* 石绿更深（按下） */
     --cn-gamboge:    #d9a02b;   /* 藤黄 */
     --cn-bronze:     #b08a3e;   /* 古铜金 */
     --cn-celadon:    #7fa99b;   /* 青瓷 */
+    --cn-celadon-d:  #3d7a6a;   /* 青瓷深（当字色 / hover 用，青瓷本尊压不住字） */
+    --cn-celadon-dd: #326355;   /* 青瓷更深（按下） */
     --cn-lotus:      #c2557a;   /* 藕荷 / 胭脂 */
     --cn-dai:        #5b4b8a;   /* 黛 */
+    --cn-ochre:      #b5651d;   /* 赭石 */
+    --cn-ochre-d:    #8a5a12;   /* 赭石深（藤黄当字色压不住纸底时用它） */
+    --cn-ochre-dd:   #6f4810;   /* 赭石更深（按下） */
 
     /* —— 语义别名（旧变量名一律保留，指回上面的色板） —— */
     --bg-main:   var(--cn-paper);
@@ -36,8 +45,18 @@ styles.css
     --success:   var(--cn-malachite);
     --warning:   var(--cn-gamboge);
     --purple:    var(--cn-dai);
-    --orange:    #b5651d;   /* 赭石 */
+    --orange:    var(--cn-ochre);
     --blue:      var(--cn-azurite);
+
+    /* —— Bootstrap 工具类换肤（只动 primary / info 两档）——
+       Bootstrap 5.3 的 .text-primary / .bg-primary / .text-info / .bg-info 读的就是 --bs-*-rgb，
+       所以在 :root 上覆盖这两个变量，全站剩下的高饱和蓝 #0d6efd 与青 #0dcaf0 徽章 / 徽标 / 字色一起换成石青；
+       .btn-* 变体在 5.3 里是硬编码十六进制，不吃这个变量，不会被误伤。
+       danger / success / warning 三档一个字不动：它们的底色类（bg-danger / bg-success / bg-warning）在界面里
+       多与 text-dark / text-white 成对出现，换底色就得跨文件改配对文字，回归面太大
+       （js/svg-templates.js 里那枚妖级徽章还被测试逐字钉着）。 */
+    --bs-primary-rgb: 46, 107, 138;   /* 石青（--cn-azurite）的 RGB 三元组，Bootstrap 变量只吃裸三元组 */
+    --bs-info-rgb:    46, 107, 138;   /* 同上：青色一档也并到石青，全站不留第二套蓝 */
 
     /* =========================================================
        动效刻度 —— 全站缓动与时长的唯一真源。改手感只改这一段。
@@ -89,8 +108,6 @@ body {
     color: var(--text-main);
 }
 .game-container { padding: 12px; }
-.btn-purple { background-color: var(--purple); color: white; border: none; }
-.btn-purple:hover { background-color: #463a6b; color: white; }
 
 /* =========================================================
 顶栏标识：朱印「璃月」+ 宋体主标 + 衬线英文副标
@@ -758,6 +775,22 @@ body.stage-fs .hand-key {
 #log[data-filter="grow"] > .log-line:not([data-cat="grow"]),
 #log[data-filter="save"] > .log-line:not([data-cat="save"]),
 #log[data-filter="system"] > .log-line:not([data-cat="system"]) { display: none; }
+/* 日志正文那几行的色。js/ui.js 第 37~42 行给每行挂的是 text-body / text-danger / text-success /
+   text-warning / text-primary / text-purple（那个文件归另一位作者，本段只照它的形状写选择器，不去动它）。
+   Bootstrap 的 text-* 工具类自带 !important，改变量比抢特异性干净，且只落在 #log 这一层、漏不到别处：
+     primary → 墨（27, 24, 21）：info 是最常见的正文类型，正文该用墨色，不该是一整片高饱和蓝
+     warning → 赭石深（138, 90, 18）：原 #ffc107 压在纸底上只有 1.63:1，读不清
+     danger  → 朱砂（193, 39, 45）
+     success → 石绿（74, 124, 89）
+   全屏态的日志是夜墨玻璃（body.stage-fs #log-box .battle-log），那里 primary / danger / success 三档
+   另有 body.stage-fs 那几条 !important 亮色板接着管，只有 warning 没人接 —— 所以下面补一条全屏专用的藤黄。 */
+#log {
+    --bs-primary-rgb: 27, 24, 21;
+    --bs-warning-rgb: 138, 90, 18;
+    --bs-danger-rgb: 193, 39, 45;
+    --bs-success-rgb: 74, 124, 89;
+}
+body.stage-fs #log { --bs-warning-rgb: 217, 160, 43; }   /* 藤黄（--cn-gamboge）的 RGB 三元组：暗底上 8.15:1 */
 /* 没开战时借住：#hand-box 挂着 log-docked 时，那一格改装日志（三道闸在 js/ui.js dockLog）。
    手牌连同它 150~196px 的 min-height 一起让位——「没有手牌」那句是给战斗里的人看的，走图时它只是一句
    对没发生的事作的报告。#log-box 抹平 .stat-box 那层壳：套在 #hand-box 这张卡里不该再套一张卡；
@@ -1147,6 +1180,11 @@ body.stage-fs .hand-key {
 .map-goal { font-size: 13px; font-weight: 600; color: var(--cn-gamboge); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 .map-counters { font-size: 12px; color: #d5cbb8; }
 .map-counters b { color: #fdfbf4; }
+/* #map-items / #map-terrain 挂的是 text-warning（index.html 第 170 / 172 行），而它们坐在 HUD 自己的暗底上：
+   底下是 .map-view 的夜墨，上面再压 .map-hud 那道由上而下的暗渐变（窄屏改由 .map-hud::before 画同一道），
+   同一行里的 .map-counters 本来就用浅色、.map-goal 本来就用藤黄 —— 暗底这一档，藤黄是对的，不该换赭石深。
+   要收的只是 Bootstrap 默认那枚琥珀：换成色板里的藤黄（压夜墨实算 8.15:1），与 .map-goal 同一支。 */
+.map-hud { --bs-warning-rgb: 217, 160, 43; }   /* 藤黄（--cn-gamboge）的 RGB 三元组 */
 /* 🎛️ 操作钮那一族（放火 / 那口气 / 步态 / 全屏 / 缩放三件）。桌面档它是 display:contents——
    等于这层不存在：子元素照旧在计数行里同行混排，逐像素与包装前相同。
    只有窄屏那一档把它整组挪成右下角的拇指条（见下方移动端段），那时它才成为一个真的盒子 */
@@ -1465,6 +1503,13 @@ body.stage-fs .game-header {
     transform-origin: left center;     /* 从左边收放，读起来才是"血少了" */
     --bs-progress-bar-transition: transform calc(var(--fx-t, 1) * .18s) var(--ease-out, ease-out);
 }
+/* 两条条自己的底色：id 作用域直接覆盖，不走上面那组全局 --bs-*-rgb。
+   index.html 里 #hp-bar 挂的是 .bg-danger、#mp-bar 挂的是 .bg-info，而 Bootstrap 5.3 的 .bg-* 自带 !important，
+   所以这里也得带 !important 才抢得到（两条都带 !important 时，id 的特异性赢过 class）。
+   轨道（.progress）的底色不归这里：常态归 index.html 内联那条 .progress，全屏归 body.stage-fs .progress，
+   本段一个字不写轨道底色。 */
+#hp-bar { background-color: var(--cn-cinnabar) !important; }   /* 朱砂 = 血 */
+#mp-bar { background-color: var(--cn-azurite) !important; }    /* 石青 = 气 */
 
 body.stage-fs #player-stat-box {
     position: fixed; top: 64px; left: 12px;
@@ -1749,6 +1794,10 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
 
     /* --- 属性格：窄屏下 .col-4 失效会一行一项撑到 340px+，压成三列网格（与全屏态同一手法） --- */
     #player-stat-box .stat-pair { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 4px; }
+    /* 一格里不许折行：窄列里「📜 经验： 0 / 50」会在每个空格处断开，竖着排成四行。
+       经验那一格带三个读数、比别格长，单独占满一整行。 */
+    #player-stat-box .stat-pair > div { white-space: nowrap; }
+    #player-stat-box .stat-pair .sp-exp { grid-column: 1 / -1; }
 
     /* --- 剧情文本：长句不再顶出舞台（框内自滚） --- */
     .narrative-box { max-height: 86%; overflow-y: auto; }
@@ -1756,8 +1805,9 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
     /* --- 地图 HUD：读数贴顶、操作钮落到右下角拇指区 --- */
     /* HUD 铺满整张舞台只为给操作钮一个定位参照（absolute 认最近的已定位祖先）。
        顶部那道渐变遮罩改由伪元素单独画：不画就会有一层由上而下的暗洗盖住整片地图。
-       整条仍是指针穿透的，只有操作钮自己接管点击——点地移动靠画布收事件，别挡住它 */
-    .map-hud { bottom: 0; flex-wrap: wrap; padding: 6px 8px; gap: 6px; background: none; }
+       整条仍是指针穿透的，只有操作钮自己接管点击——点地移动靠画布收事件，别挡住它。
+       align-content 缺省是 stretch：折成两行后每行会被拉到半屏高，读数那一行就掉到地图正中间 */
+    .map-hud { bottom: 0; flex-wrap: wrap; align-content: flex-start; padding: 6px 8px; gap: 6px; background: none; }
     .map-hud::before {
         content: ""; position: absolute; left: 0; right: 0; top: 0; height: 68px;
         background: linear-gradient(180deg, rgba(6, 10, 20, 0.82), rgba(6, 10, 20, 0));
@@ -1788,6 +1838,56 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
     body.stage-fs .narrative-box { padding: 18px 18px 30px; font-size: 16px; }
     body.stage-fs .narrative-portrait { font-size: 110px; bottom: 420px; }
     #toast-layer { top: 52px; }
+}
+
+/* =========================================================
+手机竖持：一屏放得下（2026-12-12）
+窄屏那一档只管「摆得下、点得中」，这一档管「不用滚」：整页钉成视口高，舞台吃掉剩下的全部，
+属性面板 / 日志 / 手牌条各自按内容定高。390×844 上探索时舞台约 380px、开战时约 220px，
+两块都还在一屏里；屏再矮就轮到舞台的 min-height 说话——宁可滚一点，也不把敌人卡压成一条缝。
+规则一律挂在 body:not(.stage-fs) 上：全屏态那四块浮窗是另一套摆法（position:fixed + 自己的内边距），
+这里一条都不许渗进去。
+顶栏按「导航上下内边距清零 + 按钮行 31px + 容器 6px×2 + 1px 描边」算成 44px。用 min-height 而不是
+height：估错了只会多出几像素滚动，不会把内容裁掉。
+========================================================= */
+@media (max-width: 767.98px) and (min-height: 501px) {
+    /* 顶栏：竖持一屏里那 16px 上下内边距是白给的（按钮行本来就是单行横滑） */
+    .game-header { padding-top: 0; padding-bottom: 0; }
+
+    /* 整页钉成视口高：行吃掉容器的余量，舞台再吃掉行的余量；其余各块一律按内容定高 */
+    body:not(.stage-fs) .game-container { display: flex; flex-direction: column; min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); padding: 8px; }
+    body:not(.stage-fs) .game-container .row { flex: 1 1 auto; min-height: 0; --bs-gutter-y: 8px; }
+    body:not(.stage-fs) .game-container .col-lg-8 { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    body:not(.stage-fs) .game-container .col-lg-4 { flex: 0 0 auto; }
+    body:not(.stage-fs) :is(.story-stage, .story-stage.map-mode) { flex: 1 1 auto; height: auto; min-height: 200px; }
+    body:not(.stage-fs) :is(#hand-box, #player-stat-box, #log-box) { flex: 0 0 auto; }
+
+    /* 三块面板的壳各收 5px：一屏里它们各占两层内边距 */
+    body:not(.stage-fs) .stat-box { padding: 10px; }
+    body:not(.stage-fs) #hand-box { margin-top: 8px !important; }
+
+    /* 手牌条：「⚔️ 故事与战斗」那枚纯占位的徽标让位（h6 区标题窄屏早就收了），章节提示并进标题行，省一行 29px。
+       flex-basis: 0 是为了让这一行永远只有两行：按内容宽排的话窄屏上提示会折去下一行，顶栏一高、舞台跟着变，
+       地图画布就停在旧尺寸上了（ui.js 的 syncStage 因此把 dockLog 排在 resize 之前）。 */
+    body:not(.stage-fs) .hand-title > .badge.bg-dark { display: none; }
+    body:not(.stage-fs) #chapter-hint { flex-basis: 0 !important; min-width: 0; }
+
+    /* 属性面板：三行读完——名号与状态一行、两条血条并排、六项读数两行（原来是五行 294px）。
+       order 只改视觉次序，DOM 一个字节没动：读屏与 Tab 顺序照旧。 */
+    body:not(.stage-fs) #player-stat-box { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 6px; }
+    body:not(.stage-fs) #player-stat-box > h5 { order: 1; flex: 0 0 auto; margin: 0 !important; font-size: 1rem; }
+    body:not(.stage-fs) #player-stat-box > .mt-2.small.text-muted { order: 2; flex: 1 1 auto; margin: 0 !important; text-align: right; font-size: 12px; }
+    body:not(.stage-fs) #player-stat-box > .mb-2 { order: 3; flex: 1 1 40%; min-width: 0; margin-bottom: 0 !important; }
+    body:not(.stage-fs) #player-stat-box > .stat-pair { order: 5; flex: 1 1 100%; margin-top: 0 !important; font-size: 12px; row-gap: 2px; }
+    body:not(.stage-fs) #player-stat-box .stat-pair .sp-exp { grid-column: auto; }
+    body:not(.stage-fs) #player-stat-box .progress { height: 12px; }
+
+    /* 日志：筛选条改单行横滑（原来折两行占 58px），正文压到两行；借住手牌那一格时（探索中）多给一行 */
+    body:not(.stage-fs) #log-box .log-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    body:not(.stage-fs) #log-box .log-filter::-webkit-scrollbar { display: none; }
+    body:not(.stage-fs) #log-box .log-chip { flex: 0 0 auto; white-space: nowrap; }
+    body:not(.stage-fs) #log-box .battle-log { height: 60px; padding: 6px 8px; }
+    body:not(.stage-fs) #hand-box.log-docked #log-box .battle-log { height: 88px; }
 }
 
 /* =========================================================
@@ -2065,6 +2165,145 @@ body.stage-fs .shard-stack { background: rgba(30, 26, 21, .9); border-color: rgb
     --bs-btn-hover-bg: var(--cn-gamboge);
     --bs-btn-hover-border-color: var(--cn-gamboge);
     --bs-btn-hover-color: var(--cn-ink);
+    /* 按下态一并压成藤黄：只盖 hover 的话，等第二下的那颗一按下去就闪回它平时的底色 */
+    --bs-btn-active-bg: var(--cn-gamboge);
+    --bs-btn-active-border-color: var(--cn-gamboge);
+    --bs-btn-active-color: var(--cn-ink);
+}
+
+/* =========================================================
+   卡牌管理右栏那一摞操作钮（.deck-actions）
+   -----------------------------------------------------------------
+   重做前：六颗钮分用 success / danger / warning / purple / info / primary 六套 Bootstrap 色，
+   高度还分两档（确认态那两颗为两行文案留了位子，其余只有一行），读起来像后台表单。
+   现在形状只有一套（纸底 · 1px 描边 · 6px 圆角 · 同一高度），颜色只负责说"这一颗干什么"：
+     石青实心 = 唯一的主操作（按共鸣配卡）
+     石绿     = 反悔的那张票（撤销重排）
+     赭石深   = 往部署区里补卡（藤黄当字色在纸底上只有 2.25:1，压不住）
+     朱砂     = 不可逆的那一颗（清空部署区）
+     淡墨     = 不改部署区的两枚工具（立即保存 / AI 导入），两颗并排省下一摞的高度
+   颜色一律走 Bootstrap 的 --bs-btn-* 通道：上面那条确认态藤黄规则靠的是同一条通道加更高的特异性，
+   这里不去抢它的位子；按下态（--bs-btn-active-*）也一并覆盖，否则点下去会闪回 Bootstrap 的原色。
+   色值全部取自 :root 色板，本段不新增字面量。
+   ========================================================= */
+.deck-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.deck-actions .btn {
+    min-height: 3.25rem;   /* 与确认态那两颗同高：整摞不参差，长文案只在自己盒里换行 */
+    border-radius: 6px;
+    font-weight: 600;
+    white-space: normal;
+}
+/* 四颗各占整行（确认态的长文案要两行才放得下），两枚工具并排 */
+.deck-actions #smart-deck,
+.deck-actions #undo-deploy,
+.deck-actions #auto-add-epic,
+.deck-actions #reset-deck { grid-column: 1 / -1; }
+
+.deck-actions #smart-deck {
+    --bs-btn-bg: var(--cn-azurite);
+    --bs-btn-border-color: var(--cn-azurite);
+    --bs-btn-color: var(--cn-card);
+    --bs-btn-hover-bg: var(--cn-azurite-d);
+    --bs-btn-hover-border-color: var(--cn-azurite-d);
+    --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: var(--cn-azurite-d);
+    --bs-btn-active-border-color: var(--cn-azurite-d);
+    --bs-btn-active-color: var(--cn-card);
+}
+/* 其余五颗同一个形状，底色与字色都由各自的 --deck-accent 决定：纸底描边，悬停整颗填成那个色 */
+.deck-actions #undo-deploy,
+.deck-actions #auto-add-epic,
+.deck-actions #reset-deck,
+.deck-actions #save-deck,
+.deck-actions #open-ai-import {
+    --bs-btn-bg: var(--cn-card);
+    --bs-btn-border-color: var(--deck-line, var(--deck-accent));
+    --bs-btn-color: var(--deck-accent);
+    --bs-btn-hover-bg: var(--deck-accent);
+    --bs-btn-hover-border-color: var(--deck-accent);
+    --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: var(--deck-accent);
+    --bs-btn-active-border-color: var(--deck-accent);
+    --bs-btn-active-color: var(--cn-card);
+}
+.deck-actions #undo-deploy { --deck-accent: var(--cn-malachite); }
+.deck-actions #auto-add-epic { --deck-accent: var(--cn-ochre-d); }
+.deck-actions #reset-deck { --deck-accent: var(--cn-cinnabar); }
+/* 工具那两枚：字用淡墨，描边再退一档，免得和上面四颗抢眼 */
+.deck-actions #save-deck,
+.deck-actions #open-ai-import {
+    --deck-accent: var(--cn-ink-soft);
+    --deck-line: var(--cn-ink-faint);
+}
+
+/* =========================================================
+   弹窗与下拉层里的按钮（.modal-content / .dropdown-menu）
+   -----------------------------------------------------------------
+   顶栏（.game-header）、战斗条（#hand-box .hand-actions）、部署钮（.deck-actions）都已换成色板色，
+   弹窗里这几颗还停在 Bootstrap 原色：实底 primary #0d6efd / danger #dc3545 / success #198754 /
+   warning #ffc107（白字压上去只有 1.63:1，读不出按钮上写的什么），外加描边那几套的灰与亮蓝。
+   弹窗与下拉层永远是浅纸底，不存在全屏暗底那一档，所以这里可以放心按浅底换。
+   语法与别处一致：实底留实底、描边留描边（权重不变），只换颜色 ——
+     primary 石青 / success 石绿 / danger 朱砂 / warning 赭石深 / secondary 淡墨 / info 青瓷深
+   颜色一律走 --bs-btn-* 通道：确认态（armed）那几条靠的是同一条通道加更高的特异性，这里不抢它们的位子。
+   不动 .btn-light / .btn-dark / .btn-link / .btn-outline-light / .btn-outline-dark / .btn-close：
+   前两者本来就该是浅色（深底上的 gamble-hand），btn-link 不带颜色语义，btn-close 是背景图换不了。
+   底色顺手从 Bootstrap 的纯白换成纸面板：全站都是宣纸底，弹窗是最后一块纯白。
+   ========================================================= */
+.modal-content,
+.dropdown-menu { background-color: var(--cn-card); }
+:is(.modal-content, .dropdown-menu) :is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-secondary, .btn-info) {
+    --bs-btn-bg: var(--mb-solid);
+    --bs-btn-border-color: var(--mb-solid);
+    --bs-btn-color: var(--cn-card);
+    --bs-btn-hover-bg: var(--mb-solid-d);
+    --bs-btn-hover-border-color: var(--mb-solid-d);
+    --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: var(--mb-solid-dd);
+    --bs-btn-active-border-color: var(--mb-solid-dd);
+    --bs-btn-active-color: var(--cn-card);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-outline-primary, .btn-outline-success, .btn-outline-danger,
+                                        .btn-outline-warning, .btn-outline-secondary, .btn-outline-info) {
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--mb-line, var(--mb-accent));
+    --bs-btn-color: var(--mb-accent);
+    --bs-btn-hover-bg: var(--mb-accent);
+    --bs-btn-hover-border-color: var(--mb-accent);
+    --bs-btn-hover-color: var(--cn-card);
+    --bs-btn-active-bg: var(--mb-accent);
+    --bs-btn-active-border-color: var(--mb-accent);
+    --bs-btn-active-color: var(--cn-card);
+}
+/* 六档各领自己的色：实底那一组给底色与它的两档深浅，描边那一组给字色（描边默认同色）。
+   两个类名并在一起写：--mb-accent 是描边那组在读的，只挂在 .btn-primary 上描边按钮就取不到值。 */
+:is(.modal-content, .dropdown-menu) :is(.btn-primary, .btn-outline-primary) {
+    --mb-solid: var(--cn-azurite); --mb-solid-d: var(--cn-azurite-d); --mb-solid-dd: var(--cn-azurite-dd);
+    --mb-accent: var(--cn-azurite);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-success, .btn-outline-success) {
+    --mb-solid: var(--cn-malachite); --mb-solid-d: var(--cn-malachite-d); --mb-solid-dd: var(--cn-malachite-dd);
+    --mb-accent: var(--cn-malachite);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-danger, .btn-outline-danger) {
+    --mb-solid: var(--cn-cinnabar); --mb-solid-d: var(--cn-cinnabar-d); --mb-solid-dd: var(--cn-cinnabar-d);
+    --mb-accent: var(--cn-cinnabar);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-warning, .btn-outline-warning) {
+    --mb-solid: var(--cn-ochre-d); --mb-solid-d: var(--cn-ochre-dd); --mb-solid-dd: var(--cn-ochre-dd);
+    --mb-accent: var(--cn-ochre-d);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-secondary, .btn-outline-secondary) {
+    --mb-solid: var(--cn-ink-soft); --mb-solid-d: var(--cn-ink); --mb-solid-dd: var(--cn-ink);
+    --mb-accent: var(--cn-ink-soft); --mb-line: var(--cn-ink-faint);
+}
+:is(.modal-content, .dropdown-menu) :is(.btn-info, .btn-outline-info) {
+    --mb-solid: var(--cn-celadon-d); --mb-solid-d: var(--cn-celadon-dd); --mb-solid-dd: var(--cn-celadon-dd);
+    --mb-accent: var(--cn-celadon-d);
 }
 
 /* =========================================================
