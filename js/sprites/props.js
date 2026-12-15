@@ -1798,6 +1798,18 @@
             ctx.save();
             ctx.translate(px + tile / 2, py + tile / 2);
             ctx.scale(tile / BOX, tile / BOX);
+            /* 落地影：一枚压扁的平涂墨椭圆，把陈设「按」在地上——平涂、不用 shadowBlur、不用渐变。
+               画在任何旋转/倾倒之前：东西歪了，影子还在原地。四边都留出余量，绝不出这一格。
+               起笔必须是路径（beginPath 在最前），完好态第一笔才不是透明度；破败态第一笔得是压淡，
+               所以破败时把影子的淡度提到前面当第一笔。 */
+            const shadowAlpha = WORN ? 0.16 : 0.2;
+            if (WORN) ctx.globalAlpha = shadowAlpha;
+            ctx.beginPath();
+            ctx.globalAlpha = shadowAlpha;
+            ctx.fillStyle = src.ink.INK;
+            ctx.ellipse(0, 12.4, 9.6, 2.3, 0, 0, TAU);
+            ctx.fill();
+            ctx.globalAlpha = 1;
             if (WORN) {
                 /* 破败三样：整件压淡（褪色）+ 立着的歪倒（倾倒）+ 贴地长草长苔；
                    裂纹与缺角落在各件自己的画法里——只有它知道自己哪一块有料。 */

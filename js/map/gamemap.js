@@ -451,6 +451,68 @@
             return false;
         }
     }
+    /* 🐾 界兽姿态：同一物种在不同界出现时换个姿态（低头啃草/抬头警觉/展翅/缩头/鼓刺…），
+       姿态号由**实体 id 确定性取模**——地图每帧重绘，不能跳变。
+       🔴 单位陷阱：drawSpeciesAt 的 r 是**半径**（盘径 = 2r），而 MapMarks.draw 里那条老路
+       交给 drawSpecies 的 size 是**盘径**——两者不是一回事，混用图形会大一倍或小一半。
+       失败一律 false，调用方照旧落回 MapMarks.draw 的 v=0 老路，再落 emoji。 */
+    function beastFace(ctx, e, cx, cy, size) {
+        const MM = root.MapMarks;
+        if (!MM || !e || e.kind !== "beast" || typeof MM.drawSpeciesAt !== "function") return false;
+        const key = e.beast || e.key;
+        const sp = MM.SPECIES && MM.SPECIES[key];
+        if (!sp) return false;
+        const n = Array.isArray(sp.variants) ? sp.variants.length : 1;
+        /* 只吃实体 id 的确定性取模。不用 M.hashSeed：那一颗是**选点种子**，
+           护栏要求每一颗都吃片号（rules.test.cjs:2746），姿态不是选点，不该混进那本账 */
+        const id = String(e.id || key);
+        let h = 0;
+        for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 1000003;
+        const v = n > 1 ? h % n : 0;
+        return MM.drawSpeciesAt(ctx, key, cx, cy, Math.max(16, size * 1.45) / 2, v) === true;
+    }
+
+    /* 🏺 陈设摆放：纯表现层——只在可走的地面上按**格坐标确定性**稀疏摆（约 7%），
+       避开任何实体 1 格内。不给数值、不拦路、不进存档：陈设必须「看着不像能碰」。
+       一次算好、按图缓存：界兽会游荡，若每帧按当前位置重算，陈设会跟着兽的脚步忽隐忽现。
+       摆放表只活在这一张图的运行期里，换界换图即重算。 */
+    let PROPS_PLAN = null, PROPS_PLAN_MAP = null;
+    function cellHash(x, y, salt) {
+        let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(salt, 1442695041)) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    }
+    function propsPlan(map, grid, ents, zid) {
+        if (!map || !grid) return [];
+        if (PROPS_PLAN_MAP === map && PROPS_PLAN) return PROPS_PLAN;
+        const list = [];
+        const P = root.MapProps;
+        const TT = M.T;
+        if (P && typeof P.kindsOf === "function" && TT) {
+            const kinds = P.kindsOf({ zid: zid, realm: zid });
+            if (kinds && kinds.length) {
+                const near = new Set();
+                (ents || []).forEach((e) => {
+                    if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) return;
+                    const cx = Math.floor(e.x / M.TILE), cy = Math.floor(e.y / M.TILE);
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) near.add((cx + dx) + "," + (cy + dy));
+                    }
+                });
+                for (let y = 0; y < M.MAP_H; y++) {
+                    for (let x = 0; x < M.MAP_W; x++) {
+                        if (grid[y * M.MAP_W + x] !== TT.FLOOR) continue;
+                        if (near.has(x + "," + y)) continue;
+                        if (cellHash(x, y, 7) >= 0.07) continue;
+                        list.push({ x: x, y: y, kind: kinds[Math.floor(cellHash(x, y, 13) * kinds.length)] });
+                    }
+                }
+            }
+        }
+        PROPS_PLAN_MAP = map;
+        PROPS_PLAN = list;
+        return list;
+    }
     /* 画一张手绘脸：成功 true，画不了 false（调用方接着回落 MapMarks，再回落 emoji） */
     function drawEntFace(ctx, e, cx, cy, size, ts) {
         /* 👑 手绘总开关：关掉后 ENT_VIEW 的手绘墨线字形也退回 emoji */
@@ -5579,6 +5641,51 @@
         }
     }
 
+    /* ---------- ❄️ 冬季封渡的表现（纯表现层：判定、拾取、遇敌一个字都不碰） ----------
+       只在季节层推出来的季节是「冬」时画：渡口栈桥压一道积雪 + 一道朱砂封条，造筏的湿柴与渡具同理。
+       已架开的渡口不画——桥面已经通了，再压一道封条就是骗人。
+       颜色只读 MapMarks.COLORS；不取时钟、不随机，本来就静止，减动效下照旧。
+       ⚠️ 判定侧眼下没有「冬季停渡」这回事：这张脸只报「冬天不通」，船照常能用（见 docs/todo.md 的季节条目）。 */
+    let seasonNow = null;
+    function ferryWinterKind(e) {
+        if (!e) return null;
+        if (e.kind === "gate") return e.open ? null : "gate";
+        if (e.kind === "carve" && e.material === "raftwood") return "raftwood";
+        if (e.kind === "item" && e.item === "ferry") return "ferry";
+        return null;
+    }
+    function drawFerryWinter(ctx, e, cx, cy, size) {
+        if (seasonNow !== "winter") return false;
+        const kind = ferryWinterKind(e);
+        if (!kind) return false;
+        const K = markColors();
+        if (!K || !K.PAPER || !K.CINNABAR) return false;
+        const s = Math.max(12, size * 1.15);
+        ctx.save();
+        const a = typeof ctx.globalAlpha === "number" ? ctx.globalAlpha : 1;
+        ctx.globalAlpha = a * 0.92;
+        ctx.fillStyle = K.PAPER;
+        if (kind === "gate") {
+            ctx.fillRect(cx - s * 0.44, cy - s * 0.11, s * 0.88, s * 0.07);          /* 栈桥面上的积雪 */
+            [-0.3, 0.3].forEach((dx) => ctx.fillRect(cx + dx * s - s * 0.07, cy - s * 0.35, s * 0.14, s * 0.06));   /* 两根桩的雪帽 */
+        } else if (kind === "raftwood") {
+            ctx.fillRect(cx - s * 0.38, cy - s * 0.29, s * 0.76, s * 0.07);          /* 上面那根柴的积雪 */
+        } else {
+            ctx.fillRect(cx - s * 0.3, cy - s * 0.38, s * 0.6, s * 0.08);            /* 渡具顶上的积雪 */
+        }
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = K.CINNABAR;
+        ctx.lineWidth = Math.max(1.6, s * 0.08);
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        if (kind === "gate") { ctx.moveTo(cx - s * 0.38, cy + s * 0.16); ctx.lineTo(cx + s * 0.38, cy - s * 0.2); }
+        else if (kind === "raftwood") { ctx.moveTo(cx - s * 0.36, cy + s * 0.2); ctx.lineTo(cx + s * 0.36, cy - s * 0.18); }
+        else { ctx.moveTo(cx - s * 0.28, cy + s * 0.22); ctx.lineTo(cx + s * 0.28, cy - s * 0.2); }
+        ctx.stroke();
+        ctx.restore();
+        return true;
+    }
+
     function render(ts) {
         const cv = canvasEl();
         if (!cv || !S.viewW) return;
@@ -5609,9 +5716,17 @@
             zid: S.zid, style: M.sceneryStyleOf(S.zid), motif: M.sceneryMotifOf(S.zid),
             grid: g, width: M.MAP_W, height: M.MAP_H, tile: M.TILE, T: M.T, walkable: M.WALKABLE,
             x0, x1, y0, y1, ox, oy, ts, fov: S.fov, fogOn, airOn: !uiOverMap(),
+            /* 天气层刻意只认 frame.reduceMotion、不读全局（scenery.js:1575），所以这里必须显式喂进去，
+               否则全局减动效开着时天气粒子照样在动 */
+            reduceMotion: reduceMotionOn(),
+            /* 水深那张表递给水格手绘层：深浅由它定，表现层不自己另算一本账 */
+            depth: (S.map && S.map.depth) || null,
             drywoodId: M.DRYWOOD_ID, drySpots: S.map.drySpots || [], opened: chapterState(S.zid).opened,
             doors: S.ents.filter(e => e.kind === "door").map(e => ({ x: e.x, y: e.y, broken: !!e.broken }))
         } : null;
+        /* 冬季封渡那张脸要问「此刻是冬吗」：与季节层读同一只 frame.ts 的钟（MapScenery.seasonOf），
+           表现层不另起一只。洞里没有地貌层（sceneryFrame 为 null）就置空，洞里本来也没有渡口。 */
+        seasonNow = sceneryFrame && scenery && typeof scenery.seasonOf === "function" ? scenery.seasonOf(sceneryFrame) : null;
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -5700,6 +5815,34 @@
                 ctx.fillText(glyph, gx, gy);
                 ctx.globalAlpha = 1;
             }
+        }
+
+        /* 🏺 陈设：地面那一层的家具（灶/水车/风车/粮囤/石碑/石灯…），画在贴花之后、地段角标之前——
+           角标说的是地形语义（毒/灰），必须压在陈设之上读得出来；
+           迷雾层在更后面，没探开的格子照旧连陈设一起遮住。
+           🔴 必须传「格左上角像素 + 正确的 ox/oy」：props.js 按 (px-ox)/tile 反算格坐标，
+           用来定完好/破败与变体；ox/oy 错了，镜头一滚陈设就翻面。 */
+        const props = root.MapProps;
+        if (props && typeof props.draw === "function" && !inCave()) {
+            const propFrame = { zid: S.zid, realm: S.zid, tile: M.TILE, ox, oy,
+                airOn: !uiOverMap(), reduceMotion: reduceMotionOn() };
+            const plan = propsPlan(S.map, g, S.ents, S.zid);
+            for (let i = 0; i < plan.length; i++) {
+                const p = plan[i];
+                if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
+                props.draw(ctx, propFrame, p.kind, p.x * M.TILE + ox, p.y * M.TILE + oy, ts);
+            }
+        }
+
+        /* 🕳️ 洞内：地貌层在洞里是 null（sceneryFrame 被 inCave 挡掉），洞窟自己的表现走这一趟——
+           岩壁层理与矿光、地面碎石与裂缝、积水与滴水圈。纯表现层：不动判定、不拦路、不进存档。 */
+        if (inCave() && scenery && typeof scenery.drawCaveInterior === "function") {
+            scenery.drawCaveInterior(ctx, {
+                grid: g, width: M.MAP_W, height: M.MAP_H, tile: M.TILE, T: M.T,
+                x0, x1, y0, y1, ox, oy, ts, theme: (S.map && S.map.theme) || null,
+                /* 洞内的四季点缀按界推：洞里没有天气层，但洞口与洞壁跟着这一界的季节走 */
+                zid: S.zid
+            });
         }
 
         /* 地段角标自成一趟：压在草叶上读不出，挂在贴花循环里又会被缺字形/动态皮肤那两条
@@ -5805,6 +5948,10 @@
         }
 
         if (sceneryFrame) scenery.drawAir(ctx, sceneryFrame);
+        /* 天气与时辰色罩压在空气粒子之后：整图一致、持续，与下面的偶发景象（局部、短时）不重叠 */
+        if (sceneryFrame) scenery.drawWeather(ctx, sceneryFrame);
+        /* 季节层与天气层同趟：整图色罩 + 独立配额的季节笔触，只读 sceneryFrame，不改判定 */
+        if (sceneryFrame && typeof scenery.drawSeason === "function") scenery.drawSeason(ctx, sceneryFrame);
         if (sceneryFrame) scenery.drawCave(ctx, sceneryFrame);
 
         /* 🔥 烟柱：也画在迷雾之后。烟罩住的那几格已由视野那一层放行，这一笔只把"这一片正在冒烟"说出来——
@@ -5891,6 +6038,26 @@
         /* 🖌 悬停/按压：每帧现算指针落在谁身上（指针位置只在 canvas 上记，不 preventDefault） */
         const hotW = pointerWorld();
         const hot = hotW ? pickAt(hotW.x, hotW.y) : null;
+
+        /* ✨ 偶发景象：局部、偶发、短时、有生命周期（萤火/流星/落花/飞鸟/雾涌…），
+           与上面那层「整图一致、持续」的天气各管各的，不重叠。
+           必须在实体循环**之前**画——景象只是「这片地方此刻的样子」，
+           不许盖住宝箱、敌人、界兽的字形与地形（todo.md 的接线点写的就是「在实体下层」）。
+           只画当前视野内的格子：在迷雾里画萤火等于把「那边有东西」漏给玩家。
+           洞内不画：妖洞没有地貌层（sceneryFrame 为 null），这一层跟着地表走。 */
+        const marks = root.MapMarks;
+        if (marks && !inCave() && S.fov && typeof marks.omensAt === "function" && typeof marks.drawOmen === "function") {
+            const omenFrame = { tile: M.TILE, ox, oy, x0, x1, y0, y1, reduceMotion: reduceMotionOn() };
+            for (let y = y0; y <= y1; y++) {
+                for (let x = x0; x <= x1; x++) {
+                    if (!S.fov[y * M.MAP_W + x]) continue;
+                    const kinds = marks.omensAt(omenFrame, x, y, ts);
+                    for (let i = 0; i < kinds.length; i++) {
+                        marks.drawOmen(ctx, omenFrame, kinds[i], x * M.TILE + ox, y * M.TILE + oy, ts);
+                    }
+                }
+            }
+        }
 
         S.ents.forEach((e) => {
             const mkey = (e.kind === "enemy" || e.kind === "beast")
@@ -6009,6 +6176,8 @@
                 && !(root.BossArt && root.BossArt.drawEntity(ctx, e, sx, fy, st.size * 1.25))
                 /* 🖌 ENT_VIEW 每条分支的手绘墨线脸（色板只读 MapMarks.COLORS；它缺席就不画，照旧往下落） */
                 && !drawEntFace(ctx, e, sx, fy, st.size, ts)
+                /* 🐾 界兽先走带姿态的那一档（beastFace）；它画不了才落回下面 MapMarks.draw 的 v=0 老路 */
+                && !beastFace(ctx, e, sx, fy, st.size)
                 /* 村民/宝箱/道具/机关/界兽：同一套笔法的剪纸符号（mapmarks.js）；
                    开关关掉或认不出 kind 时它返回 false，照旧落到下面那枚 emoji */
                 && !(root.MapMarks && root.MapMarks.draw && root.MapMarks.draw(ctx, e, sx, fy, st.size, S.zid))) {
@@ -6019,6 +6188,9 @@
                 ctx.fillText(e.emoji, sx, sy + bob);
                 ctx.restore();
             }
+            /* ❄️ 冬季封渡：压在这张脸上面——手绘字形 / MapMarks 符号 / 兜底 emoji 哪一档画的都盖得住。
+               跟着 fy（脸自己的抬升）走，与 nearLift 那一下不打架；判定与拾取一个字都不看它。 */
+            drawFerryWinter(ctx, e, sx, fy, st.size);
             ctx.globalAlpha = 1;
             if (st.badge) {
                 const bx = sx + foot + 6, by = sy - st.size * 0.5;

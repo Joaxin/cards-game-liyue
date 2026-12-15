@@ -53,45 +53,300 @@
         ctx.fill();
     }
 
+    /* ---------- 十二生肖村民：一界一位，各有各的脸 ----------
+       地图上每位村民只占一格（s ≈ 28px），这个尺寸下读得出的是「头上那对耳/角」和「手里那件家伙」：
+       头负责「这是哪一界」（兔是两只长耳、牛是一对弯角、鸡是三瓣冠……），袍色与道具负责「他是干哪一行的」。
+       袍上那枚生肖剪影撤了——它只有十来个像素，缩到这份上只是一团墨；生肖改由头顶承担。
+       罗盘匠不是这一界的村民，仍按老样子在胸口压一枚罗盘。 */
+    const VIL = { headY: -0.13, headR: 0.175, shY: 0.05, hemY: 0.47, shW: 0.19, hemW: 0.30, beltY: 0.25 };
+
+    function villagerRobe(ctx, cx, cy, s, robe, belt) {
+        const V = VIL;
+        poly(ctx, [[cx - V.shW * s, cy + V.shY * s], [cx + V.shW * s, cy + V.shY * s],
+            [cx + V.hemW * s, cy + V.hemY * s], [cx - V.hemW * s, cy + V.hemY * s]]);
+        ctx.fillStyle = robe; ctx.fill(); pen(ctx, s); ctx.stroke();
+        /* 交领 */
+        ctx.beginPath();
+        ctx.moveTo(cx - V.shW * 0.7 * s, cy + V.shY * s);
+        ctx.lineTo(cx, cy + (V.shY + 0.12) * s);
+        ctx.lineTo(cx + V.shW * 0.7 * s, cy + V.shY * s);
+        pen(ctx, s, 0.04); ctx.stroke();
+        /* 腰带：两头收在这一高度的袍宽里 */
+        const bw = (V.shW + (V.hemW - V.shW) * (V.beltY - V.shY) / (V.hemY - V.shY)) * 0.97 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx - bw, cy + V.beltY * s); ctx.lineTo(cx + bw, cy + V.beltY * s);
+        ctx.strokeStyle = belt; ctx.lineWidth = s * 0.06; ctx.stroke();
+    }
+
+    function villagerHead(ctx, cx, cy, s) {
+        const V = VIL;
+        dot(ctx, cx, cy + V.headY * s, V.headR * s, PAPER); pen(ctx, s); ctx.stroke();
+        dot(ctx, cx - s * 0.065, cy + (V.headY - 0.02) * s, s * 0.024, INK);
+        dot(ctx, cx + s * 0.065, cy + (V.headY - 0.02) * s, s * 0.024, INK);
+    }
+
+    /* ears 画在袍与头之前（让头盖住耳根），face 画在头之后（脸上的零件），prop 最后画（手里的家伙） */
+    const VILLAGER = {
+        /* 鼠掌柜：两只圆耳 + 算盘 */
+        rat: {
+            robe: OCHRE, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    dot(ctx, cx + d * s * 0.135, cy - s * 0.30, s * 0.075, PAPER);
+                    pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                box(ctx, cx + s * 0.20, cy + s * 0.15, s * 0.24, s * 0.16, s * 0.03);
+                ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.04); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.20, cy + s * 0.23); ctx.lineTo(cx + s * 0.44, cy + s * 0.23);
+                ctx.moveTo(cx + s * 0.28, cy + s * 0.15); ctx.lineTo(cx + s * 0.28, cy + s * 0.31);
+                ctx.moveTo(cx + s * 0.36, cy + s * 0.15); ctx.lineTo(cx + s * 0.36, cy + s * 0.31);
+                pen(ctx, s, 0.03); ctx.stroke();
+            }
+        },
+        /* 牛樵夫：一对弯角 + 斧 */
+        ox: {
+            robe: SLATE, belt: GAMBOGE,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + d * s * 0.12, cy - s * 0.27);
+                    ctx.quadraticCurveTo(cx + d * s * 0.27, cy - s * 0.29, cx + d * s * 0.28, cy - s * 0.45);
+                    ctx.quadraticCurveTo(cx + d * s * 0.17, cy - s * 0.36, cx + d * s * 0.09, cy - s * 0.17);
+                    ctx.closePath();
+                    ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.29, cy + s * 0.43); ctx.lineTo(cx + s * 0.35, cy);
+                pen(ctx, s, 0.05); ctx.stroke();
+                poly(ctx, [[cx + s * 0.345, cy - s * 0.03], [cx + s * 0.46, cy - s * 0.10],
+                    [cx + s * 0.47, cy + s * 0.07], [cx + s * 0.35, cy + s * 0.05]]);
+                ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.04); ctx.stroke();
+            }
+        },
+        /* 虎猎户：两只圆耳 + 背上的弓 */
+        tiger: {
+            robe: GAMBOGE, belt: INK,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    dot(ctx, cx + d * s * 0.15, cy - s * 0.29, s * 0.085, PAPER);
+                    pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.33, cy - s * 0.05);
+                ctx.quadraticCurveTo(cx - s * 0.48, cy + s * 0.19, cx - s * 0.33, cy + s * 0.43);
+                pen(ctx, s, 0.05); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.33, cy - s * 0.05); ctx.lineTo(cx - s * 0.33, cy + s * 0.43);
+                pen(ctx, s, 0.025); ctx.stroke();
+            }
+        },
+        /* 兔药娘：两只长耳 + 药筐 */
+        rabbit: {
+            robe: MALACHITE, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + d * s * 0.115, cy - s * 0.24);
+                    ctx.quadraticCurveTo(cx + d * s * 0.225, cy - s * 0.41, cx + d * s * 0.135, cy - s * 0.55);
+                    ctx.quadraticCurveTo(cx + d * s * 0.03, cy - s * 0.41, cx + d * s * 0.035, cy - s * 0.25);
+                    ctx.closePath();
+                    ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                /* 筐里两片药叶先画，筐身压住叶柄 */
+                [[-0.045, -0.35], [0.05, 0.35]].forEach(([dx, rot]) => {
+                    ctx.save();
+                    ctx.translate(cx + s * (0.33 + dx), cy + s * 0.17);
+                    ctx.rotate(rot);
+                    ctx.beginPath();
+                    ctx.moveTo(0, s * 0.06);
+                    ctx.quadraticCurveTo(s * 0.06, 0, 0, -s * 0.12);
+                    ctx.quadraticCurveTo(-s * 0.06, 0, 0, s * 0.06);
+                    ctx.fillStyle = MALACHITE; ctx.fill(); pen(ctx, s, 0.035); ctx.stroke();
+                    ctx.restore();
+                });
+                poly(ctx, [[cx + s * 0.22, cy + s * 0.20], [cx + s * 0.44, cy + s * 0.20],
+                    [cx + s * 0.40, cy + s * 0.43], [cx + s * 0.26, cy + s * 0.43]]);
+                ctx.fillStyle = OCHRE; ctx.fill(); pen(ctx, s, 0.04); ctx.stroke();
+            }
+        },
+        /* 辰里正：一对鹿角 + 卷轴 */
+        dragon: {
+            robe: AZURITE, belt: GAMBOGE,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + d * s * 0.10, cy - s * 0.25);
+                    ctx.lineTo(cx + d * s * 0.17, cy - s * 0.43);
+                    ctx.lineTo(cx + d * s * 0.27, cy - s * 0.52);
+                    ctx.moveTo(cx + d * s * 0.17, cy - s * 0.43);
+                    ctx.lineTo(cx + d * s * 0.11, cy - s * 0.54);
+                    pen(ctx, s, 0.05); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                box(ctx, cx + s * 0.20, cy + s * 0.16, s * 0.24, s * 0.15, s * 0.03);
+                ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.04); ctx.stroke();
+                dot(ctx, cx + s * 0.20, cy + s * 0.235, s * 0.035, INK);
+                dot(ctx, cx + s * 0.44, cy + s * 0.235, s * 0.035, INK);
+            }
+        },
+        /* 蛇绣娘：肩上盘着一条蛇 + 绣绷 */
+        snake: {
+            robe: CINNABAR, belt: GAMBOGE,
+            ears(ctx, cx, cy, s) {
+                /* 蛇身：墨线打底 + 石绿芯，蛇头朝上立在肩头 */
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.22, cy + s * 0.09);
+                ctx.bezierCurveTo(cx - s * 0.44, cy - s * 0.02, cx - s * 0.18, cy - s * 0.14, cx - s * 0.31, cy - s * 0.30);
+                ctx.strokeStyle = INK; ctx.lineWidth = s * 0.085;
+                ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+                ctx.strokeStyle = MALACHITE; ctx.lineWidth = s * 0.04; ctx.stroke();
+                dot(ctx, cx - s * 0.31, cy - s * 0.31, s * 0.045, MALACHITE); pen(ctx, s, 0.03); ctx.stroke();
+            },
+            prop(ctx, cx, cy, s) {
+                dot(ctx, cx + s * 0.34, cy + s * 0.24, s * 0.12, PAPER); pen(ctx, s, 0.04); ctx.stroke();
+                dot(ctx, cx + s * 0.34, cy + s * 0.24, s * 0.045, CINNABAR);
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.25, cy + s * 0.11); ctx.lineTo(cx + s * 0.44, cy + s * 0.36);
+                pen(ctx, s, 0.025); ctx.stroke();
+            }
+        },
+        /* 马总管：两只尖耳 + 马鞭 */
+        horse: {
+            robe: BRONZE, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    poly(ctx, [[cx + d * s * 0.05, cy - s * 0.28], [cx + d * s * 0.115, cy - s * 0.47],
+                        [cx + d * s * 0.165, cy - s * 0.26]]);
+                    ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.25, cy + s * 0.43); ctx.lineTo(cx + s * 0.41, cy + s * 0.05);
+                pen(ctx, s, 0.05); ctx.stroke();
+                dot(ctx, cx + s * 0.42, cy + s * 0.03, s * 0.05, CINNABAR);
+            }
+        },
+        /* 羊婆婆：两只卷角 + 拐杖 */
+        sheep: {
+            robe: PAPER, belt: OCHRE,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    dot(ctx, cx + d * s * 0.19, cy - s * 0.255, s * 0.088, PAPER);
+                    pen(ctx, s, 0.045); ctx.stroke();
+                    dot(ctx, cx + d * s * 0.19, cy - s * 0.255, s * 0.036, OCHRE);
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.34, cy + s * 0.44); ctx.lineTo(cx + s * 0.34, cy + s * 0.03);
+                ctx.quadraticCurveTo(cx + s * 0.34, cy - s * 0.07, cx + s * 0.43, cy - s * 0.04);
+                pen(ctx, s, 0.055); ctx.stroke();
+            }
+        },
+        /* 猴货郎：两只招风耳 + 货担 */
+        monkey: {
+            robe: OCHRE, belt: AZURITE,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    dot(ctx, cx + d * s * 0.195, cy - s * 0.14, s * 0.072, PAPER);
+                    pen(ctx, s, 0.045); ctx.stroke();
+                    dot(ctx, cx + d * s * 0.195, cy - s * 0.14, s * 0.03, OCHRE);
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.45, cy + s * 0.10); ctx.lineTo(cx + s * 0.45, cy + s * 0.10);
+                pen(ctx, s, 0.045); ctx.stroke();
+                [-1, 1].forEach((d) => {
+                    box(ctx, cx + d * s * 0.38 - s * 0.075, cy + s * 0.13, s * 0.15, s * 0.15, s * 0.02);
+                    ctx.fillStyle = OCHRE; ctx.fill(); pen(ctx, s, 0.04); ctx.stroke();
+                });
+            }
+        },
+        /* 酉司晨：头顶三瓣冠 + 铜锣 */
+        chicken: {
+            robe: GAMBOGE, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [[-0.08, -0.325], [0, -0.355], [0.08, -0.325]].forEach(([dx, dy]) => {
+                    dot(ctx, cx + dx * s, cy + dy * s, s * 0.052, CINNABAR);
+                });
+            },
+            prop(ctx, cx, cy, s) {
+                dot(ctx, cx + s * 0.34, cy + s * 0.26, s * 0.12, BRONZE); pen(ctx, s, 0.045); ctx.stroke();
+                dot(ctx, cx + s * 0.34, cy + s * 0.26, s * 0.04, INK);
+            }
+        },
+        /* 戌门房：两只垂耳 + 灯笼 */
+        dog: {
+            robe: SLATE, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    poly(ctx, [[cx + d * s * 0.13, cy - s * 0.28], [cx + d * s * 0.285, cy - s * 0.21],
+                        [cx + d * s * 0.275, cy + s * 0.01], [cx + d * s * 0.15, cy - s * 0.10]]);
+                    ctx.fillStyle = OCHRE; ctx.fill(); pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            prop(ctx, cx, cy, s) { MARK.lantern(ctx, cx + s * 0.32, cy + s * 0.22, s * 0.38); }
+        },
+        /* 亥厨子：两只三角耳 + 圆鼻 + 勺 */
+        pig: {
+            robe: PAPER, belt: CINNABAR,
+            ears(ctx, cx, cy, s) {
+                [-1, 1].forEach((d) => {
+                    poly(ctx, [[cx + d * s * 0.07, cy - s * 0.29], [cx + d * s * 0.235, cy - s * 0.42],
+                        [cx + d * s * 0.215, cy - s * 0.17]]);
+                    ctx.fillStyle = PAPER; ctx.fill(); pen(ctx, s, 0.045); ctx.stroke();
+                });
+            },
+            face(ctx, cx, cy, s) {
+                dot(ctx, cx, cy - s * 0.055, s * 0.058, PAPER); pen(ctx, s, 0.035); ctx.stroke();
+                dot(ctx, cx - s * 0.022, cy - s * 0.055, s * 0.014, INK);
+                dot(ctx, cx + s * 0.022, cy - s * 0.055, s * 0.014, INK);
+            },
+            prop(ctx, cx, cy, s) {
+                ctx.beginPath();
+                ctx.moveTo(cx + s * 0.26, cy + s * 0.43); ctx.lineTo(cx + s * 0.38, cy + s * 0.13);
+                pen(ctx, s, 0.05); ctx.stroke();
+                dot(ctx, cx + s * 0.40, cy + s * 0.09, s * 0.07, PAPER); pen(ctx, s, 0.04); ctx.stroke();
+            }
+        }
+    };
+
     /* ---------- 符号：每个都画在以 (cx,cy) 为心、s 为高的格子里 ---------- */
     const MARK = {
-        /* 村民：交领长袍 + 发髻；袍上压一枚本界生肖剪影（Path2D 现读 svg-templates 的剪影），
-           罗盘匠不压生肖、改压一枚罗盘——他不是这一界的村民 */
+        /* 村民：按本界生肖取一张脸（十二位各有各的头、袍色与道具）；
+           罗盘匠与认不出的界走老样子——交领长袍 + 发髻，罗盘匠胸口压一枚罗盘 */
         npc(ctx, cx, cy, s, e, zid) {
-            const w = s * 0.34;
-            poly(ctx, [[cx - w * 0.62, cy - s * 0.02], [cx + w * 0.62, cy - s * 0.02],
-                [cx + w, cy + s * 0.44], [cx - w, cy + s * 0.44]]);
-            ctx.fillStyle = GAMBOGE; ctx.fill(); pen(ctx, s); ctx.stroke();
-            /* 交领 + 腰带 */
-            ctx.beginPath();
-            ctx.moveTo(cx - w * 0.3, cy - s * 0.02); ctx.lineTo(cx, cy + s * 0.14);
-            ctx.lineTo(cx + w * 0.3, cy - s * 0.02);
-            pen(ctx, s, 0.04); ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(cx - w * 0.86, cy + s * 0.2); ctx.lineTo(cx + w * 0.86, cy + s * 0.2);
-            ctx.strokeStyle = CINNABAR; ctx.lineWidth = s * 0.06; ctx.stroke();
-            /* 头 + 发髻 */
-            dot(ctx, cx, cy - s * 0.24, s * 0.2, PAPER); pen(ctx, s); ctx.stroke();
-            dot(ctx, cx, cy - s * 0.46, s * 0.085, INK);
-            dot(ctx, cx - s * 0.07, cy - s * 0.25, s * 0.026, INK);
-            dot(ctx, cx + s * 0.07, cy - s * 0.25, s * 0.026, INK);
-            if (e && e.giver === "compass") {
-                dot(ctx, cx, cy + s * 0.3, s * 0.1, PAPER); pen(ctx, s, 0.04); ctx.stroke();
+            const compass = !!(e && e.giver === "compass");
+            const zd = compass ? null : zodiacData(zid);
+            const v = compass ? null : (VILLAGER[zid] || (zd && VILLAGER[zd.icon]) || null);
+            if (v) {
+                v.ears(ctx, cx, cy, s);
+                villagerRobe(ctx, cx, cy, s, v.robe, v.belt);
+                villagerHead(ctx, cx, cy, s);
+                if (v.face) v.face(ctx, cx, cy, s);
+                v.prop(ctx, cx, cy, s);
+                return;
+            }
+            villagerRobe(ctx, cx, cy, s, GAMBOGE, CINNABAR);
+            villagerHead(ctx, cx, cy, s);
+            dot(ctx, cx, cy - s * 0.33, s * 0.07, INK);
+            if (compass) {
+                dot(ctx, cx, cy + s * 0.36, s * 0.085, PAPER); pen(ctx, s, 0.04); ctx.stroke();
                 ctx.beginPath();
-                ctx.moveTo(cx, cy + s * 0.22); ctx.lineTo(cx, cy + s * 0.38);
-                ctx.strokeStyle = AZURITE; ctx.lineWidth = s * 0.05; ctx.stroke();
-            } else {
-                const zd = zodiacData(zid);
-                if (zd && zd.silhouette && typeof Path2D === "function") {
-                    ctx.save();
-                    ctx.translate(cx, cy + s * 0.3);
-                    ctx.scale(s * 0.0052, s * 0.0052);
-                    ctx.translate(-50, -27);
-                    ctx.fillStyle = INK;
-                    ctx.globalAlpha *= 0.72;
-                    ctx.fill(new Path2D(zd.silhouette));
-                    ctx.restore();
-                }
+                ctx.moveTo(cx, cy + s * 0.29); ctx.lineTo(cx, cy + s * 0.43);
+                ctx.strokeStyle = AZURITE; ctx.lineWidth = s * 0.045; ctx.stroke();
             }
         },
         /* 篝火：石座 + 双层火舌 */
@@ -840,6 +1095,65 @@
         return s;
     }
 
+    /* 纸盘的体积感：右下压一道极淡的墨（背光）、左上描一道铜色弧（受光）。
+       纯装饰，画在物种图层之下；SVG 与 Canvas 两条通道各画一遍，笔画一一对应。 */
+    const DISC_SHADE_SVG = `<path d="M12 12 L23.2 12 A11.2 11.2 0 0 1 12 23.2 Z" fill="${INK}" fill-opacity="0.07"/>`;
+    const DISC_LIGHT_SVG = `<path d="M4.3 9.3 A8.5 8.5 0 0 1 9.3 4.3" fill="none" stroke="${BRONZE}" stroke-opacity="0.42" stroke-width="0.8" stroke-linecap="round"/>`;
+
+    /* 眼神光：把 dot 层（眼与鼻）每一段的圆心与半径量出来，在左上角点一枚纸白小点——
+       眼睛有了高光才像活的。纯算术（parsePath + boundsOf），量不出来就整层不点，不影响任何一层。 */
+    function glintsOf(sp) {
+        const d = sp && sp.dot;
+        if (!d) return [];
+        const out = [];
+        try {
+            (String(d).match(/[Mm][^Mm]*/g) || []).forEach((part) => {
+                const b = boundsOf(parsePath(part));
+                const r = Math.min(b.maxX - b.minX, b.maxY - b.minY) / 2;
+                if (!(r > 0.15) || !Number.isFinite(r)) return;
+                out.push([(b.minX + b.maxX) / 2 - r * 0.3, (b.minY + b.maxY) / 2 - r * 0.34, r * 0.34]);
+            });
+        } catch (err) { return []; }
+        return out;
+    }
+
+    function glintsSvg(sp) {
+        let s = "";
+        glintsOf(sp).forEach(([x, y, r]) => {
+            s += `<circle cx="${num2(x)}" cy="${num2(y)}" r="${num2(r)}" fill="${PAPER}"/>`;
+        });
+        return s;
+    }
+
+    /* Canvas 侧只许用 save/restore/translate/scale/beginPath/arc/fill/stroke 这八个动作（护栏钉死），
+       所以体积感用「扇形 fill」与「弧 stroke」来画，不碰 moveTo / ellipse / closePath。 */
+    function discCanvas(ctx, a0) {
+        ctx.globalAlpha = a0;
+        ctx.fillStyle = PAPER;
+        ctx.beginPath(); ctx.arc(12, 12, 11.2, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = a0 * 0.07;
+        ctx.fillStyle = INK;
+        ctx.beginPath(); ctx.arc(12, 12, 11.2, 0, Math.PI / 2); ctx.fill();
+        ctx.globalAlpha = a0;
+        ctx.lineWidth = 1.2; ctx.strokeStyle = INK;
+        ctx.beginPath(); ctx.arc(12, 12, 11.2, 0, 6.283); ctx.stroke();
+        ctx.lineWidth = 0.6; ctx.strokeStyle = BRONZE;
+        ctx.beginPath(); ctx.arc(12, 12, 9.6, 0, 6.283); ctx.stroke();
+        ctx.globalAlpha = a0 * 0.42;
+        ctx.lineWidth = 0.8; ctx.strokeStyle = BRONZE;
+        ctx.beginPath(); ctx.arc(12, 12, 8.5, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke();
+        ctx.globalAlpha = a0;
+    }
+
+    function glintsCanvas(ctx, sp, a0) {
+        glintsOf(sp).forEach(([x, y, r]) => {
+            ctx.globalAlpha = a0;
+            ctx.fillStyle = PAPER;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+        });
+        ctx.globalAlpha = a0;
+    }
+
     function layersCanvas(ctx, sp, a0, tone) {
         LAYER.forEach((L) => {
             const d = sp[L.key];
@@ -869,8 +1183,11 @@
         const s = px || 28;
         return `<svg class="beast-face" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
             + `<circle cx="12" cy="12" r="11.2" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/>`
+            + DISC_SHADE_SVG
             + `<circle cx="12" cy="12" r="9.6" fill="none" stroke="${BRONZE}" stroke-width="0.6"/>`
+            + DISC_LIGHT_SVG
             + layersSvg(sp)
+            + glintsSvg(sp)
             + `</svg>`;
     }
 
@@ -885,12 +1202,9 @@
             const a0 = typeof ctx.globalAlpha === "number" ? ctx.globalAlpha : 1;
             ctx.translate(cx - (24 * k) / 2, cy - (24 * k) / 2);
             ctx.scale(k, k);
-            ctx.beginPath(); ctx.arc(12, 12, 11.2, 0, 6.283);
-            ctx.fillStyle = PAPER; ctx.fill();
-            ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke();
-            ctx.beginPath(); ctx.arc(12, 12, 9.6, 0, 6.283);
-            ctx.lineWidth = 0.6; ctx.strokeStyle = BRONZE; ctx.stroke();
+            discCanvas(ctx, a0);
             layersCanvas(ctx, sp, a0);
+            glintsCanvas(ctx, sp, a0);
             ctx.restore();
             return true;
         } catch (err) {
@@ -916,8 +1230,11 @@
         const L = layersAt(sp, v);
         return `<svg class="beast-face" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
             + `<circle cx="12" cy="12" r="11.2" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/>`
+            + DISC_SHADE_SVG
             + `<circle cx="12" cy="12" r="9.6" fill="none" stroke="${BRONZE}" stroke-width="0.6"/>`
+            + DISC_LIGHT_SVG
             + layersSvg(L, L.tone)
+            + glintsSvg(L)
             + `</svg>`;
     }
 
@@ -934,12 +1251,9 @@
             const a0 = typeof ctx.globalAlpha === "number" ? ctx.globalAlpha : 1;
             ctx.translate(x - (24 * k) / 2, y - (24 * k) / 2);
             ctx.scale(k, k);
-            ctx.beginPath(); ctx.arc(12, 12, 11.2, 0, 6.283);
-            ctx.fillStyle = PAPER; ctx.fill();
-            ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke();
-            ctx.beginPath(); ctx.arc(12, 12, 9.6, 0, 6.283);
-            ctx.lineWidth = 0.6; ctx.strokeStyle = BRONZE; ctx.stroke();
+            discCanvas(ctx, a0);
             layersCanvas(ctx, L, a0, L.tone);
+            glintsCanvas(ctx, L, a0);
             ctx.restore();
             return true;
         } catch (err) {

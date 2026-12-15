@@ -1539,7 +1539,7 @@ test("🕳️ 洞口近距文案受距离与氛围开关约束，第一次报价
     globalThis.CaveLore = CaveLore;
     globalThis.MapScenery = {
         levelOf: () => 1, invalidate: noop,
-        drawGround: noop, drawTile: noop, drawAir: noop, drawCave: noop
+        drawGround: noop, drawTile: noop, drawAir: noop, drawWeather: noop, drawCave: noop
     };
     try {
         GameMap.show();
